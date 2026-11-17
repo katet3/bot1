@@ -15,6 +15,23 @@ successors/predecessors и флаги entry/exit/handler. `end_offset` — см�
 `CFGEdge` хранит source/target block id и `EdgeType`. `CFG.offset_to_block`
 сопоставляет только начала блоков, не все offsets инструкций.
 
+<!-- architecture-diagram:start -->
+## Структура классов и связи
+
+`CFGGenerator` получает `jcvm_ir.MethodInput` и создаёт `CFG`, содержащий
+`BasicBlock` и `CFGEdge`. Этот граф передаётся в `jcvm_ir.IRBuilder`.
+`Verifier` использует ту же функцию `build_cfg`, но строит собственный экземпляр
+графа из метода. Поэтому стрелка к `VerificationReport` на схеме начинается
+от `MethodInput`, а не от ранее построенного `CFG`.
+
+![Главные классы и передача данных между модулями](../diagrams/pipeline_classes.png)
+
+Стрелки показывают преобразование и передачу данных, а не наследование.
+[Открыть PNG](../diagrams/pipeline_classes.png) ·
+[Все схемы и их исходники](../diagrams/README.md)
+
+<!-- architecture-diagram:end -->
+
 ## Алгоритм и предпосылки
 
 `find_leaders` сначала отвергает неподдержанные `jsr/ret`, затем берёт первую

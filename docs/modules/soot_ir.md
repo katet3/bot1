@@ -13,6 +13,23 @@
 dataclass-модель, проверяет её и экспортирует JSON и читаемый `.jimple`.
 Следующий `pysoot_adapter` отвечает за реальные классы библиотеки pysoot.
 
+<!-- architecture-diagram:start -->
+## Структура классов и связи
+
+`SootIRBuilder` использует `SymbolTable` и методы `jvm_like_ir.Method`.
+Он создаёт `Program` с объектами `soot_ir.Method`; тело метода описывают
+`Local`, `Unit`, `Block` и `Trap`. Затем `PySootAdapter` преобразует эти
+структуры в классы библиотеки pysoot. Собственный `soot_ir.Method`
+и библиотечный `SootMethod` — разные типы.
+
+![Главные классы и передача данных между модулями](../diagrams/pipeline_classes.png)
+
+Стрелки показывают преобразование и передачу данных, а не наследование.
+[Открыть PNG](../diagrams/pipeline_classes.png) ·
+[Все схемы и их исходники](../diagrams/README.md)
+
+<!-- architecture-diagram:end -->
+
 ## Модули
 
 | Файл | Определения | Обязанность |

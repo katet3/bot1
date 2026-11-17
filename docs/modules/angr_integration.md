@@ -23,6 +23,46 @@ entry проверяется, но не исполняется. Размер м�
 | `create_call_state(key=None, args=(), receiver=None, base_state=None)` | Проверенный вход прямого вызова с return terminator |
 | `to_dict()`, `export(directory)` | Отчёт загрузки и адреса; не результат исполнения |
 
+<!-- architecture-diagram:start -->
+## Структура классов и связи
+
+`AngrLoader` создаёт `MethodIndex`, `ExecutionReadiness` и `CAPSootBackend`,
+после чего передаёт backend, `CAPSimOS` и `CheckedSootEngine` в `angr.Project`.
+`LoadedProgram` содержит ссылки на программу, проект, индекс и проверки;
+он не является подклассом `Project`.
+
+![Сессия, angr Project, движок и плагины состояния](../diagrams/angr_runtime.png)
+
+`SimulationManager` ведёт множество путей, а `SimState` представляет один путь.
+`CAPHeap` хранит объектную память; `JavaCardState` — изменяемое окружение
+при подключённом API-профиле. Локальные значения и Java-кадры остаются
+в `state.memory`. При копировании пути копируются оба плагина проекта.
+Сеанс не обязателен для прямого вызова метода через `create_call_state`.
+
+Стрелки на рисунке обозначают использование объектов. Наследование задаётся
+следующей таблицей:
+
+| Класс проекта | Родительский класс | Роль расширения |
+| --- | --- | --- |
+| `CAPSootBackend` | `cle.backends.java.soot.Soot` | Загрузка готовой модели pysoot |
+| `CAPSimOS` | `angr.simos.javavm.SimJavaVM` | Создание Java-состояния и плагинов проекта |
+| `CheckedSootEngine` | `angr.engines.UberEngine` | Контролируемое исполнение Soot |
+| `CAPHeap` | `angr.state_plugins.SimStatePlugin` | Объекты, поля, массивы и ссылки пути |
+| `JavaCardState` | `angr.state_plugins.SimStatePlugin` | Состояние моделей Java Card API |
+| `CAPInvoke` | `angr.engines.soot.expressions.invoke.InvokeBase` | Разрешение цели и подготовка аргументов |
+| `CAPAssign` | `angr.engines.soot.statements.assign.SimSootStmt_Assign` | Запись через CAP heap |
+
+`UberEngine` включает `SootMixin`. `CAPSootBackend` повторно использует
+Soot-backend CLE, но вызывает `Backend.__init__` напрямую, поскольку объекты
+pysoot уже построены. `MethodIndex` связывает CAP-координаты с
+`SootMethodDescriptor` и `SootAddressDescriptor` из archinfo.
+
+[Открыть PNG](../diagrams/angr_runtime.png) ·
+[Схема вызовов методов и API](../diagrams/call_dispatch.png) ·
+[Все схемы и их исходники](../diagrams/README.md)
+
+<!-- architecture-diagram:end -->
+
 ## Карта модулей
 
 | Файл | Определения | Ответственность |

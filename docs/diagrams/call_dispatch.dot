@@ -1,0 +1,23 @@
+digraph call_dispatch {
+  graph [rankdir=TB, bgcolor="white", pad="0.28", nodesep="0.60", ranksep="0.48", splines=polyline, outputorder=edgesfirst, fontname="DejaVu Sans", fontsize=18, fontcolor="#13233A", labelloc=t, label="Внутренние вызовы и модели Java Card API\n "];
+  node [shape=box, style="rounded,filled", color="#7B9DBD", fillcolor="#EFF5FB", fontname="DejaVu Sans", fontsize=13, fontcolor="#13233A", margin="0.18,0.13", penwidth=1.2];
+  edge [color="#5A7087", fontcolor="#40546A", fontname="DejaVu Sans", fontsize=10, arrowsize=0.75, penwidth=1.15];
+
+  INVOKE [label="CAPInvoke\nприёмник и аргументы вызова"];
+  RESOLVER [label="CallResolver\nвыбор реализации"];
+  TARGET [label="CallTarget\nключ метода либо APIModel"];
+  ENGINE [label="CheckedSootEngine\nпередача управления"];
+  METHOD [label="SootMethod\nзагруженное тело метода", fillcolor="#EDF6EF", color="#7B9F86"];
+  API [label="APIModel и API-профиль\nописание и обработчик вызова", fillcolor="#FFF6E7", color="#BE9F6B"];
+  STATE [label="angr.SimState\nрезультирующее состояние пути", fillcolor="#EDF6EF", color="#7B9F86"];
+
+  INVOKE -> RESOLVER [label="разрешает вызов через"];
+  RESOLVER -> TARGET [label="возвращает"];
+  TARGET -> ENGINE [label="цель доступна через CAPInvoke"];
+  ENGINE -> METHOD [label="внутренний вызов"];
+  ENGINE -> API [label="моделируемый API"];
+  METHOD -> STATE [label="исполнение тела\nдвижком"];
+  API -> STATE [label="изменение окружения\nобработчиком"];
+
+  { rank=same; METHOD; API; }
+}

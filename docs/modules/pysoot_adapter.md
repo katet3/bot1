@@ -13,6 +13,23 @@
 поскольку методы сами по себе не определяют class hierarchy, fields, attrs,
 CAP tokens, install AID и virtual aliases.
 
+<!-- architecture-diagram:start -->
+## Структура классов и связи
+
+`PySootAdapter` объединяет два входа: тела методов `soot_ir.Program`
+и объявления классов `ProgramMetadata`, подготовленные из CAP и `SymbolTable`.
+Результат `AdaptedProgram` содержит настоящие `SootClass`, `SootMethod`,
+`SootBlock` и инструкции pysoot, а также `MethodDetails` с происхождением
+операций. `AngrLoader` принимает этот объект напрямую.
+
+![Главные классы и передача данных между модулями](../diagrams/pipeline_classes.png)
+
+Стрелки показывают преобразование и передачу данных, а не наследование.
+[Открыть PNG](../diagrams/pipeline_classes.png) ·
+[Все схемы и их исходники](../diagrams/README.md)
+
+<!-- architecture-diagram:end -->
+
 ## Модули
 
 | Файл | Определения | Обязанность |
@@ -50,7 +67,9 @@ static flags. CAP access bits переводятся отдельными таб
 не-static/non-private/non-constructor методов создаются aliases тэгов 3/4 с CAP
 virtual token. Private token 255 не является уникальным идентификатором всех
 методов; concrete method key использует offset. Applet metadata содержит настоящий
-AID из Applet component и ключ install.
+AID из Applet component и ключ install. После D-09 отсутствие компонента
+(`cap_file.applet is None`) даёт `ProgramMetadata.applets=()`; классы и методы
+библиотечного пакета сохраняются. Фиктивные AID, install и process не добавляются.
 
 Внешние иерархии в CAP отсутствуют и не придумываются. Они перечисляются как
 external classes и при необходимости должны быть явно добавлены runtime profile.

@@ -14,6 +14,23 @@ Local slots, поля и массивы сохраняют изменяемую 
 stacks **всех** блоков. Недостижимый блок с неизвестным stack type не удаляется
 молча: builder возвращает `LoweringError`.
 
+<!-- architecture-diagram:start -->
+## Структура классов и связи
+
+`JVMLikeIRBuilder` преобразует `jcvm_ir.MethodIR` в собственный `Method`.
+Метод содержит `Block`, `Statement`, `Terminator`, `Value` и `Edge`:
+операнды и передача значений между блоками заданы явно. Следующий потребитель —
+`soot_ir.SootIRBuilder`. Одноимённые классы `Method` в разных модулях
+не связаны наследованием.
+
+![Главные классы и передача данных между модулями](../diagrams/pipeline_classes.png)
+
+Стрелки показывают преобразование и передачу данных, а не наследование.
+[Открыть PNG](../diagrams/pipeline_classes.png) ·
+[Все схемы и их исходники](../diagrams/README.md)
+
+<!-- architecture-diagram:end -->
+
 ## Модули
 
 | Файл | Основные определения | Ответственность |

@@ -14,6 +14,22 @@
 После D-07 оба вызова возвращают один тип `MethodInput` с одинаковой валидацией:
 публичный метод CAPFile делегирует adapter и больше не создаёт неполный legacy Method.
 
+<!-- architecture-diagram:start -->
+## Структура классов и связи
+
+`IRBuilder` использует `MethodInput`, построенный CFG и `ReferenceResolver`.
+Resolver обращается к `CAPFile` и дополнительным сигнатурам. Результат —
+`MethodIR`: блоки `Block` с операциями `Operation`, рёбра `Edge`, обработчики
+`Handler` и сигнатура `Signature`. Эту модель получает `JVMLikeIRBuilder`.
+
+![Главные классы и передача данных между модулями](../diagrams/pipeline_classes.png)
+
+Стрелки показывают преобразование и передачу данных, а не наследование.
+[Открыть PNG](../diagrams/pipeline_classes.png) ·
+[Все схемы и их исходники](../diagrams/README.md)
+
+<!-- architecture-diagram:end -->
+
 ## Модули и определения
 
 | Файл | Публичные определения | Обязанность |

@@ -1,0 +1,33 @@
+digraph angr_runtime {
+  graph [rankdir=TB, bgcolor="white", pad="0.28", nodesep="0.45", ranksep="0.60", splines=polyline, outputorder=edgesfirst, fontname="DejaVu Sans", fontsize=18, fontcolor="#13233A", labelloc=t, label="Исполнение и состояние в angr\n "];
+  node [shape=box, style="rounded,filled", color="#7B9DBD", fillcolor="#EFF5FB", fontname="DejaVu Sans", fontsize=13, fontcolor="#13233A", margin="0.18,0.13", penwidth=1.2];
+  edge [color="#5A7087", fontcolor="#40546A", fontname="DejaVu Sans", fontsize=10, arrowsize=0.75, penwidth=1.15];
+
+  SESSION [label="JavaCardSession\nсеанс приложения"];
+  LOADED [label="LoadedProgram\nрезультат загрузки"];
+  PROJECT [label="angr.Project", fillcolor="#EDF6EF", color="#7B9F86"];
+  OS [label="CAPSimOS\nподготовка окружения"];
+  MANAGER [label="angr.SimulationManager", fillcolor="#EDF6EF", color="#7B9F86"];
+  ENGINE [label="CheckedSootEngine\nшаг исполнения"];
+  STATE [label="angr.SimState\nсостояние одного пути", fillcolor="#EDF6EF", color="#7B9F86"];
+  HEAP [label="CAPHeap\nобъекты, поля, массивы"];
+  CARD [label="JavaCardState\nAPDU, регистрация, транзакции"];
+  SOLVER [label="state.solver\nограничения и решатель", fillcolor="#EDF6EF", color="#7B9F86"];
+
+  SESSION -> LOADED [label="использует"];
+  LOADED -> PROJECT [label="поле project"];
+  PROJECT -> OS [label="поле simos"];
+  PROJECT -> ENGINE [label="factory.default_engine"];
+  OS -> STATE [label="создаёт"];
+  SESSION -> MANAGER [label="запускает через\nproject.factory.simgr"];
+  MANAGER -> ENGINE [label="выполняет шаги через"];
+  ENGINE -> STATE [label="обрабатывает"];
+  MANAGER -> STATE [label="ведёт множество\nсостояний"];
+  STATE -> HEAP [label="плагин cap_heap"];
+  STATE -> CARD [label="плагин javacard\nпри API-профиле"];
+  STATE -> SOLVER [label="плагин solver"];
+
+  { rank=same; LOADED; MANAGER; }
+  { rank=same; OS; ENGINE; }
+  { rank=same; HEAP; CARD; SOLVER; }
+}

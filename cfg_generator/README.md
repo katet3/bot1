@@ -17,10 +17,6 @@ start/end/target проверяются и учитываются при раз�
 - [Ограничения и технический долг](../docs/KNOWN_LIMITS.md)
 - [Проверки и примеры](../docs/modules/testing_examples.md)
 
-Регрессии D-04/D-05 (36 тестов, без angr/pysoot):
-
 ```powershell
 .\.venv-angr10\Scripts\python.exe -m unittest discover -s cfg_generator/tests -p "test_*.py" -v
 ```
-
-Редакция документации — 30 октября 2026 года, после исправления D-05.

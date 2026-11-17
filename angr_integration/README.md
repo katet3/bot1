@@ -11,5 +11,3 @@
 - [Проверки и примеры](../docs/modules/testing_examples.md)
 
 [Java Card API и APDU-сессия](../docs/modules/javacard_runtime.md) описаны отдельно.
-
-Редакция документации — 29 октября 2026 года, снимок после обновления исполнения name1.

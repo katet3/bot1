@@ -2,34 +2,6 @@
 
 [К документации](README.md) · [Архитектура](PROJECT.md)
 
-Исходный каталог охватывал **107 файлов Python**, включая 6 тестовых модулей и 14 пустых
-файлов. Для каждого указаны назначение, определения и профильное руководство.
-Это справочник исходных модулей; подробные контракты, инварианты и порядок
-изменений находятся в связанных руководствах. Состав определений извлечён из AST
-этого снимка, описания ответственности сверены с реализацией. Private helpers
-не становятся публичным API от присутствия в каталоге.
-
-Дополнение D-04: ниже актуализирован раздел CFG и добавлен `analysis/handlers.py`.
-Регрессии находятся в `cfg_generator/tests/__init__.py` (маркер пакета),
-`test_exception_handlers.py` (14 проверок границ и графа) и `test_handler_pipeline.py`
-(3 проверки контрактов IR). Число 107 и `source_snapshot.json` относятся к исходному
-снимку, а не к текущему дереву после исправлений D-01–D-10.
-Дополнение D-05: обновлены classifier, leaders и edge builder; добавлен
-`cfg_generator/tests/test_control_flow.py` — 19 регрессий control flow и согласования IR.
-Дополнение D-06: исправлены размеры method headers и фиксация blob offset в linker;
-добавлены `cap_decompile/tests/__init__.py` и `test_method_headers.py` — 16 регрессий.
-Дополнение D-07: `CAPFile.to_model()` делегирует canonical typed adapter;
-добавлен `cap_decompile/tests/test_model_conversion.py` — 16 регрессий публичного API.
-Дополнение D-08: строгие BinaryReader ranges и явные operand layouts decoder;
-добавлены `test_binary_reader.py` (12 тестов) и `test_bytecode_decoding.py` (20 тестов).
-Дополнение D-09: optional getter контейнера, `CAPFile.applet=None` и пустые applets
-в CAP metadata. Добавлены `cap_decompile/tests/library_fixture.py` (бинарный ZIP
-CAP 2.1/2.2), `cap_decompile/tests/test_optional_applet.py` (10 структурных тестов)
-и `angr_integration/tests/test_library_cap.py` (4 теста загрузки/исполнения).
-Дополнение D-10: `ZipLimits`, индекс полных имён ZIP и выбор единственного каталога
-до чтения payload; ниже обновлены оба модуля container. Добавлен
-`cap_decompile/tests/test_zip_container.py` — 25 регрессий неоднозначных ZIP,
-лимитов, выборочного чтения, повторной загрузки и диагностики CLI.
 
 ## main.py
 
