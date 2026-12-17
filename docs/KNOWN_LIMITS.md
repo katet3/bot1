@@ -14,15 +14,15 @@
 
 | ID | Место и наблюдение | Последствие | Статус и следующая проверяемая работа |
 | --- | --- | --- | --- |
-| D-01 | Пять вызовов в четырёх CFG rules передавали `VerificationError(code=...)`, dataclass ждёт `error_type` | Диагностика правила завершалась TypeError | **Исправлено:** все вызовы используют `error_type`; 15 тестов в `verification_engine/tests/test_cfg_rules.py` проверяют правила и их диагностику |
-| D-02 | `RuleEngine.run` передавал список в `report.add_error` | В `report.errors` появлялся list вместо VerificationError, счётчик отражал число списков | **Исправлено:** используется `report.extend(errors)`; 10 тестов в `verification_engine/tests/test_rule_engine.py` проверяют плоский список, порядок, счётчик, текст, независимость запусков и merge |
-| D-03 | RuleEngine индексировал концы рёбер до проверки их существования | KeyError раньше EdgeTargetRule | **Исправлено:** adjacency/reverse adjacency включают только рёбра с двумя существующими концами; исходные рёбра сохраняются для диагностики. 10 регрессий в `verification_engine/tests/test_invalid_edges.py` |
-| D-04 | `build_exception_edges` ожидал dict, pipeline передаёт `jcvm_ir.Handler` | Непустая таблица вызывала TypeError; границы regions не выделялись, неизвестная цель пропускалась | **Исправлено:** общий валидатор method-local координат, leaders на start/end/target, явный отказ при неверных границах. 17 тестов в `cfg_generator/tests`, включая CAP metadata adapter → Soot traps |
-| D-05 | CFG classifier не включал conditional `_w` и `athrow` | Потеря ветвлений, неверные блоки и обычное продолжение после throw | **Исправлено:** все 32 decoded conditionals, отдельный throw terminator без normal successor, leaders после всех terminators, явный отказ для `jsr/ret`. 19 тестов в `cfg_generator/tests/test_control_flow.py` |
+| D-01 | Пять вызовов в четырёх CFG rules передавали `VerificationError(code=...)`, dataclass ждёт `error_type` | Диагностика правила завершалась TypeError | **Исправлено:** все вызовы используют `error_type`; 15 тестов в `tests/verification_engine/test_cfg_rules.py` проверяют правила и их диагностику |
+| D-02 | `RuleEngine.run` передавал список в `report.addError` | В `report.errors` появлялся list вместо VerificationError, счётчик отражал число списков | **Исправлено:** используется `report.extend(errors)`; 10 тестов в `tests/verification_engine/test_rule_engine.py` проверяют плоский список, порядок, счётчик, текст, независимость запусков и merge |
+| D-03 | RuleEngine индексировал концы рёбер до проверки их существования | KeyError раньше EdgeTargetRule | **Исправлено:** adjacency/reverse adjacency включают только рёбра с двумя существующими концами; исходные рёбра сохраняются для диагностики. 10 регрессий в `tests/verification_engine/test_invalid_edges.py` |
+| D-04 | `buildExceptionEdges` ожидал dict, pipeline передаёт `src.jcvm_ir.Handler` | Непустая таблица вызывала TypeError; границы regions не выделялись, неизвестная цель пропускалась | **Исправлено:** общий валидатор method-local координат, leaders на start/end/target, явный отказ при неверных границах. 17 тестов в `tests/cfg_generator`, включая CAP metadata adapter → Soot traps |
+| D-05 | CFG classifier не включал conditional `_w` и `athrow` | Потеря ветвлений, неверные блоки и обычное продолжение после throw | **Исправлено:** все 32 decoded conditionals, отдельный throw terminator без normal successor, leaders после всех terminators, явный отказ для `jsr/ret`. 19 тестов в `tests/cfg_generator/test_control_flow.py` |
 | D-06 | Linker вычитал `...` для extended header; два поля читал как `u2` вместо `u1` | TypeError, поглощение начала тела и неверные offsets следующих методов | **Исправлено:** offset сохраняется до чтения; обычный/extended header занимает 2/4 байта. Проверяются доступность header/body и bytecode_count; результат публикуется после полного успеха. 16 регрессий. Typed adapter по-прежнему явно отклоняет extended methods |
-| D-07 | `CAPFile.to_model()` заменял token/header/handlers на `None`, не передавал signature/static flag | Результат не подходил для typed IR; собранная таблица handlers терялась | **Исправлено:** фасад общего `methods_from_cap`, возвращающий `list[MethodInput]`; 16 регрессий metadata, координат, отказов и пути до Soot. Изменение типа результата и offset описано в руководстве CAP parser |
-| D-08 | Короткие `read_bytes` продвигали курсор за буфер; decoder использовал raw fallback и неверные размеры части инструкций | Усечённые данные могли приниматься, operands и offsets расходились с IR | **Исправлено:** общий bounds guard и `BinaryParseError`, полный диапазон до изменения курсора, явные форматы operands, u2 counts lookup-switch и корректные длины wide increments/stack mn. 32 новые регрессии; полная семантическая верификация CAP не заявляется |
-| D-09 | Container не требовал Applet, builder читал его безусловно | Library CAP без Applet завершался KeyError | **Исправлено:** отсутствующий компонент представлен `None`, Header ACC_APPLET и Directory size/count согласуются с наличием; metadata передаёт пустой список applets. 10 структурных и 4 сквозных теста, включая символьный вызов метода библиотеки |
+| D-07 | `CAPFile.toModel()` заменял token/header/handlers на `None`, не передавал signature/static flag | Результат не подходил для typed IR; собранная таблица handlers терялась | **Исправлено:** фасад общего `methodsFromCap`, возвращающий `list[MethodInput]`; 16 регрессий metadata, координат, отказов и пути до Soot. Изменение типа результата и offset описано в руководстве CAP parser |
+| D-08 | Короткие `readBytes` продвигали курсор за буфер; decoder использовал raw fallback и неверные размеры части инструкций | Усечённые данные могли приниматься, operands и offsets расходились с IR | **Исправлено:** общий bounds guard и `BinaryParseError`, полный диапазон до изменения курсора, явные форматы operands, u2 counts lookup-switch и корректные длины wide increments/stack mn. 32 новые регрессии; полная семантическая верификация CAP не заявляется |
+| D-09 | Container не требовал Applet, builder читал его безусловно | Library CAP без Applet завершался KeyError | **Исправлено:** отсутствующий компонент представлен `None`, Header ACC_APPLET и Directory size/count согласуются с наличием; metadata передаёт пустой список applets. Наличие компонента и метаданные проверяет `tests/cap_decompile/test_pipeline.py` |
 | D-10 | Components индексировались по короткому имени после чтения всего ZIP | Дубликаты перезаписывались, компоненты разных пакетов смешивались; не было общего лимита объёма | **Исправлено:** индекс полных имён проверяется до чтения payload; дубликаты и несколько каталогов CAP-компонентов отклоняются. Читаются только выбранные `.cap`; `ZipLimits` ограничивает физический ZIP, число записей, размер записи и общий заявленный размер. 25 регрессий; multi-package linking не добавлен |
 | D-11 | Standalone `jvm_like_ir` CLI не принимает interface signatures | Не подходит для name1 с invokeinterface | Добавить symbols option либо явно сохранить ограниченный CLI |
 | D-12 | `requirements.txt` содержит `graphviz-0.21` | Это не intended version pin `graphviz==0.21` | Исправить manifest отдельным изменением; текущий no-png путь не зависит от него |
@@ -49,7 +49,7 @@
 35 тестов D-01–D-03. Проверки построения CFG из байткода и контракт handlers
 относятся к отдельным стадиям и не исправляются этой проверкой готового графа.
 
-До исправления D-04 непустая таблица `jcvm_ir.Handler` приводила к
+До исправления D-04 непустая таблица `src.jcvm_ir.Handler` приводила к
 `TypeError: 'Handler' object is not subscriptable`. Теперь CFG принимает
 method-local `start/end/target`, выделяет границы `[start, end)` и цель в блоки,
 а неверные координаты отвергает с `ValueError`. Проверяются также прямые вызовы
@@ -80,14 +80,14 @@ runtime dispatch исключений или разбор нового бина�
 проходят. Это структурное чтение, не поддержка extended methods в typed pipeline.
 
 До исправления D-07 обычный метод с сохранёнными header limits терял их в
-`to_model()`: поля становились `None`, и IRBuilder сообщал `Missing/invalid max_stack`.
+`toModel()`: поля становились `None`, и IRBuilder сообщал `Missing/invalid max_stack`.
 Даже непустая таблица handlers превращалась в `None`. Теперь публичный метод
 возвращает canonical `MethodInput` через общий adapter; signatures и координаты
 соответствуют основному конвейеру. Все 16 новых и 87 прежних тестов проходят.
 Legacy `Method`/`ExceptionHandler` не удалены, но больше не являются результатом
 этого API. Extended methods по-прежнему явно отклоняются typed adapter.
 
-До D-08 `BinaryReader(b'abc').read_bytes(5)` возвращал три байта и ставил курсор
+До D-08 `BinaryReader(b'abc').readBytes(5)` возвращал три байта и ставил курсор
 на 5. Некоторые усечённые компоненты проходили проверку размера по такому курсору.
 Теперь полный диапазон проверяется до операции; отказ не меняет её исходный offset.
 Неверные длины и offsets, включая bool/float, отвергаются; `skip` допускает только

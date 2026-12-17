@@ -4,7 +4,7 @@
 
 Результат работы по этому руководству — воспроизводимый эксперимент: ваш CAP, таблица символов, описание входов и цели, найденные APDU и отчёт о том, завершён ли поиск. Имена классов, AID, смещения методов и протокол задаются для вашей сборки.
 
-Руководство соответствует интерфейсам проекта с исправлениями D-01–D-08, `JavaCardSession` и профилями API из `angr_integration/javacard_api.py` и `angr_integration/symdemo_api.py`. Контрольные прогоны выполнены в Linux с Python 3.12.14; команды для пользователя приведены для PowerShell. Отдельного прогона в Windows и на физической карте не было.
+Руководство соответствует интерфейсам проекта с исправлениями D-01–D-08, `JavaCardSession` и профилями API из `src/angr_integration/javacard_api.py` и `src/angr_integration/symdemo_api.py`. Контрольные прогоны выполнены в Linux с Python 3.12.14; команды для пользователя приведены для PowerShell. Отдельного прогона в Windows и на физической карте не было.
 
 **Граница применимости.** Среда исполняет поддержанное подмножество Java Card. Для своего апплета нужно проверить байткод и внешние API. Если нужного поведения в модели нет, сначала расширяется среда. Переименование CAP или заполнение `symbols.json` само по себе такую поддержку не добавляет.
 
@@ -53,10 +53,10 @@ EXP не содержит всех частных методов апплета.
 | `main.py` | Существующий конвейер проекта |
 | `inspect_applet.py` | Код из приложения A |
 | `applet_lab.py` | Код из приложения B |
-| `examples/my_applet/applet.cap` | Ваша сборка |
-| `examples/my_applet/applet.java`, `.jca`, `.exp` | Сопроводительные файлы вашей сборки |
-| `examples/my_applet/symbols.json` | Подготовленная таблица символов |
-| `examples/my_applet/analysis.json` | Ваш эксперимент |
+| `examples/compiled/my_applet/applet.cap` | Ваша сборка |
+| `examples/source_code/my_applet/applet.java`, `examples/compiled/my_applet/applet.jca`, `examples/compiled/my_applet/applet.exp` | Сопроводительные файлы вашей сборки |
+| `examples/symbolic_execution/my_applet/symbols.json` | Подготовленная таблица символов |
+| `examples/symbolic_execution/my_applet/analysis.json` | Ваш эксперимент |
 | `outputs/my_applet/` | Результаты запуска |
 
 Имена `my_applet` и `applet.cap` условные; их можно заменить согласованно во всех путях. Для исходников с несколькими классами сохраняйте исходную структуру пакетов.
@@ -69,7 +69,7 @@ EXP не содержит всех частных методов апплета.
 
 ```powershell
 .\.venv-angr10\Scripts\python.exe --version
-.\.venv-angr10\Scripts\python.exe -c "from angr_integration.dependencies import load_dependencies; d=load_dependencies(); print(d.angr.__version__)"
+.\.venv-angr10\Scripts\python.exe -c "from src.angr_integration.dependencies import loadDependencies; d=loadDependencies(); print(d.angr.__version__)"
 ```
 
 Если окружения нет, создайте его с Python 3.12 и установите зависимости проекта. Для установки pysoot из закреплённой Git-ревизии нужен доступный `git`:
@@ -94,7 +94,7 @@ py -3.12 -m venv .venv-angr10
 Сохраните код приложения A как `inspect_applet.py` и выполните:
 
 ```powershell
-.\.venv-angr10\Scripts\python.exe inspect_applet.py examples/my_applet/applet.cap --output outputs/my_applet/inventory.json --symbols-template examples/my_applet/symbols.template.json
+.\.venv-angr10\Scripts\python.exe inspect_applet.py examples/compiled/my_applet/applet.cap --output outputs/my_applet/inventory.json --symbols-template examples/symbolic_execution/my_applet/symbols.template.json
 ```
 
 Получатся два файла:
@@ -216,7 +216,7 @@ py -3.12 -m venv .venv-angr10
 После заполнения символов сначала проверьте конвейер без angr:
 
 ```powershell
-.\.venv-angr10\Scripts\python.exe main.py --cap examples/my_applet/applet.cap --symbols examples/my_applet/symbols.json --output-root outputs/my_applet/pipeline --no-pysoot --no-png --quiet
+.\.venv-angr10\Scripts\python.exe main.py --cap examples/compiled/my_applet/applet.cap --symbols examples/symbolic_execution/my_applet/symbols.json --output-root outputs/my_applet/pipeline --no-pysoot --no-png --quiet
 ```
 
 Эта команда строит CFG и промежуточные представления до Soot IR. Успех означает, что данные прошли этот этап преобразования. Он не доказывает готовность программы к исполнению.
@@ -236,14 +236,14 @@ py -3.12 -m venv .venv-angr10
 
 ## 8. Описать эксперимент в analysis.json
 
-Сохраните приложение B как `applet_lab.py`. Создайте `examples/my_applet/analysis.json` по следующей форме:
+Сохраните приложение B как `applet_lab.py`. Создайте `examples/symbolic_execution/my_applet/analysis.json` по следующей форме:
 
 ```json
 {
-  "cap": "applet.cap",
+  "cap": "../../compiled/my_applet/applet.cap",
   "symbols": "symbols.json",
   "api_profile": "symdemo",
-  "output": "../../outputs/my_applet/execution",
+  "output": "../../../outputs/my_applet/execution",
   "install_steps": 500,
   "max_steps": 500,
   "setup": [],
@@ -268,7 +268,9 @@ py -3.12 -m venv .venv-angr10
 
 **Перед запуском замените протокол команды, профиль и `target_key` на свои.** `80 10` и два байта данных здесь иллюстрируют формат, а не являются универсальной Java Card командой. `baseline` должен содержать известный вам конкретный запрос для проверки среды.
 
-Все пути внутри JSON считаются **от каталога самого JSON**. Поэтому `cap: "applet.cap"` указывает на CAP рядом с конфигурацией, а `../../outputs/...` — на каталог результатов в корне проекта. В JSON удобнее использовать `/`; для `\` требуется JSON-экранирование.
+Пути внутри JSON отсчитываются от каталога файла `analysis.json`.
+В этом примере `../../compiled/my_applet/applet.cap` указывает на сборку,
+`symbols.json` лежит рядом с конфигурацией, а `../../../outputs/` находится в корне проекта.
 
 Рекомендуется также добавить поле `cap_sha256` со строкой из `inventory.json`. Тогда другая сборка не будет случайно запущена со старыми символами и целью. После пересборки сначала пересмотрите привязки, затем обновите хеш.
 
@@ -299,7 +301,7 @@ py -3.12 -m venv .venv-angr10
 ## 9. Загрузить программу и проверить готовность
 
 ```powershell
-.\.venv-angr10\Scripts\python.exe applet_lab.py load examples/my_applet/analysis.json
+.\.venv-angr10\Scripts\python.exe applet_lab.py load examples/symbolic_execution/my_applet/analysis.json
 ```
 
 Откройте `outputs/my_applet/execution/loader/load_report.txt`. На этом шаге `target_key` ещё не используется, поэтому его можно выбрать после просмотра списка методов.
@@ -320,7 +322,7 @@ py -3.12 -m venv .venv-angr10
 ## 10. Выполнить известную конкретную команду
 
 ```powershell
-.\.venv-angr10\Scripts\python.exe applet_lab.py concrete examples/my_applet/analysis.json
+.\.venv-angr10\Scripts\python.exe applet_lab.py concrete examples/symbolic_execution/my_applet/analysis.json
 ```
 
 Шаблон создаёт сеанс, выполняет настоящий `install` из CAP, подготавливает APDU по разделу `baseline` и исполняет `process`. Отчёт — `outputs/my_applet/execution/concrete.json`.
@@ -369,7 +371,7 @@ py -3.12 -m venv .venv-angr10
 Найдите в `loader/load_report.json` метод, вход в который хотите проверить. Скопируйте его `key` в `target_key` конфигурации. Проверьте полную сигнатуру: одно имя может соответствовать нескольким перегрузкам.
 
 ```powershell
-.\.venv-angr10\Scripts\python.exe applet_lab.py find examples/my_applet/analysis.json
+.\.venv-angr10\Scripts\python.exe applet_lab.py find examples/symbolic_execution/my_applet/analysis.json
 ```
 
 Шаблон выполняет следующий сценарий:
@@ -440,10 +442,10 @@ py -3.12 -m venv .venv-angr10
 Сопоставление проверяется через JCA, отчёты IR и `loader/addresses.json`. В Python доступны:
 
 ```python
-loaded.method_address(method_key)
-loaded.address_for_label(method_key, unit_label)
-loaded.addresses_for_offset(method_key, cap_offset)
-loaded.source_location(address)
+loaded.methodAddress(method_key)
+loaded.addressForLabel(method_key, unit_label)
+loaded.addressesForOffset(method_key, cap_offset)
+loaded.sourceLocation(address)
 ```
 
 При поиске произвольной операции внутри блока простой цикл из приложения B может её не увидеть: обычный шаг движка способен выполнить несколько операций до следующего наблюдаемого адреса. Нужен сценарий с управлением шагом/точкой останова и проверкой фактического попадания. Не подменяйте это сравнением с номером Java-строки.
@@ -461,7 +463,7 @@ import json
 from pathlib import Path
 from applet_lab import load_program, install_and_prepare, prepare, bits
 
-config_path = Path('examples/my_applet/analysis.json').resolve()
+config_path = Path('examples/symbolic_execution/my_applet/analysis.json').resolve()
 config = json.loads(config_path.read_text(encoding='utf-8-sig'))
 loaded, _ = load_program(config, config_path.parent)
 session, _ = install_and_prepare(loaded, config)
@@ -471,7 +473,7 @@ c = loaded.dependencies.claripy
 wanted_sw = 0x9000  # Замените на свой наблюдаемый результат.
 found = False
 for end in result.completed:
-    sw = bits(end.javacard.status, 16, c)
+    sw = bits(end.javacard.status_, 16, c)
     if end.solver.satisfiable(extra_constraints=[sw == wanted_sw]):
         hit = end.copy()
         hit.solver.add(sw == wanted_sw)
@@ -488,10 +490,10 @@ print('found:', found, 'active:', len(result.active), 'errors:', len(result.erro
 Для статического метода, например с одним параметром `short`, можно подготовить состояние напрямую:
 
 ```python
-from angr_integration import SymbolicArgument
+from src.angr_integration import SymbolicArgument
 
 # loaded уже построен конвейером; key взят из отчёта вашей сборки.
-state = loaded.create_call_state(key, [SymbolicArgument('x')])
+state = loaded.createCallState(key, [SymbolicArgument('x')])
 x = state.globals['cap2soot.inputs'][0]
 manager = loaded.project.factory.simgr(state).run(n=500)
 print('completed:', len(manager.deadended),
@@ -542,7 +544,7 @@ for end in manager.deadended:
 5. Добавить выбор нового профиля в `AngrLoader.load`; если нужен запуск через `main.py`, также включить имя в его CLI choices.
 6. Проверить нормальные, граничные и ошибочные случаи модели, затем повторить конкретный и символьный запуск апплета.
 
-Ориентиры в коде: `angr_integration/symdemo_api.py` для небольшого набора привязок; `angr_integration/javacard_api.py` для обработчиков и состояния; `angr_integration/loader.py` для подключения; `angr_integration/readiness.py` для проверки поддерживаемости.
+Ориентиры в коде: `src/angr_integration/symdemo_api.py` для небольшого набора привязок; `src/angr_integration/javacard_api.py` для обработчиков и состояния; `src/angr_integration/loader.py` для подключения; `src/angr_integration/readiness.py` для проверки поддерживаемости.
 
 Произвольный модуль профиля нельзя просто указать строкой в JSON: текущий загрузчик принимает зарегистрированные имена. Не заменяйте отсутствующее поведение константой «успех», не игнорируйте побочные эффекты и не отключайте readiness ради получения witness. Такой результат отвечал бы на другой вопрос о другой программе.
 
@@ -592,16 +594,16 @@ for end in manager.deadended:
 После заполнения файлов основной повторяемый цикл состоит из трёх команд:
 
 ```powershell
-.\.venv-angr10\Scripts\python.exe applet_lab.py load examples/my_applet/analysis.json
-.\.venv-angr10\Scripts\python.exe applet_lab.py concrete examples/my_applet/analysis.json
-.\.venv-angr10\Scripts\python.exe applet_lab.py find examples/my_applet/analysis.json
+.\.venv-angr10\Scripts\python.exe applet_lab.py load examples/symbolic_execution/my_applet/analysis.json
+.\.venv-angr10\Scripts\python.exe applet_lab.py concrete examples/symbolic_execution/my_applet/analysis.json
+.\.venv-angr10\Scripts\python.exe applet_lab.py find examples/symbolic_execution/my_applet/analysis.json
 ```
 
 ## 18. Проверка шаблонов и источники
 
 Оба шаблона ниже проверены на двух разных CAP с разными AID, версиями framework, наборами методов и API. Выполнены проверки инвентаризации, загрузки, конкретных команд, достижимых и недостижимой цели, остановки по бюджету и случая «цель достигнута, но другие пути содержат ошибки API». Подготовительная команда с сохранением состояния, повторное достижение цели и согласованность отчёта при символическом ответе/SW также проверены. Эта проверка не означает поддержку всех возможных апплетов.
 
-Главный источник точного поведения команд — исходники проверенной версии проекта: `main.py`, `soot_ir/symbols.py`, `angr_integration/loader.py`, `angr_integration/state.py`, `angr_integration/javacard_session.py`, `angr_integration/readiness.py` и файлы API-профилей.
+Главный источник точного поведения команд — исходники проверенной версии проекта: `main.py`, `src/soot_ir/symbols.py`, `src/angr_integration/loader.py`, `src/angr_integration/state.py`, `src/angr_integration/javacard_session.py`, `src/angr_integration/readiness.py` и файлы API-профилей.
 
 Дополнительные первичные источники для понятий и контракта Java Card:
 
@@ -626,19 +628,19 @@ import json
 from pathlib import Path
 import re
 
-from main import load_cap, extract_methods
+from src.pipeline import loadCap, extractMethods
 
 
 def inventory(path):
-    cap = load_cap(path)
+    cap = loadCap(path)
     package = cap.header.package
     aid = package.aid.hex()
     version = [package.major_version, package.minor_version]
     prefix = f'{aid}@{version[0]}.{version[1]}'
     imports = [{'aid': p.aid.hex(), 'version': [p.major_version, p.minor_version]}
-               for p in cap.import_componet.packages]  # Current project's field spelling.
+               for p in cap.import_component.packages]  # Current project's field spelling.
     methods = []
-    for method in extract_methods(cap):
+    for method in extractMethods(cap):
         class_offset = int(re.fullmatch(r'[0-9a-f]+/class_(\d+)/method_\d+', method.name)[1])
         methods.append({'key': f'{prefix}:internal:t6:o{method.offset}',
                         'class_key': f'{prefix}:o{class_offset}',
@@ -727,14 +729,14 @@ def byte(token, name, claripy, symbolic):
 
 
 def prepare(session, command, *, symbolic=False):
-    c = session.loaded.dependencies.claripy
+    c = session.loaded_.dependencies.claripy
     fields = [command['cla'], command['ins'], command.get('p1', '00'), command.get('p2', '00')]
     header = [byte(token, name, c, symbolic) for token, name in zip(fields, ('CLA', 'INS', 'P1', 'P2'))]
     data = tuple(byte(token, f'DATA_{i:03d}', c, symbolic)
                  for i, token in enumerate(command.get('data', '').split()))
     if len(data) > 255:
         raise ValueError('Only short APDUs, at most 255 DATA bytes')
-    state = session.prepare_command(header[1], header[2], header[3], data, cla=header[0],
+    state = session.prepareCommand(header[1], header[2], header[3], data, cla=header[0],
                 selecting=flag(command, 'selecting'), receive_length=command.get('receive_length'))
     packet = c.Concat(*header, c.BVV(len(data), 8), *data)
     return state, packet
@@ -753,8 +755,8 @@ def summarize(result, packet, claripy):
     rows = []
     input_length = packet.size() // 8
     for end in result.completed:
-        response = [bits(v, 8, claripy) for v in end.javacard.response]
-        sw = bits(end.javacard.status, 16, claripy)
+        response = [bits(v, 8, claripy) for v in end.javacard.response_]
+        sw = bits(end.javacard.status_, 16, claripy)
         # Never evaluate different packet/output bytes using unrelated models.
         joint = claripy.Concat(packet, *response, sw)
         raw = end.solver.eval(joint, cast_to=bytes)
@@ -773,27 +775,27 @@ def finished(result):
 
 
 def load_program(config, directory):
-    from main import (load_cap, extract_methods, load_symbols, verify_methods, build_cfgs,
-                      build_jcvm_ir, build_jvm_like_ir, build_soot_ir, build_pysoot_model,
-                      load_angr_program)
+    from src.pipeline import (loadCap, extractMethods, loadSymbols, verifyMethods, buildCfgs,
+                      buildJcvmIr, buildJvmLikeIr, buildSootIr, buildPysootModel,
+                      loadAngrProgram)
     cap_path = (directory / config['cap']).resolve()
     symbols_path = (directory / config['symbols']).resolve()
     actual = hashlib.sha256(cap_path.read_bytes()).hexdigest()
     if config.get('cap_sha256') and actual != config['cap_sha256'].lower():
         raise ValueError('CAP hash changed; review symbols and target_key for the new build')
-    cap, symbols = load_cap(cap_path), load_symbols(symbols_path)
+    cap, symbols = loadCap(cap_path), loadSymbols(symbols_path)
     if any('REPLACE_' in name for mapping in (symbols.class_names, symbols.method_names,
                                               symbols.field_names) for name in mapping.values()):
         raise ValueError('Fill all symbol template placeholders before loading')
-    methods = extract_methods(cap)
-    verify_methods(methods)
-    jcvm = build_jcvm_ir(cap, methods, build_cfgs(methods), interface_signatures=symbols.interface_signatures)
-    program = build_pysoot_model(cap, build_soot_ir(build_jvm_like_ir(jcvm), symbols), symbols)
-    return load_angr_program(program, api_profile=config['api_profile']), actual
+    methods = extractMethods(cap)
+    verifyMethods(methods)
+    jcvm = buildJcvmIr(cap, methods, buildCfgs(methods), interface_signatures=symbols.interface_signatures)
+    program = buildPysootModel(cap, buildSootIr(buildJvmLikeIr(jcvm), symbols), symbols)
+    return loadAngrProgram(program, api_profile=config['api_profile']), actual
 
 
 def install_and_prepare(loaded, config):
-    from angr_integration.javacard_session import JavaCardSession
+    from src.angr_integration.javacard_session import JavaCardSession
     session = JavaCardSession(loaded)
     session.install(max_steps=positive_int(config.get('install_steps', 500), 'install_steps'))
     steps = positive_int(config.get('max_steps', 500), 'max_steps')
@@ -809,7 +811,7 @@ def install_and_prepare(loaded, config):
         expected_sw = int(command['expected_sw'], 16)  # Explicit for every setup command.
         if not 0 <= expected_sw <= 65535:
             raise ValueError('expected_sw must be in 0000..FFFF')
-        sw = bits(end.javacard.status, 16, c)
+        sw = bits(end.javacard.status_, 16, c)
         if end.solver.satisfiable(extra_constraints=[sw != expected_sw]):
             raise RuntimeError(f'Unexpected setup SW: {summary}')
         session.choose(end)
@@ -831,7 +833,7 @@ def search_to_entry(loaded, initial, target, steps):
              if states and name not in ('found', 'active', 'deadended', 'unsat')}
     errors = [str(record.error) for record in manager.errored]
     for end in manager.deadended:
-        if end.javacard.transaction is not None and end.javacard.exception is None:
+        if end.javacard.transaction_ is not None and end.javacard.exception_ is None:
             errors.append('uncommitted_transaction: a non-target path returned with an open transaction')
     complete = not manager.active and not errors and not other
     stats = {'found': len(found), 'deadended': len(manager.deadended),
@@ -841,10 +843,10 @@ def search_to_entry(loaded, initial, target, steps):
 
 
 def find_target(session, config):
-    loaded, c = session.loaded, session.loaded.dependencies.claripy
+    loaded, c = session.loaded_, session.loaded_.dependencies.claripy
     steps = positive_int(config.get('max_steps', 500), 'max_steps')
     initial, packet = prepare(session, config['input'], symbolic=True)
-    target = loaded.method_address(config['target_key'])
+    target = loaded.methodAddress(config['target_key'])
     found, stats = search_to_entry(loaded, initial, target, steps)
     complete = stats['complete']
     report = {'verdict': 'reached' if found else ('unreachable_in_model' if complete else 'unknown'),
@@ -887,8 +889,8 @@ def main():
     loaded.export(output / 'loader')
     report = {'mode': args.mode, 'cap_sha256': cap_hash, 'config': config,
               'symbols_sha256': hashlib.sha256((directory / config['symbols']).read_bytes()).hexdigest(),
-              'api_profile': loaded.to_dict()['api_profile'],
-              'versions': loaded.to_dict()['versions']}
+              'api_profile': loaded.toDict()['api_profile'],
+              'versions': loaded.toDict()['versions']}
     ok = True
     if args.mode != 'load':
         if loaded.program.unresolved_symbols:

@@ -15,15 +15,15 @@ digraph pipeline_classes {
   AP [label="AdaptedProgram\npysoot_adapter"];
   LP [label="LoadedProgram\nangr_integration"];
 
-  CAP -> IN [label="methods_from_cap"];
-  IN -> CFG [label="CFGGenerator"];
-  IN -> VR [label="Verifier"];
+  CAP -> IN [label="methodsFromCap"];
+  IN -> CFG [label="buildCfg"];
+  CFG -> VR [label="Verifier.verifyGraph"];
   IN -> JC [label="IRBuilder", weight=4];
   CFG -> JC [label="структура переходов"];
   JC -> JV [label="JVMLikeIRBuilder", weight=4];
   JV -> SP [label="SootIRBuilder", weight=4];
   ST -> SP [label="имена и сигнатуры"];
-  CAP -> MD [label="metadata_from_cap", minlen=5];
+  CAP -> MD [label="metadataFromCap", minlen=5];
   SP -> AP [label="PySootAdapter", weight=4];
   MD -> AP [label="объявления классов"];
   AP -> LP [label="AngrLoader", weight=4];

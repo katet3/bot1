@@ -1,6 +1,6 @@
 # jcvm_ir — типизированная стековая семантика JCVM
 
-[К документации](../README.md) · [Модель](../../jcvm_ir/model.py)
+[К документации](../README.md) · [Модель](../../src/jcvm_ir/model.py)
 
 ## Назначение
 
@@ -10,7 +10,7 @@
 уровень; он ещё сохраняет operand stack и не зависит от angr/pysoot.
 
 Основной вызов: `IRBuilder(ReferenceResolver(cap, interface_signatures)).build(method, cfg=cfg)`.
-`method` следует получать из `methods_from_cap(cap)` либо `cap.to_model()`.
+`method` следует получать из `methodsFromCap(cap)` либо `cap.toModel()`.
 После D-07 оба вызова возвращают один тип `MethodInput` с одинаковой валидацией:
 публичный метод CAPFile делегирует adapter и больше не создаёт неполный legacy Method.
 
@@ -35,7 +35,7 @@ Resolver обращается к `CAPFile` и дополнительным си�
 | Файл | Публичные определения | Обязанность |
 | --- | --- | --- |
 | `model.py` | `Type`, `Signature`, `Reference`, `Op`, `Operation`, `Handler`, `Edge`, `Block`, `MethodIR`, `IRValidationError` | Канонический typed stack IR и JSON/text export |
-| `adapter.py` | `MethodInput`, `methods_from_cap` | Восстановление метаданных методов из CAP/Descriptor |
+| `adapter.py` | `MethodInput`, `methodsFromCap` | Восстановление метаданных методов из CAP/Descriptor |
 | `resolver.py` | `DescriptorTypes`, `ReferenceResolver` | Декодирование signatures и разрешение CP references |
 | `lowering.py` | `lower` | Instruction → `(Operation, byte_length)` с проверкой operands |
 | `builder.py` | `IRBuilder` | CFG normalization, сверка входного CFG, dataflow стеков |
@@ -45,7 +45,7 @@ Resolver обращается к `CAPFile` и дополнительным си�
 
 `MethodInput.offset` — info-relative offset header в Method component.
 `Operation.offset`, `Handler.start/end/target` — method-local bytecode coordinates.
-Этот контракт теперь распространяется и на `CAPFile.to_model()`. Его прежний
+Этот контракт теперь распространяется и на `CAPFile.toModel()`. Его прежний
 blob-relative `offset` изменён; сырая координата остаётся в `MethodInfo.offset`.
 При извлечении методов учитывается начало methods blob `1 + 8 * handler_count`
 и двухбайтовый ordinary header. Этот расчёт нельзя переносить на extended headers.
@@ -58,7 +58,7 @@ start/end/target в начала блоков и проверяет границ
 `ExceptionRegion` хранит только координаты; каноническая таблица Handler остаётся
 источником catch_type_index, stop_bit и приоритетов для последующих стадий.
 Поддержка старых dict в CFG не распространяется на `IRBuilder`: здесь по-прежнему
-требуются объекты `jcvm_ir.Handler`.
+требуются объекты `src.jcvm_ir.Handler`.
 
 `Reference` хранит CP index для диагностики и отдельную идентичность:
 AID/version, external flag, class token/offset, member token/internal offset,
@@ -117,7 +117,7 @@ token и descriptor offset. Для поля требуется ровно оди
 method reference извлекается полная signature. Имена API здесь не угадываются.
 
 У `invokeinterface` в CP находится Classref, а signature вызываемого метода
-не следует из одного nargs. Поэтому `resolve_interface` требует внешнюю
+не следует из одного nargs. Поэтому `resolveInterface` требует внешнюю
 `interface_signatures` запись. Для name1 она выглядит так:
 
 ```json
@@ -144,7 +144,7 @@ div/shifts/throw, например, позднее блокируются checke
 `instanceof`, jsr/ret и ряд других распознаваемых parser-ом форм не реализованы
 здесь. В основном конвейере `jsr/ret` теперь отвергаются ещё при поиске CFG leaders;
 прямой вызов IRBuilder по-прежнему сообщает unsupported instruction.
-`methods_from_cap` принимает ordinary concrete headers, проверяет
+`methodsFromCap` принимает ordinary concrete headers, проверяет
 descriptor/linker match и не обещает поддержку abstract/native/extended methods.
 Исправление D-06 устраняет ошибку вычисления extended-header offset в linker;
 корректно разобранный extended method получает явный отказ adapter. Усечённый
@@ -158,22 +158,22 @@ reference tags и branch targets. Нужны негативные проверк
 Для вызова проверяйте receiver и параметры отдельно. Для нового Descriptor-типа
 обновляются nibble parser, type model и последующие stages.
 
-При изменении координат синхронно обновляются `methods_from_cap`, `metadata_from_cap`
+При изменении координат синхронно обновляются `methodsFromCap`, `metadataFromCap`
 и `MethodIndex`; нельзя компенсировать неверный offset случайным сдвигом в одном
 тесте. Контракт обработчиков от CAP metadata adapter до Soot traps проверяется в
-[test_handler_pipeline.py](../../cfg_generator/tests/test_handler_pipeline.py),
+[test_handler_pipeline.py](../../tests/cfg_generator/test_handler_pipeline.py),
 границы и ошибки CFG — в
-[test_exception_handlers.py](../../cfg_generator/tests/test_exception_handlers.py).
+[test_exception_handlers.py](../../tests/cfg_generator/test_exception_handlers.py).
 Классификация terminators, decoded conditional forms и согласование CFG/JCVM/Soot
-проверяются в [test_control_flow.py](../../cfg_generator/tests/test_control_flow.py).
+проверяются в [test_control_flow.py](../../tests/cfg_generator/test_control_flow.py).
 Проверки адаптации находятся в
-[test_adapter.py](../../pysoot_adapter/tests/test_adapter.py).
+[test_adapter.py](../../tests/pysoot_adapter/test_adapter.py).
 Разделение structural/typed поддержки headers и координаты handlers после разбора
 бинарного Method component проверяет
-[test_method_headers.py](../../cap_decompile/tests/test_method_headers.py).
-Публичный `CAPFile.to_model()`, signatures/static flags, согласованность с общим
+[test_method_headers.py](../../tests/cap_decompile/test_method_headers.py).
+Публичный `CAPFile.toModel()`, signatures/static flags, согласованность с общим
 adapter и прохождение до Soot проверяет
-[test_model_conversion.py](../../cap_decompile/tests/test_model_conversion.py).
+[test_model_conversion.py](../../tests/cap_decompile/test_model_conversion.py).
 
 Проверки operand layouts, signedness и бинарных switch-таблиц находятся в
-[test_bytecode_decoding.py](../../cap_decompile/tests/test_bytecode_decoding.py).
+[test_bytecode_decoding.py](../../tests/cap_decompile/test_bytecode_decoding.py).

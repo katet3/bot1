@@ -6,7 +6,7 @@
 
 `AngrLoader().load(adapted, entry_key=None, max_array_length=4096, api_profile=None)`
 создаёт `LoadedProgram`. Вход — настоящий `AdaptedProgram`, не CAP path и не
-диагностический JSON. Поддержаны профили `None` и `'name1'`. Переданный explicit
+диагностический JSON. Поддержаны профили `None`, `'name1'` и `'symdemo'`. Переданный explicit
 entry проверяется, но не исполняется. Размер массива ограничивается значением
 0..32767; это analysis limit, а не модель ёмкости памяти карты.
 
@@ -15,13 +15,13 @@ entry проверяется, но не исполняется. Размер м�
 
 | Метод | Контракт |
 | --- | --- |
-| `method_address(key)` | Entry Soot address конкретного метода |
-| `address_for_label(key, label)` | Адрес по Unit label |
-| `addresses_for_offset(key, offset)` | Кортеж адресов; соответствие может быть пустым или множественным |
-| `source_location(address)` | Обратная связь с CAP и IR origins |
-| `create_heap_state(key=None)` | Пустые heap/Java frames; методы не запускаются |
-| `create_call_state(key=None, args=(), receiver=None, base_state=None)` | Проверенный вход прямого вызова с return terminator |
-| `to_dict()`, `export(directory)` | Отчёт загрузки и адреса; не результат исполнения |
+| `methodAddress(key)` | Entry Soot address конкретного метода |
+| `addressForLabel(key, label)` | Адрес по Unit label |
+| `addressesForOffset(key, offset)` | Кортеж адресов; соответствие может быть пустым или множественным |
+| `sourceLocation(address)` | Обратная связь с CAP и IR origins |
+| `createHeapState(key=None)` | Пустые heap/Java frames; методы не запускаются |
+| `createCallState(key=None, args=(), receiver=None, base_state=None)` | Проверенный вход прямого вызова с return terminator |
+| `toDict()`, `export(directory)` | Отчёт загрузки и адреса; не результат исполнения |
 
 <!-- architecture-diagram:start -->
 ## Структура классов и связи
@@ -37,7 +37,7 @@ entry проверяется, но не исполняется. Размер м�
 `CAPHeap` хранит объектную память; `JavaCardState` — изменяемое окружение
 при подключённом API-профиле. Локальные значения и Java-кадры остаются
 в `state.memory`. При копировании пути копируются оба плагина проекта.
-Сеанс не обязателен для прямого вызова метода через `create_call_state`.
+Сеанс не обязателен для прямого вызова метода через `createCallState`.
 
 Стрелки на рисунке обозначают использование объектов. Наследование задаётся
 следующей таблицей:
@@ -67,28 +67,31 @@ pysoot уже построены. `MethodIndex` связывает CAP-коор�
 
 | Файл | Определения | Ответственность |
 | --- | --- | --- |
-| `dependencies.py` | `VERSIONS`, `load_dependencies` | Ленивый импорт и строгая проверка angr/CLE/archinfo |
+| `dependencies.py` | `VERSIONS`, `loadDependencies` | Ленивый импорт и строгая проверка angr/CLE/archinfo |
 | `backend.py` | `CAPSootBackend` | In-memory CLE Soot backend без Lifter/JVM |
 | `loader.py` | `AngrLoader`, `LoadedProgram` | Композиция, entry selection, профиль, отчёты |
 | `index.py` | `SourceLocation`, `MethodIndex` | CAP key/offset ↔ Soot descriptor/block/statement |
 | `readiness.py` | `ExecutionIssue`, `ExecutionReadiness`, `walk`, feature sets | Консервативная проверка операций и достижимых вызовов |
-| `state.py` | `SymbolicArgument`, `encode_argument`, `create_call_state` | Типизация аргументов, receiver/base_state и установка entry frame |
+| `state.py` | `SymbolicArgument`, `encodeArgument`, `createCallState` | Типизация аргументов, receiver/base_state и установка entry frame |
 | `runtime.py` | `CAPSimOS`, `CAPMemoryError`, `CheckedSootEngine` | Java frames, execution boundary, ошибки и call/return protocol |
-| `semantics.py` | `CAPInvoke`, `evaluate`, `CAPAssign`, `translate_stmt` | Локальные Soot hooks для heap, calls, references и remainder |
-| `calls.py` | `CallTarget`, `CallResolver`, `invocation_mode` | Static/special/virtual/interface resolution |
+| `semantics.py` | `CAPInvoke`, `evaluate`, `CAPAssign`, `translateStatement` | Локальные Soot hooks для heap, calls, references и remainder |
+| `calls.py` | `CallTarget`, `CallResolver`, `invocationMode` | Static/special/virtual/interface resolution |
 | `heap_types.py` | `HeapSchema`, predicates, `PRIMITIVES` | Декларации, type compatibility, inherited instance fields |
-| `heap.py` | `HeapReference`, `_Array`, `CAPHeap` | Память объектов/массивов на отдельном пути |
+| `heap.py` | `HeapReference`, `HeapArray`, `CAPHeap` | Память объектов/массивов на отдельном пути |
 | `errors.py` | `LoaderError`, `DependencyError`, `ExecutionNotReady`, `HeapError` | Типизированные границы ошибок |
 | `javacard_api.py` | API dataclasses, `JavaCardState`, `Name1API`, helpers | Подробно в [Java Card runtime](javacard_runtime.md) |
 | `javacard_session.py` | `CommandFault`, `CommandRun`, `JavaCardSession` | Жизненный цикл install/APDU и выбор состояний |
-| `demo.py` | `build_example`, `run_demo`, `main`, `signed` | Синтетическая функция со знаком short и двумя результатами |
-| `memory_demo.py` | `build_example`, `run_demo`, `main`, `signed` | Instance receiver, field/array, проверка изоляции fork |
-| `name1_demo.py` | `load_name1`, `run_demo`, `main` | Полный неизменённый CAP, API и проверяемые сценарии |
+| `symdemo_api.py` | `SymDemoAPI` | Модель вызовов Java Card для профиля symdemo |
+| `examples/symbolic_execution/symdemo/run.py` | `loadSymdemo`, `newSession`, `analyze` | Проверка достижимости целей в CAP апплета symdemo |
+| `examples/symbolic_execution/branching.py` | `buildExample`, `runDemo`, `main`, `signed` | Синтетическая функция со знаком short и двумя результатами |
+| `examples/symbolic_execution/memory.py` | `buildExample`, `runDemo`, `main`, `signed` | Instance receiver, field/array, проверка изоляции fork |
+| `examples/symbolic_execution/name1/run.py` | `loadName1`, `runDemo`, `main` | Полный неизменённый CAP, API и проверяемые сценарии |
 | `__init__.py` | Реэкспорты | Loader, state argument и ошибки |
-| `tests/test_loader.py` | `LoaderTests`, helpers | 18 регрессий загрузки/числового исполнения |
-| `tests/test_heap.py` | `HeapTests`, helpers | 16 регрессий heap и references |
-| `tests/test_calls.py` | `CallTests`, `RemainderTests`, helpers | 6 регрессий вызовов и remainder |
-| `tests/test_javacard.py` | `JavaCardTests` | 20 проверок API/session; отдельное руководство |
+| `tests/angr_integration/test_loader.py` | `LoaderTests`, helpers | 18 регрессий загрузки/числового исполнения |
+| `tests/angr_integration/test_heap.py` | `HeapTests`, helpers | 16 регрессий heap и references |
+| `tests/angr_integration/test_calls.py` | `CallTests`, `RemainderTests`, helpers | 6 регрессий вызовов и remainder |
+| `tests/angr_integration/test_symdemo.py` | `SymdemoTests` | 8 проверок входных файлов и результатов поиска |
+| `tests/angr_integration/test_javacard.py` | `JavaCardTests` | 20 проверок API/session; отдельное руководство |
 
 ## Почему нужен собственный backend и engine
 
@@ -166,7 +169,7 @@ receiver; полный JVM uninitialized-object verifier отсутствует.
 полную lineage и отклоняет allocation abstract/interface типов. Primitive storage
 сужается до declared width и хранится в 32-битном BV; reference сохраняет identity.
 
-Массив — immutable `_Array(element_type, values: tuple)`. Запись создаёт новое
+Массив — immutable `HeapArray(element_type, values: tuple)`. Запись создаёт новое
 значение вместо изменения общего списка. `copy()` копирует словари; immutable
 reference/BV/tuple можно безопасно разделять. UUID allocation IDs различают
 объекты, а общие до fork объекты сохраняют ту же identity в обеих копиях.
@@ -177,7 +180,7 @@ Primitive array read с symbolic index строит If-цепочку; write с�
 существенен и не равен ограничению CAP/JCRE. Reference array требует unique index:
 модель не представляет символический выбор между объектными references.
 
-`read_slice/write_slice` принимают конкретные диапазоны, проверяют bounds до
+`readSlice/writeSlice` принимают конкретные диапазоны, проверяют bounds до
 записи и нормализуют весь набор значений до замены массива. `Util.arrayCopy`
 сначала сохраняет source tuple — это обеспечивает overlap semantics. Snapshot
 транзакции хранит значения всех persistent fields/arrays, а не журнал отдельных
@@ -215,6 +218,6 @@ constraints, границы input domain и лимит шагов.
 всех отсутствующих external классов как пустых нарушило бы проверку layout.
 
 Основные воспроизводимые проверки — suites loader/heap/calls. Минимальные
-демонстрации: `python -m angr_integration.demo` и
-`python -m angr_integration.memory_demo`. Они строят синтетические тела напрямую
+демонстрации: `python -m examples.symbolic_execution.branching` и
+`python -m examples.symbolic_execution.memory`. Они строят синтетические тела напрямую
 через Soot IR и не являются исполнением произвольного `example.cap`.

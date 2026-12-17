@@ -3,3 +3,4 @@
 angr==10.0.4.post1
 cle==10.0.4
 archinfo==10.0.4
+pycparser==3.0

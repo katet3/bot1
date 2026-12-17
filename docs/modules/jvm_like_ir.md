@@ -1,11 +1,11 @@
 # jvm_like_ir — устранение operand stack
 
-[К документации](../README.md) · [Построитель](../../jvm_like_ir/builder.py)
+[К документации](../README.md) · [Построитель](../../src/jvm_like_ir/builder.py)
 
 ## Назначение и контракт
 
-`JVMLikeIRBuilder().build(source)` принимает проверенный `jcvm_ir.MethodIR`
-и выдаёт immutable `jvm_like_ir.Method`. Временные значения имеют явные имена,
+`JVMLikeIRBuilder().build(source)` принимает проверенный `src.jcvm_ir.MethodIR`
+и выдаёт immutable `src.jvm_like_ir.Method`. Временные значения имеют явные имена,
 а перенос остатка стека между блоками выражен block parameters и edge arguments.
 Это промежуточная форма для Soot, не Java class file и не полный SSA/Shimple.
 Local slots, поля и массивы сохраняют изменяемую семантику.
@@ -17,10 +17,10 @@ stacks **всех** блоков. Недостижимый блок с неиз�
 <!-- architecture-diagram:start -->
 ## Структура классов и связи
 
-`JVMLikeIRBuilder` преобразует `jcvm_ir.MethodIR` в собственный `Method`.
+`JVMLikeIRBuilder` преобразует `src.jcvm_ir.MethodIR` в собственный `Method`.
 Метод содержит `Block`, `Statement`, `Terminator`, `Value` и `Edge`:
 операнды и передача значений между блоками заданы явно. Следующий потребитель —
-`soot_ir.SootIRBuilder`. Одноимённые классы `Method` в разных модулях
+`src.soot_ir.SootIRBuilder`. Одноимённые классы `Method` в разных модулях
 не связаны наследованием.
 
 ![Главные классы и передача данных между модулями](../diagrams/pipeline_classes.png)
@@ -37,8 +37,8 @@ stacks **всех** блоков. Недостижимый блок с неиз�
 | --- | --- | --- |
 | `model.py` | `ValueType`, `Value`, `Constant`, `Argument`, `Statement`, `Terminator`, `Edge`, `Block`, `Method`, `LoweringError` | Контракт представления без стека; schema_version=1 |
 | `builder.py` | `JVMLikeIRBuilder` | Stack elimination и сохранение эффектов/координат |
-| `validation.py` | `validate`, `require`, `_statement_types`, `_store`, `_validate_locals` | Типы, edges, use-before-definition, локальные слоты и handler annotations |
-| `text.py` | `operand`, `reference`, `format_statement`, `format_method` | Читаемый дамп без изменения IR |
+| `validation.py` | `validate`, `require`, `_statementTypes`, `_store`, `_validateLocals` | Типы, edges, use-before-definition, локальные слоты и handler annotations |
+| `text.py` | `operand`, `reference`, `formatStatement`, `formatMethod` | Читаемый дамп без изменения IR |
 | `__main__.py` | `main` | Отдельный CLI CAP → JVM-like IR; ограниченный набор входных опций |
 | `__init__.py` | Реэкспорты | Builder и публичные типы |
 
@@ -100,7 +100,7 @@ Dataflow локальных слотов моделирует definite assignmen
 Основной рекомендуемый путь — корневой `main.py` с CAP/symbols и, при необходимости,
 `--no-pysoot`. Он сохраняет `jvm_ir_output/method_N.json` и `.txt`.
 
-У standalone `python -m jvm_like_ir CAP --output DIR` нет опции symbols и передачи
+У standalone `python -m src.jvm_like_ir CAP --output DIR` нет опции symbols и передачи
 `interface_signatures`. Поэтому его нельзя рекомендовать для текущего `name1`,
 использующего `DESKey.setKey` через interface. Это ограничение отдельной утилиты,
 а не запрет на такой CAP в главном pipeline.

@@ -1,13 +1,13 @@
 # soot_ir — типизированные Jimple-подобные тела
 
-[К документации](../README.md) · [Построитель](../../soot_ir/builder.py)
+[К документации](../README.md) · [Построитель](../../src/soot_ir/builder.py)
 
 ## Назначение и внешние контракты
 
-`SootIRBuilder(symbols).build_program(methods)` преобразует все JVM-like методы
+`SootIRBuilder(symbols).buildProgram(methods)` преобразует все JVM-like методы
 в `Program`. `build(method)` подходит только тогда, когда отсутствуют ссылки на
 непереданные внутренние тела. Вход может быть моделью или поддерживаемым JSON/dict
-через `input.read_method`; перед lowering проходит source validation.
+через `input.readMethod`; перед lowering проходит source validation.
 
 Этот пакет не импортирует Java Soot и не запускает JVM. Он создаёт собственную
 dataclass-модель, проверяет её и экспортирует JSON и читаемый `.jimple`.
@@ -16,10 +16,10 @@ dataclass-модель, проверяет её и экспортирует JSON
 <!-- architecture-diagram:start -->
 ## Структура классов и связи
 
-`SootIRBuilder` использует `SymbolTable` и методы `jvm_like_ir.Method`.
-Он создаёт `Program` с объектами `soot_ir.Method`; тело метода описывают
+`SootIRBuilder` использует `SymbolTable` и методы `src.jvm_like_ir.Method`.
+Он создаёт `Program` с объектами `src.soot_ir.Method`; тело метода описывают
 `Local`, `Unit`, `Block` и `Trap`. Затем `PySootAdapter` преобразует эти
-структуры в классы библиотеки pysoot. Собственный `soot_ir.Method`
+структуры в классы библиотеки pysoot. Собственный `src.soot_ir.Method`
 и библиотечный `SootMethod` — разные типы.
 
 ![Главные классы и передача данных между модулями](../diagrams/pipeline_classes.png)
@@ -35,13 +35,13 @@ dataclass-модель, проверяет её и экспортирует JSON
 | Файл | Определения | Обязанность |
 | --- | --- | --- |
 | `model.py` | `Local`, `Value`, `MethodRef`, `FieldRef`, `Expr`, `Unit`, `Block`, `Trap`, `Method`, `Program` | Сериализуемый контракт тел и символов |
-| `builder.py` | `SootIRBuilder`, `_MethodBuilder`, `backend_features`, `make_blocks` | Пролог, expressions/Units, мосты, traps и block graph |
-| `symbols.py` | `package_key`, `reference_key`, `SymbolTable` | Устойчивые идентичности, привязки Java-имён и типов |
-| `input.py` | `LoweringError`, `plain`, `read_method`, `kind`, `stack_kind`, `op_name`, `terminator_kind` | Нормализация входного представления |
-| `source_validation.py` | `validate_source` | Проверка JSON/dict до построения; не доверяет внешнему дампу |
-| `reference_types.py` | `infer_reference_types` | Консервативное объединение reference types для slots/values |
+| `builder.py` | `SootIRBuilder`, `MethodBuilder`, `backendFeatures`, `makeBlocks` | Пролог, expressions/Units, мосты, traps и block graph |
+| `symbols.py` | `packageKey`, `referenceKey`, `SymbolTable` | Устойчивые идентичности, привязки Java-имён и типов |
+| `input.py` | `LoweringError`, `plain`, `readMethod`, `kind`, `stack_kind`, `op_name`, `terminatorKind` | Нормализация входного представления |
+| `source_validation.py` | `validateSource` | Проверка JSON/dict до построения; не доверяет внешнему дампу |
+| `reference_types.py` | `inferReferenceTypes` | Консервативное объединение reference types для slots/values |
 | `validation.py` | `validate` | Локалы, типы, control flow, definite assignment и traps результата |
-| `text.py` | `render`, `method_text` | Читаемое представление Units |
+| `text.py` | `render`, `methodText` | Читаемое представление Units |
 | `__main__.py` | `main` | JVM-like JSON → Soot JSON/Jimple CLI |
 | `__init__.py` | Реэкспорты | Публичный builder, symbols и модели |
 
@@ -95,8 +95,8 @@ class_ref: high bit указывает external class, package token индек�
 
 При отсутствии external name строится диагностическое синтетическое имя и
 добавляется unresolved key. Внутренние классы/поля могут использовать устойчивые
-синтетические имена. `Program.require_resolved_symbols()` доступен отдельно;
-сам `build_program` допускает диагностический результат с unresolved symbols.
+синтетические имена. `Program.requireResolvedSymbols()` доступен отдельно;
+сам `buildProgram` допускает диагностический результат с unresolved symbols.
 
 Методы регистрируются до преобразования тел. Проверяются дубли identities и
 Soot signatures, static/special mode и совпадение подписи внутреннего вызова.
@@ -105,7 +105,7 @@ Soot signatures, static/special mode и совпадение подписи вн
 
 ## Обязательства backend-а
 
-`backend_features` собирает `unit_label_targets`, числовые semantics, casts,
+`backendFeatures` собирает `unit_label_targets`, числовые semantics, casts,
 arrays, calls и exception dispatch. Список описывает, **что требуется**, а не
 что уже реализовано в angr. Adapter пересчитывает его по Units и добавляет
 CAP virtual dispatch при наличии соответствующих деклараций.
@@ -115,7 +115,7 @@ CAP virtual dispatch при наличии соответствующих дек
 После главного запуска, сохранившего JVM-like IR:
 
 ```powershell
-.\.venv-angr10\Scripts\python.exe -m soot_ir outputs/name1/jvm_ir_output --symbols examples/name1/symbols.json --output outputs/name1_soot_rebuilt
+.\.venv-angr10\Scripts\python.exe -m src.soot_ir outputs/name1/jvm_ir_output --symbols examples/symbolic_execution/name1/symbols.json --output outputs/name1_soot_rebuilt
 ```
 
 Принимается один JSON или каталог `method_*.json`. Пустой вход и output,

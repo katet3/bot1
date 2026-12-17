@@ -1,10 +1,10 @@
 # pysoot_adapter — реальные Soot-объекты и CAP-метаданные
 
-[К документации](../README.md) · [Построитель](../../pysoot_adapter/builder.py)
+[К документации](../README.md) · [Построитель](../../src/pysoot_adapter/builder.py)
 
 ## Назначение
 
-`PySootAdapter().build(program, metadata)` принимает `soot_ir.Program` и
+`PySootAdapter().build(program, metadata)` принимает `src.soot_ir.Program` и
 `ProgramMetadata`, возвращает `AdaptedProgram`. Его classes/methods содержат
 настоящие `pysoot.sootir` dataclasses. Это необходимо для совместимости с CLE
 и angr Soot engine; собственные похожие Python-объекты не заменяют этот контракт.
@@ -16,7 +16,7 @@ CAP tokens, install AID и virtual aliases.
 <!-- architecture-diagram:start -->
 ## Структура классов и связи
 
-`PySootAdapter` объединяет два входа: тела методов `soot_ir.Program`
+`PySootAdapter` объединяет два входа: тела методов `src.soot_ir.Program`
 и объявления классов `ProgramMetadata`, подготовленные из CAP и `SymbolTable`.
 Результат `AdaptedProgram` содержит настоящие `SootClass`, `SootMethod`,
 `SootBlock` и инструкции pysoot, а также `MethodDetails` с происхождением
@@ -34,19 +34,19 @@ CAP tokens, install AID и virtual aliases.
 
 | Файл | Определения | Обязанность |
 | --- | --- | --- |
-| `backend.py` | `load_backend`, `CONTRACT`, `PYSOOT_REVISION` | Ленивый импорт pysoot и проверка dataclass ABI |
+| `backend.py` | `loadBackend`, `CONTRACT`, `PYSOOT_REVISION` | Ленивый импорт pysoot и проверка dataclass ABI |
 | `metadata.py` | `FieldMetadata`, `MethodMetadata`, `ClassMetadata`, `AppletMetadata`, `ProgramMetadata` | Декларативный контракт, независимый от binary parser |
-| `cap_metadata.py` | `metadata_from_cap`, `_attrs` | Join Class/Descriptor и перевод CAP flags/refs в декларации |
-| `builder.py` | `PySootAdapter`, `_ProgramBuilder` | Преобразование Values/Expr/Units, проверки деклараций, классы и CFG |
+| `cap_metadata.py` | `metadataFromCap`, `_accessFlags` | Join Class/Descriptor и перевод CAP flags/refs в декларации |
+| `builder.py` | `PySootAdapter`, `ProgramBuilder` | Преобразование Values/Expr/Units, проверки деклараций, классы и CFG |
 | `model.py` | `MethodDetails`, `AdaptedProgram`, `_node` | Side metadata и диагностические JSON/text exports |
 | `errors.py` | `AdapterError`, `DependencyError` | Ошибка входного контракта либо зависимости |
 | `__init__.py` | Реэкспорты | Фасад adapter, metadata и результирующие типы |
-| `tests/test_adapter.py` | `AdapterTests`, `CAPIntegrationTests`, helpers | 19 регрессий; подробнее в руководстве по тестам |
+| `tests/pysoot_adapter/test_adapter.py` | `AdapterTests`, `CAPIntegrationTests`, helpers | 19 регрессий; подробнее в руководстве по тестам |
 
 ## Контракт зависимости
 
 Целевая ревизия pysoot — `16ab55db71a162efea3d44251fb93893140bbef2`.
-`load_backend` сравнивает состав и порядок dataclass fields для value/expression/
+`loadBackend` сравнивает состав и порядок dataclass fields для value/expression/
 statement/block/method/class. Проверка учитывает inherited fields и выполняется
 до создания объектов. Она проверяет структурную совместимость; происхождение
 установленного кода по Git cryptographically не подтверждается этим guard-ом.
@@ -57,7 +57,7 @@ statement/block/method/class. Проверка учитывает inherited fiel
 
 ## CAP metadata
 
-`metadata_from_cap` сверяет собственные AID/version и **порядок** imports с
+`metadataFromCap` сверяет собственные AID/version и **порядок** imports с
 SymbolTable. Class и Descriptor объединяются по info-relative class offset.
 Проверяются согласие interface flags, список interfaces, field ownership и
 static flags. CAP access bits переводятся отдельными таблицами; они не равны
@@ -103,8 +103,8 @@ Synthetic CAP offset `None` записывается в pysoot statement как 
 | `external_methods/fields/classes` | Внешние зависимости без выдуманных тел |
 | `unresolved_symbols` | Отсутствующие привязки имён/идентичностей |
 | `required_backend_features` | Объединение требований тел плюс CAP virtual dispatch |
-| `require_resolved_symbols()` | Явная проверка полноты name bindings |
-| `require_backend_features(supported)` | Проверка заданного набора возможностей backend-а |
+| `requireResolvedSymbols()` | Явная проверка полноты name bindings |
+| `requireBackendFeatures(supported)` | Проверка заданного набора возможностей backend-а |
 | `export(output_dir)` | Диагностический program.json и отдельные method files |
 
 Схема JSON: `cap2soot.pysoot_adapter.program/1`. Это представление для диагностики,
@@ -123,4 +123,4 @@ virtual aliases и missing concrete bodies.
 Adapter не должен сам чинить конфликтующие signatures, создавать отсутствующие
 external bodies или запускать static initialization. Такие действия делают
 диагностическую трансляцию неотличимой от недоказанной модели поведения.
-Регрессии: `python -m unittest pysoot_adapter.tests.test_adapter -v`.
+Регрессии: `python -m unittest tests.pysoot_adapter.test_adapter -v`.

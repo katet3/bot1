@@ -1,14 +1,12 @@
 # verification_engine — структурные правила CFG
 
-[К документации](../README.md) · [Фасад](../../verification_engine/verifier.py)
+[К документации](../README.md) · [Фасад](../../src/verification_engine/verifier.py)
 
 ## Назначение и API
 
-Рабочий публичный вызов — `Verifier().verify(method)`. Он сам строит CFG через
-`cfg_generator.builder.build_cfg`, затем передаёт его в `RuleEngine.run(cfg)`.
-Старое описание `VerificationEngine.verify(method, cfg)` не соответствует коду.
-Чтобы проверить заранее созданный CFG, можно явно использовать `RuleEngine`;
-готовый фасад `Verifier` такой параметр не принимает.
+Вызов `Verifier().verify(method)` строит CFG по методу. Для проверки готового
+графа вызовите `Verifier().verifyGraph(graph)`. В обоих случаях правила выполняет
+`RuleEngine.run`.
 
 Проверка является набором структурных правил. Стек, типы значений, байтовое
 покрытие метода и точное соответствие семантике переходов проверяются позднее
@@ -17,7 +15,7 @@
 <!-- architecture-diagram:start -->
 ## Структура классов и связи
 
-`Verifier` получает `MethodInput`, строит CFG и передаёт его в `RuleEngine`.
+`Verifier` передаёт готовый граф в `RuleEngine`.
 `RuleEngine` создаёт `RuleContext`, вызывает зарегистрированные реализации `Rule`
 и собирает `VerificationError` в `VerificationReport`. Отчёт проверяется в
 `main.py`; при ошибке преобразование останавливается. Проверка готовности
@@ -38,8 +36,7 @@ adjacency и reverse adjacency. Правило реализует `check(cfg, co
 список `VerificationError`. Engine добавляет его через `report.extend(errors)`:
 диагностики сохраняются плоским списком в порядке правил и в порядке внутри
 каждого результата. `VerificationReport` хранит success/errors, умеет
-extend/merge и вывод в текст. Поле `severity` базового `Rule` сейчас не управляет
-успехом отчёта: наличие добавленной ошибки делает success ложным.
+extend/merge и вывод в текст. При добавлении ошибки `success` принимает значение `False`.
 
 Контекст разделяет исходные данные и индексы обхода:
 
@@ -55,24 +52,18 @@ extend/merge и вывод в текст. Поле `severity` базового `
 | Модуль | Определения | Фактическое поведение |
 | --- | --- | --- |
 | `verifier.py` | `Verifier` | Регистрирует четыре правила и строит CFG |
-| `engine/rule_base.py` | `Rule` | Абстрактный `check`, name, severity |
+| `engine/rule_base.py` | `Rule` | Абстрактный метод `check(cfg, context)` |
 | `engine/rule_context.py` | `RuleContext` | Индексы, общие для всех правил |
 | `engine/rule_engine.py` | `RuleEngine` | Построение context и последовательный запуск rules |
 | `model/verification_error.py` | `VerificationError` | Тип ошибки называется `error_type`, плюс message и необязательные координаты |
-| `model/verification_report.py` | `VerificationReport` | `add_error`, `extend`, `merge`, `has_errors`, `summary`, `to_text` |
+| `model/verification_report.py` | `VerificationReport` | `addError`, `extend`, `merge`, `hasErrors`, `summary`, `toText` |
 | `rules/block/empty_block_rule.py` | `EmptyBlockRule` | Проверка непустых instructions |
 | `rules/graph/reachability_rule.py` | `ReachabilityRule` | Единственная entry и BFS достижимости всех блоков |
 | `rules/edge/edge_target_rule.py` | `EdgeTargetRule` | Проверка наличия source/target в block map |
 | `rules/consistency/successor_rule.py` | `SuccessorConsistencyRule` | Сравнение множества block.successors с adjacency |
-| `rules/block/overlap_rule.py` | Нет | Пустая заготовка; overlap не проверяется этим правилом |
-| `rules/block/range_rule.py` | Нет | Пустая заготовка; range rule отсутствует |
-| `rules/consistency/predecessor_rule.py` | Нет | Пустая заготовка; отдельная симметричная проверка predecessors отсутствует |
-| `rules/edge/conditional_rule.py` | Нет | Пустая заготовка |
-| `rules/edge/exit_rule.py` | Нет | Пустая заготовка |
-| `rules/graph/entry_rule.py` | Нет | Пустая заготовка; часть проверки entry находится в ReachabilityRule |
-| `tests/test_cfg_rules.py` | `CFGRuleTests` | 15 регрессий контракта диагностики четырёх правил, включая корректные и ошибочные CFG |
-| `tests/test_rule_engine.py` | `RuleEngineTests` | 10 регрессий агрегации, количества и текста ошибок, независимости отчётов и merge |
-| `tests/test_invalid_edges.py` | `InvalidEdgeTests` | 10 регрессий повреждённых рёбер через RuleEngine, индексов соседства и сохранности CFG |
+| `tests/verification_engine/test_cfg_rules.py` | `CFGRuleTests` | 15 регрессий контракта диагностики четырёх правил, включая корректные и ошибочные CFG |
+| `tests/verification_engine/test_rule_engine.py` | `RuleEngineTests` | 10 регрессий агрегации, количества и текста ошибок, независимости отчётов и merge |
+| `tests/verification_engine/test_invalid_edges.py` | `InvalidEdgeTests` | 10 регрессий повреждённых рёбер через RuleEngine, индексов соседства и сохранности CFG |
 
 SuccessorConsistency использует множества: он проверяет состав целей, но не
 кратность рёбер и не различие TRUE/FALSE. Reachability включает рёбра с обоими
@@ -89,12 +80,12 @@ D-01 исправлен: все пять неверных вызовов кон�
 и значения типов ошибок сохранены; псевдоним `code` не добавляется.
 
 D-02 исправлен: `RuleEngine.run` использует `report.extend(errors)` для списка.
-`add_error` сохраняет свой контракт добавления одного `VerificationError`.
-Число ошибок в `summary()` теперь отражает число диагностик, а `to_text()`
+`addError` сохраняет свой контракт добавления одного `VerificationError`.
+Число ошибок в `summary()` теперь отражает число диагностик, а `toText()`
 выводит каждую из них отдельной строкой. `merge()` объединяет такие отчёты
 без вложенных списков. Изменения dataclass или класса отчёта не потребовались.
 
-D-03 исправлен: `_build_context` проверяет наличие обоих концов перед добавлением
+D-03 исправлен: `_buildContext` проверяет наличие обоих концов перед добавлением
 ребра в индексы. Отсутствующий источник и/или цель дают `INVALID_EDGE_SOURCE`
 и/или `INVALID_EDGE_TARGET` через обычное правило. Проверка не зависит от
 порядка правил; их регистрация и порядок диагностики сохраняются.
@@ -109,7 +100,7 @@ D-03 исправлен: `_build_context` проверяет наличие об
 Из корня проекта:
 
 ```powershell
-.\.venv-angr10\Scripts\python.exe -m unittest discover -s verification_engine/tests -p "test_*.py" -v
+.\.venv-angr10\Scripts\python.exe -m unittest discover -s tests/verification_engine -t . -p "test_*.py" -v
 ```
 
 Тестам достаточно стандартной библиотеки Python и исходников проекта; angr,
@@ -150,6 +141,6 @@ D-01 независимо от построения context на поврежд�
 
 Для каждого правила нужны корректный граф и минимальный граф-нарушитель.
 Отдельно проверяются точный error_type, заполняемые правилом координаты, плоский errors list и то,
-что вывод `to_text()` остаётся пригодным для главного CLI. При проверке source/target
+что вывод `toText()` остаётся пригодным для главного CLI. При проверке source/target
 порядок обработки должен гарантировать, что диагностика достижима на повреждённом
 графе. Проверяйте новое правило как напрямую, так и через RuleEngine.

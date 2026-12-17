@@ -1,11 +1,10 @@
 # cfg_generator — граф потока управления
 
-[К документации](../README.md) · [Построитель](../../cfg_generator/builder.py)
+[К документации](../README.md) · [Построитель](../../src/cfg_generator/builder.py)
 
 ## Назначение и модель
 
-Пакет строит граф метода по декодированным инструкциям. Публичный фасад —
-`CFGGenerator().build(method)`, вызывающий `build_cfg(method)`. Граф нужен для
+Пакет строит граф метода по декодированным инструкциям. Публичная функция — `buildCfg(method)`. Граф нужен для
 визуализации, структурных правил и сопоставления с нормализованным JCVM IR.
 Пакет не делает стековый анализ и не доказывает корректность Java-типов.
 
@@ -18,11 +17,9 @@ successors/predecessors и флаги entry/exit/handler. `end_offset` — см�
 <!-- architecture-diagram:start -->
 ## Структура классов и связи
 
-`CFGGenerator` получает `jcvm_ir.MethodInput` и создаёт `CFG`, содержащий
-`BasicBlock` и `CFGEdge`. Этот граф передаётся в `jcvm_ir.IRBuilder`.
-`Verifier` использует ту же функцию `build_cfg`, но строит собственный экземпляр
-графа из метода. Поэтому стрелка к `VerificationReport` на схеме начинается
-от `MethodInput`, а не от ранее построенного `CFG`.
+`buildCfg` получает `src.jcvm_ir.MethodInput` и создаёт `CFG`, содержащий
+`BasicBlock` и `CFGEdge`. Этот граф передаётся в `src.jcvm_ir.IRBuilder`.
+Готовый граф также получает `Verifier.verifyGraph`. Результат проверки хранится в `VerificationReport`.
 
 ![Главные классы и передача данных между модулями](../diagrams/pipeline_classes.png)
 
@@ -34,11 +31,11 @@ successors/predecessors и флаги entry/exit/handler. `end_offset` — см�
 
 ## Алгоритм и предпосылки
 
-`find_leaders` сначала отвергает неподдержанные `jsr/ret`, затем берёт первую
+`findLeaders` сначала отвергает неподдержанные `jsr/ret`, затем берёт первую
 инструкцию, цели branches/switch, инструкцию после каждого terminator и проверенные
 границы обработчиков start/end/target. Конец,
-равный длине байткода, не создаёт пустого блока. `split_basic_blocks` завершает блок на terminator либо перед
-следующим leader. `build_edges` добавляет обычные рёбра; `_add_edge` одновременно
+равный длине байткода, не создаёт пустого блока. `splitBasicBlocks` завершает блок на terminator либо перед
+следующим leader. `buildEdges` добавляет обычные рёбра; `_addEdge` одновременно
 обновляет обе adjacency-списки. Затем добавляются exception edges и выставляются
 флаги entry/exit. IDs создаются последовательно с нуля; реализация использует
 `blocks[id]`, поэтому произвольная перенумерация без изменения алгоритма недопустима.
@@ -73,10 +70,10 @@ successors/predecessors и флаги entry/exit/handler. `end_offset` — см�
 
 Декодер уже преобразовал относительное смещение в абсолютный method-local target.
 CFG не прибавляет offset повторно. `_w` меняет ширину encoded displacement,
-но сохраняет вид TRUE/FALSE и правила разбиения. `is_throw` отделён от `is_return`:
+но сохраняет вид TRUE/FALSE и правила разбиения. `isThrow` отделён от `isReturn`:
 совпадает отсутствие normal successor, а семантика завершения различается.
 
-`reject_unsupported_control_flow` просматривает все инструкции, включая недостижимые.
+`rejectUnsupportedControlFlow` просматривает все инструкции, включая недостижимые.
 Поддержки return-address для `jsr/ret` нет; они не моделируются как goto или обычное
 продолжение. Обычная инструкция после terminator сохраняется в графе отдельным
 блоком, чтобы верификатор мог диагностировать недостижимый код.
@@ -85,35 +82,33 @@ CFG не прибавляет offset повторно. `_w` меняет шир�
 
 | Модуль | Определения | Ответственность |
 | --- | --- | --- |
-| `generator.py` | `CFGGenerator.build` | Минимальный публичный фасад |
-| `builder.py` | `build_cfg` | Оркестрация, entry/exit flags, offset map |
-| `analysis/leaders.py` | `find_leaders` | Проверка unsupported control flow; цели, инструкции после terminators и границы handlers |
-| `analysis/handlers.py` | `ExceptionRegion`, `validated_exception_regions` | Общая проверка method-local координат для leaders и exception edges |
-| `analysis/block_splitter.py` | `split_basic_blocks`, `_build_block` | Разбиение и последовательные IDs |
-| `analysis/edge_builder.py` | `build_edges`, `_add_edge` | Обычные рёбра и двусторонние adjacency |
-| `analysis/exception_edges.py` | `build_exception_edges` | Проверка разбиения и консервативные рёбра защищённых блоков |
+| `builder.py` | `buildCfg` | Оркестрация, entry/exit flags, offset map |
+| `analysis/leaders.py` | `findLeaders` | Проверка unsupported control flow; цели, инструкции после terminators и границы handlers |
+| `analysis/handlers.py` | `ExceptionRegion`, `validatedExceptionRegions` | Общая проверка method-local координат для leaders и exception edges |
+| `analysis/block_splitter.py` | `splitBasicBlocks`, `_buildBlock` | Разбиение и последовательные IDs |
+| `analysis/edge_builder.py` | `buildEdges` | Обычные рёбра и двусторонние adjacency |
+| `analysis/exception_edges.py` | `buildExceptionEdges` | Проверка разбиения и консервативные рёбра защищённых блоков |
 | `model/basic_block.py` | `BasicBlock` | Структура блока и флаги |
 | `model/cfg.py` | `CFG` | Граф метода и lookup начала блока |
 | `model/edge.py` | `EdgeType`, `CFGEdge` | Типы рёбер и их концы |
-| `utils/instruction_utils.py` | `is_conditional_branch`, `is_unconditional_branch`, `is_switch`, `is_return`, `is_throw`, `is_terminator`, `reject_unsupported_control_flow` | Общая классификация допустимых форм и явный отказ для subroutines |
+| `utils/instruction_utils.py` | `isConditionalBranch`, `isUnconditionalBranch`, `isSwitch`, `isReturn`, `isThrow`, `isTerminator`, `rejectUnsupportedControlFlow` | Общая классификация допустимых форм и явный отказ для subroutines |
 | `visualization/ascii_exporter.py` | `ASCIIExporter.export` | Читаемая текстовая диагностика |
 | `visualization/dot_exporter.py` | `DotExporter.export` | Graphviz output/PNG; внешняя утилита `dot` |
-| `exporter.py` | Нет | Пустая заготовка; рабочие exporters находятся в visualization |
 | `__init__.py` | Нет | Маркер пакета |
 
 ## Контракт обработчиков исключений
 
-Основной вход — `MethodInput` из `jcvm_ir.methods_from_cap`, содержащий
-упорядоченный tuple объектов `jcvm_ir.Handler`. Смещения start/end/target отсчитываются
+Основной вход — `MethodInput` из `src.jcvm_ir.methodsFromCap`, содержащий
+упорядоченный tuple объектов `src.jcvm_ir.Handler`. Смещения start/end/target отсчитываются
 от первого байта тела метода; защищённый диапазон — `[start, end)`.
-`methods_from_cap` преобразует координаты Method component ровно один раз.
+`methodsFromCap` преобразует координаты Method component ровно один раз.
 CFG не интерпретирует сырые `ExceptionHandlerInfo.start_offset/active_length`:
 такой вход отклоняется с указанием использовать adapter.
 
 `analysis/handlers.py` читает атрибуты start/end/target без зависимости от
 семантического builder JCVM. Для совместимости отдельно поддержан старый Mapping
 с ключами `start_pc`, `end_pc`, `handler_pc`, также в method-local координатах.
-Это совместимость только CFG API: JCVM IR по-прежнему требует `jcvm_ir.Handler`.
+Это совместимость только CFG API: JCVM IR по-прежнему требует `src.jcvm_ir.Handler`.
 Исходная таблица не заменяется и не сортируется. `ExceptionRegion` — внутреннее
 представление только координат; тип исключения и stop_bit остаются в исходном Handler.
 
@@ -124,7 +119,7 @@ CFG не интерпретирует сырые `ExceptionHandlerInfo.start_off
 передать обработчик для пустого тела. Пустая, отсутствующая или None-таблица
 не добавляет рёбер на уровне CFG; JCVM отдельно проверяет наличие метаданных.
 
-Перед изменением блоков `build_exception_edges` проверяет, что все требуемые
+Перед изменением блоков `buildExceptionEdges` проверяет, что все требуемые
 границы уже являются началами блоков. Это защищает и прямые вызовы функции:
 неизвестный target или неразделённый region больше не пропускается. Если любой
 обработчик неверен, функция не изменяет flags, successors или predecessors.
@@ -161,25 +156,25 @@ half-open определение `[start, end)` и исходный порядо
 
 Graphviz нужен только для изображений; экспорт текста используется при
 `--no-png`. Нельзя связывать успешность анализа с доступностью рендерера.
-Регрессии D-04 находятся в `cfg_generator/tests/test_exception_handlers.py`
-и `cfg_generator/tests/test_handler_pipeline.py`: 14 проверок CFG и 3 проверки
+Регрессии D-04 находятся в `tests/cfg_generator/test_exception_handlers.py`
+и `tests/cfg_generator/test_handler_pipeline.py`: 14 проверок CFG и 3 проверки
 согласованности IR, включая CAP metadata adapter → CFG → Verifier → JCVM IR →
 JVM-like IR → Soot IR. Проверка adapter использует синтетические структуры компонентов,
 а не новый бинарный CAP.
 
-В `cfg_generator/tests/test_control_flow.py` находятся 19 регрессий D-05 с subtests:
+В `tests/cfg_generator/test_control_flow.py` находятся 19 регрессий D-05 с subtests:
 все 32 условные формы декодируются из байтов, сравниваются с независимым JCVM IR
 и проходят в Soot с сохранением relation. Проверяются обратные и дальние `_w`
 переходы, совпадение TRUE/FALSE целей, отсутствие fallthrough у goto/return/throw,
 взаимодействие throw с handlers и отказ для `jsr/ret`. Четыре switch-формы
 проверяются на уровне уже декодированных Instruction, включая общие targets.
 
-`cap_decompile/tests/test_bytecode_decoding.py` дополняет их бинарными switch
+`tests/cap_decompile/test_bytecode_decoding.py` дополняет их бинарными switch
 fixtures: widths, signed values, unsigned counts, усечение и согласованность
 полученного CFG с независимым JCVM IR. Это проверки decoder/IR, не runtime dispatch.
 
 ```powershell
-.\.venv-angr10\Scripts\python.exe -m unittest discover -s cfg_generator/tests -p "test_*.py" -v
+.\.venv-angr10\Scripts\python.exe -m unittest discover -s tests/cfg_generator -t . -p "test_*.py" -v
 ```
 
 Набор содержит 36 тестов и использует стандартную библиотеку Python и исходники проекта;

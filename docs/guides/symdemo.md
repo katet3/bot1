@@ -1,13 +1,10 @@
 # Символьное исполнение Java Card: полный практический гайд на symdemo
 
-Проверено 6 ноября 2026 года на присланных `symdemo.cap`, `symdemo.jca`,
-`symdemo.java`, `symdemo.exp`, в среде cap2soot после D-08. Команды ниже рассчитаны
-на PowerShell и существующее окружение `.venv-angr10`. Сам контрольный прогон
-выполнен в Linux, Python 3.12.14; Windows отдельно не запускался.
-
-Это руководство сопровождается рабочим скриптом `run_symdemo.py`, таблицей
-символов и небольшим дополнением среды. Исходный Java и собранный CAP не изменены.
-Все четыре файла сборки считаются уже доступными в проекте.
+Для запуска из корня проекта используйте `python -m examples.symbolic_execution.symdemo.run all`.
+[Скрипт](../../examples/symbolic_execution/symdemo/run.py) читает [готовый CAP](../../examples/compiled/symdemo/symdemo.cap)
+и [таблицу символов](../../examples/symbolic_execution/symdemo/symbols.json).
+В [исходнике Java](../../examples/source_code/symdemo/symdemo.java) обновлены имена и комментарии.
+Примеры команд для PowerShell используют окружение `.venv-angr10`. Проверки выполнены в Linux с Python 3.12.16.
 
 ## 1. Что мы хотим узнать
 
@@ -33,13 +30,12 @@
 
 ## 2. Самый короткий путь к результату
 
-1. Установите дополнение из `symdemo_execution_guide_update.zip` поверх проекта
-   с исправлениями D-01–D-08. Распаковывайте рядом с `main.py`, сохраняя каталоги.
-2. Убедитесь, что присланные файлы сборки лежат в `examples/symdemo/`.
-3. Из корня проекта выполните:
+В архиве есть сборка `symdemo` и таблица символов. Из корня проекта установите зависимости
+и запустите все три сценария в выбранном окружении Python 3.12.
 
 ```powershell
-.\.venv-angr10\Scripts\python.exe run_symdemo.py all
+python -m pip install -r requirements-angr.txt
+python -m examples.symbolic_execution.symdemo.run all
 ```
 
 Ожидаемые существенные строки:
@@ -59,26 +55,23 @@ impossible: unreachable_in_model; found=0; active=0; errors=0; complete=True
 
 | Файл | Откуда он появляется | Как используется |
 | --- | --- | --- |
-| `examples/symdemo/symdemo.cap` | Результат Java Card Converter | Основной вход: из него берутся байткод, подписи, импорты, классы и сведения об апплете |
-| `examples/symdemo/symdemo.java` | Исходный код апплета | Нужен человеку для объяснения проверок и сопоставления целей с исходным кодом |
-| `examples/symdemo/symdemo.jca` | Текстовый вывод Converter | Помогает сопоставить имена, ссылки constant pool, инструкции и методы CAP |
-| `examples/symdemo/symdemo.exp` | Экспортные сведения пакета | Полезен для проверки сборки и межпакетных ссылок; в данном запуске напрямую не читается |
-| `examples/symdemo/symbols.json` | Подготовлен для этой сборки по CAP и JCA | Связывает числовые идентификаторы CAP с именами классов и методов |
-| `angr_integration/symdemo_api.py` | Дополнение среды | Описывает семь разрешённых внешних вызовов framework 1.6 |
-| `run_symdemo.py` | Скрипт эксперимента | Загружает программу, выполняет install, создаёт входы, ищет цели и пишет результаты |
+| `examples/compiled/symdemo/symdemo.cap` | Результат Java Card Converter | Основной вход: из него берутся байткод, подписи, импорты, классы и сведения об апплете |
+| `examples/source_code/symdemo/symdemo.java` | Исходный код апплета | Нужен человеку для объяснения проверок и сопоставления целей с исходным кодом |
+| `examples/compiled/symdemo/symdemo.jca` | Текстовый вывод Converter | Помогает сопоставить имена, ссылки constant pool, инструкции и методы CAP |
+| `examples/compiled/symdemo/symdemo.exp` | Экспортные сведения пакета | Полезен для проверки сборки и межпакетных ссылок; в данном запуске напрямую не читается |
+| `examples/symbolic_execution/symdemo/symbols.json` | Подготовлен для этой сборки по CAP и JCA | Связывает числовые идентификаторы CAP с именами классов и методов |
+| `src/angr_integration/symdemo_api.py` | Дополнение среды | Описывает семь разрешённых внешних вызовов framework 1.6 |
+| `examples/symbolic_execution/symdemo/run.py` | Скрипт эксперимента | Загружает программу, выполняет install, создаёт входы, ищет цели и пишет результаты |
 
 **Исполняется программа, полученная из CAP.** Java-файл не компилируется во время
 анализа и не заменяет CAP. JCA не используется как альтернативный исполняемый
 код. Скрипт читает готовый `symbols.json`; он не генерирует его автоматически
 при каждом запуске. Присутствие EXP само по себе также не создаёт API-модели.
 
-В дополнение не включены повторные копии ваших четырёх входных файлов, виртуальная
-среда и папка outputs. Основная документация проекта `PROJECT.md` остаётся общей;
-этот отдельный гайд посвящён конкретному примеру.
+Пути ко всем сборкам и сценариям перечислены в [каталоге примеров](../../examples/README.md).
 
 ## 4. Что действительно получилось после сборки
 
-Не ориентируйтесь на оставшиеся в Java-комментарии предложенные имена и AID.
 Для запуска существенны фактические данные сборки:
 
 | Параметр | Значение | Источник |
@@ -104,7 +97,7 @@ impossible: unreachable_in_model; found=0; active=0; errors=0; complete=True
 Её можно проверить:
 
 ```powershell
-Get-FileHash .\examples\symdemo\symdemo.cap -Algorithm SHA256
+Get-FileHash .\examples\compiled\symdemo\symdemo.cap -Algorithm SHA256
 ```
 
 Скрипт проверяет эту сумму перед использованием привязок. После пересборки
@@ -193,13 +186,13 @@ a0000000620101@1.6:c10:t3:m6
 
 ## 7. Подготовка Python и проверка входа
 
-Рабочая папка — корень cap2soot, где находятся `main.py` и `run_symdemo.py`.
+Рабочая папка — корень cap2soot, где находятся `main.py` и каталоги `src/` и `examples/`.
 Все команды используют полный путь к Python существующей виртуальной среды,
 поэтому её активация не обязательна.
 
 ```powershell
 .\.venv-angr10\Scripts\python.exe --version
-.\.venv-angr10\Scripts\python.exe -c "from angr_integration.dependencies import load_dependencies; d=load_dependencies(); print(d.angr.__version__)"
+.\.venv-angr10\Scripts\python.exe -c "from src.angr_integration.dependencies import loadDependencies; d=loadDependencies(); print(d.angr.__version__)"
 ```
 
 Проверенный набор: Python 3.12.14, angr `10.0.4.post1`, cle `10.0.4`, archinfo
@@ -225,7 +218,7 @@ py -3.12 -m venv .venv-angr10
 Проверка самой программы:
 
 ```powershell
-.\.venv-angr10\Scripts\python.exe run_symdemo.py inspect
+.\.venv-angr10\Scripts\python.exe -m examples.symbolic_execution.symdemo.run inspect
 ```
 
 Ожидается `methods=11; ready=11; unresolved=0`. Это означает: методы извлечены,
@@ -238,7 +231,7 @@ py -3.12 -m venv .venv-angr10
 Чтобы получить все промежуточные представления:
 
 ```powershell
-.\.venv-angr10\Scripts\python.exe main.py --cap examples/symdemo/symdemo.cap --symbols examples/symdemo/symbols.json --output-root outputs/symdemo_pipeline --javacard-profile symdemo --no-png --quiet
+.\.venv-angr10\Scripts\python.exe main.py --cap examples/compiled/symdemo/symdemo.cap --symbols examples/symbolic_execution/symdemo/symbols.json --output-root outputs/symdemo_pipeline --javacard-profile symdemo --no-png --quiet
 ```
 
 Этапы происходят последовательно:
@@ -260,17 +253,17 @@ py -3.12 -m venv .venv-angr10
 
 В конце main.py выведет 11 методов и вход `...:internal:t6:o8`, то есть install.
 Сообщение «Исполнение апплета не запускалось» нормально: команда выполнила
-преобразования и загрузку. Для экспериментов далее нужен `run_symdemo.py`.
+преобразования и загрузку. Для экспериментов далее нужен `examples/symbolic_execution/symdemo/run.py`.
 
 Вариант только до Soot, без зависимостей angr/pysoot:
 
 ```powershell
-.\.venv-angr10\Scripts\python.exe main.py --cap examples/symdemo/symdemo.cap --symbols examples/symdemo/symbols.json --output-root outputs/symdemo_ir_only --no-pysoot --no-png --quiet
+.\.venv-angr10\Scripts\python.exe main.py --cap examples/compiled/symdemo/symdemo.cap --symbols examples/symbolic_execution/symdemo/symbols.json --output-root outputs/symdemo_ir_only --no-pysoot --no-png --quiet
 ```
 
 У него намеренно отсутствует `--javacard-profile`: профиль относится к angr.
-Сам по себе `main.py --no-png` по-прежнему использует стандартный `example.cap`;
-появление папки symdemo не меняет глобальные defaults main.py.
+По умолчанию `main.py` использует `examples/compiled/name1/name1.cap` и `examples/symbolic_execution/name1/symbols.json`.
+Для symdemo укажите оба пути явно.
 
 ## 9. Как устроен APDU в этом примере
 
@@ -288,7 +281,7 @@ py -3.12 -m venv .venv-angr10
 Все байты в APDU записаны шестнадцатерично. В таблицах сумм ниже числа обычно
 десятичные. Например, данные `0A D0` обозначают число `10 * 256 + 208 = 2768`.
 
-`JavaCardSession.prepare_command` получает поля по отдельности, вычисляет Lc из
+`JavaCardSession.prepareCommand` получает поля по отдельности, вычисляет Lc из
 длины DATA и создаёт APDU-буфер. Полный текст команды в отчёте удобен для повторения.
 В `packet_without_le_hex` нет Le; в `case4_apdu_hex` добавлен завершающий `02`.
 Эта версия среды не моделирует транспортную обработку Le, T=0/T=1 или кардридер.
@@ -301,7 +294,7 @@ py -3.12 -m venv .venv-angr10
 ## 10. Сначала обычный запуск с конкретными байтами
 
 ```powershell
-.\.venv-angr10\Scripts\python.exe run_symdemo.py concrete --ins 20 --data "00 01"
+.\.venv-angr10\Scripts\python.exe -m examples.symbolic_execution.symdemo.run concrete --ins 20 --data "00 01"
 ```
 
 Это команда `80 20 00 00 02 00 01 02`, пополнение на единицу.
@@ -318,7 +311,7 @@ APDU. Сессия не соединяется со смарт-картой.
 ## 11. Эксперимент rare: найти вход для цепочки проверок
 
 ```powershell
-.\.venv-angr10\Scripts\python.exe run_symdemo.py rare
+.\.venv-angr10\Scripts\python.exe -m examples.symbolic_execution.symdemo.run rare
 ```
 
 В этом запуске CLA/INS/P1/P2 зафиксированы как `80 10 00 00`, Lc=8, received_len=8,
@@ -371,7 +364,7 @@ a + b + c + d + e + f + g + h = 997
 Проверка конкретного найденного входа:
 
 ```powershell
-.\.venv-angr10\Scripts\python.exe run_symdemo.py concrete --ins 10 --data "21 BB E3 4C 97 66 D0 0D" --output-root outputs/symdemo_rare_replay
+.\.venv-angr10\Scripts\python.exe -m examples.symbolic_execution.symdemo.run concrete --ins 10 --data "21 BB E3 4C 97 66 D0 0D" --output-root outputs/symdemo_rare_replay
 ```
 
 Преимущество видно в размере пространства: восемь произвольных байтов дают
@@ -383,7 +376,7 @@ a + b + c + d + e + f + g + h = 997
 ## 12. Эксперимент overflow: найти ошибку проверки лимита
 
 ```powershell
-.\.venv-angr10\Scripts\python.exe run_symdemo.py overflow
+.\.venv-angr10\Scripts\python.exe -m examples.symbolic_execution.symdemo.run overflow
 ```
 
 Фиксированы заголовок `80 20 00 00`, Lc=2 и полный приём. Оба байта DATA неизвестны.
@@ -431,7 +424,7 @@ if (proposed > BALANCE_LIMIT) {
 Повторение контрпримера:
 
 ```powershell
-.\.venv-angr10\Scripts\python.exe run_symdemo.py concrete --ins 20 --data "0A D0" --output-root outputs/symdemo_overflow_replay
+.\.venv-angr10\Scripts\python.exe -m examples.symbolic_execution.symdemo.run concrete --ins 20 --data "0A D0" --output-root outputs/symdemo_overflow_replay
 ```
 
 Здесь видна польза учёта машинной арифметики. Анализ с математическими целыми
@@ -442,7 +435,7 @@ if (proposed > BALANCE_LIMIT) {
 ## 13. Эксперимент impossible: чем доказательство отличается от неудачного поиска
 
 ```powershell
-.\.venv-angr10\Scripts\python.exe run_symdemo.py impossible
+.\.venv-angr10\Scripts\python.exe -m examples.symbolic_execution.symdemo.run impossible
 ```
 
 Ожидается:
@@ -483,7 +476,7 @@ x + y = (x XOR y) + 2 * (x AND y)
 Чтобы решатель сам определил CLA, INS, P1 и P2:
 
 ```powershell
-.\.venv-angr10\Scripts\python.exe run_symdemo.py rare --symbolic-header --output-root outputs/symdemo_header
+.\.venv-angr10\Scripts\python.exe -m examples.symbolic_execution.symdemo.run rare --symbolic-header --output-root outputs/symdemo_header
 ```
 
 Теперь символическими становятся четыре байта заголовка и восемь DATA.
@@ -500,9 +493,9 @@ INS, если INS был заранее передан как константа
 команды, длина и приём. Три полезных контрольных запуска:
 
 ```powershell
-.\.venv-angr10\Scripts\python.exe run_symdemo.py rare --selecting --output-root outputs/symdemo_selecting
-.\.venv-angr10\Scripts\python.exe run_symdemo.py rare --length 7 --output-root outputs/symdemo_length7
-.\.venv-angr10\Scripts\python.exe run_symdemo.py rare --receive-length 7 --output-root outputs/symdemo_partial
+.\.venv-angr10\Scripts\python.exe -m examples.symbolic_execution.symdemo.run rare --selecting --output-root outputs/symdemo_selecting
+.\.venv-angr10\Scripts\python.exe -m examples.symbolic_execution.symdemo.run rare --length 7 --output-root outputs/symdemo_length7
+.\.venv-angr10\Scripts\python.exe -m examples.symbolic_execution.symdemo.run rare --receive-length 7 --output-root outputs/symdemo_partial
 ```
 
 Во всех случаях цель недостижима в выбранном контексте, но причины различаются:
@@ -517,7 +510,7 @@ INS, если INS был заранее передан как константа
 Ограничение числа шагов проверяется отдельно:
 
 ```powershell
-.\.venv-angr10\Scripts\python.exe run_symdemo.py rare --max-steps 1 --output-root outputs/symdemo_cutoff
+.\.venv-angr10\Scripts\python.exe -m examples.symbolic_execution.symdemo.run rare --max-steps 1 --output-root outputs/symdemo_cutoff
 $LASTEXITCODE
 ```
 
@@ -583,15 +576,15 @@ Unit — номер инструкции в Soot-представлении да
 загрузчика. Автоматическое чтение Java line table из Debug.cap этим скриптом
 не реализовано. После пересборки offsets/Units нужно получить заново.
 
-## 18. Что происходит внутри run_symdemo.py
+## 18. Что происходит внутри examples/symbolic_execution/symdemo/run.py
 
 Работа организована в следующем порядке:
 
-1. `load_symdemo()` проверяет CAP hash и привязки имён, запускает обычные стадии
+1. `loadSymdemo()` проверяет CAP hash и привязки имён, запускает обычные стадии
    конвейера и подключает профиль symdemo.
-2. `new_session()` исполняет install и получает зарегистрированный экземпляр.
+2. `newSession()` исполняет install и получает зарегистрированный экземпляр.
 3. `analyze()` создаёт отдельные восьмибитные переменные DATA через Claripy BVS.
-4. `prepare_command()` помещает заголовок и вход в модель APDU и создаёт вызов process.
+4. `prepareCommand()` помещает заголовок и вход в модель APDU и создаёт вызов process.
 5. Менеджер состояний исполняет блоки. Перед каждой итерацией состояния на входе
    в target переносятся из active в found. Остальные продолжаются до завершения.
 6. Условия всех found объединяются. Решатель выбирает один целый пакет и, для rare,
@@ -602,13 +595,13 @@ Unit — номер инструкции в Soot-представлении да
 Ключевой фрагмент подготовки входа выглядит так:
 
 ```python
-from run_symdemo import load_symdemo, new_session
+from examples.symbolic_execution.symdemo.run import loadSymdemo, newSession
 
-loaded = load_symdemo()
-session = new_session(loaded)
+loaded = loadSymdemo()
+session = newSession(loaded)
 claripy = loaded.dependencies.claripy
 data = tuple(claripy.BVS(f"DATA_{i}", 8, explicit_name=True) for i in range(8))
-state = session.prepare_command(0x10, data=data, cla=0x80,
+state = session.prepareCommand(0x10, data=data, cla=0x80,
                                 selecting=False, receive_length=8)
 ```
 
@@ -619,17 +612,17 @@ state = session.prepare_command(0x10, data=data, cla=0x80,
 Полный анализ из собственного Python-кода:
 
 ```python
-from run_symdemo import load_symdemo, new_session, analyze, fully_checked
+from examples.symbolic_execution.symdemo.run import loadSymdemo, newSession, analyze, fullyChecked
 
-loaded = load_symdemo()
-session = new_session(loaded)
+loaded = loadSymdemo()
+session = newSession(loaded)
 report = analyze(session, "rare", max_steps=500)
-assert fully_checked(report), report
+assert fullyChecked(report), report
 print(report["reachability"])
 print(report.get("case4_apdu_hex"))
 ```
 
-`expected_condition()` содержит объясняющую математическую формулу для контроля
+`expectedCondition()` содержит объясняющую математическую формулу для контроля
 результата. Она применяется после исследования: скрипт проверяет невозможность
 расхождения между найденными путями и формулой в обе стороны. Эта формула не
 добавляется к начальному состоянию и не подсказывает движку заранее нужный вход.
@@ -664,7 +657,7 @@ Get-Content .\outputs\symdemo_execution\overflow.json
 
 | Наблюдение | Что проверить |
 | --- | --- |
-| `--javacard-profile symdemo` не принимается | Не обновлён main.py из дополнения |
+| `--javacard-profile symdemo` не принимается | Проверьте версию `src/cli.py` и команду `python main.py --help` |
 | `Unknown Java Card API profile: symdemo` | Не обновлён loader.py или используется другая копия проекта |
 | Missing method/API model с `@1.6` | Указан старый профиль name1 либо отсутствует symdemo_api.py; не подменяйте импорт на 1.5 |
 | `unresolved` больше нуля | Путь к symbols.json, имя класса и версия framework |
@@ -674,7 +667,7 @@ Get-Content .\outputs\symdemo_execution\overflow.json
 | `unicornlib.dll` или `unicornlib.so` не загрузился | В проверенном прогоне это сообщение присутствовало; Soot-движок исполнил все сценарии без Unicorn. Оценивайте последующий результат/traceback |
 | `active` больше нуля | Исследование не закончено; это не доказанная недостижимость |
 | SW `6700` | Несовпадение Lc/received_len с требуемым размером |
-| SW `6E00` | CLA должен быть `80`, у prepare_command по умолчанию CLA=0 |
+| SW `6E00` | CLA должен быть `80`, у prepareCommand по умолчанию CLA=0 |
 | Ответ `20 00` вместо `20 01` | Выбран обычный допустимый amount; минимальный контрпример — `0A D0` |
 
 `--no-png` отключает изображения CFG, а не символьное исполнение. `--quiet`
@@ -682,14 +675,13 @@ Get-Content .\outputs\symdemo_execution\overflow.json
 
 ## 21. Что проверено и как повторить проверки
 
-В этой поставке прошли 8 новых тестов symdemo, 20 существующих Java Card API-тестов
-на name1 и 135 регрессий D-01–D-08. Всего в этих запусках — 163 теста.
-Это перечисленные наборы, а не заявление о запуске каждого исторического теста
-репозитория. Известный старый pysoot CAPIntegrationTests сюда не включён.
+Восемь тестов `symdemo` проверяют комплект входных файлов, разрешение методов,
+все три цели, неполный приём данных и поведение при ограничении числа шагов.
+Отдельный набор из 20 тестов проверяет выполнение `name1`.
 
 ```powershell
-.\.venv-angr10\Scripts\python.exe -m unittest angr_integration.tests.test_symdemo -v
-.\.venv-angr10\Scripts\python.exe -m unittest angr_integration.tests.test_javacard -v
+.\.venv-angr10\Scripts\python.exe -m unittest tests.angr_integration.test_symdemo -v
+.\.venv-angr10\Scripts\python.exe -m unittest tests.angr_integration.test_javacard -v
 ```
 
 Ожидаются соответственно `Ran 8 tests` и `Ran 20 tests`, затем `OK`.
@@ -699,15 +691,13 @@ Get-Content .\outputs\symdemo_execution\overflow.json
 Регрессии ранних стадий:
 
 ```powershell
-.\.venv-angr10\Scripts\python.exe -m unittest discover -s cap_decompile/tests -p "test_*.py"
-.\.venv-angr10\Scripts\python.exe -m unittest discover -s cfg_generator/tests -p "test_*.py"
-.\.venv-angr10\Scripts\python.exe -m unittest discover -s verification_engine/tests -p "test_*.py"
+.\.venv-angr10\Scripts\python.exe -m unittest discover -s tests/cap_decompile -t . -p "test_*.py"
+.\.venv-angr10\Scripts\python.exe -m unittest discover -s tests/cfg_generator -t . -p "test_*.py"
+.\.venv-angr10\Scripts\python.exe -m unittest discover -s tests/verification_engine -t . -p "test_*.py"
 ```
 
-Ожидаются 64, 36 и 35 тестов. Новые тесты проверяют реальный присланный CAP,
-полный диапазон условий символическим решателем, конкретные граничные значения,
-повторение всех восьми rare-входов, несовпадение версий API, неверный контекст
-и честный результат unknown при исчерпании бюджета.
+Ожидаются 94, 36 и 35 тестов соответственно. Полный набор можно запустить командой
+`python -m unittest discover -s tests -t .` после установки `requirements-javacard.txt`.
 
 ## 22. Какие границы имеет вывод
 
@@ -734,9 +724,9 @@ setIncomingAndReceive по API сообщает число фактически 
 ## Источники и связь с реализацией
 
 Числа, адреса и APDU в этом документе получены из присланной сборки и реальных
-запусков run_symdemo.py. Основные файлы реализации: `run_symdemo.py`,
-`angr_integration/symdemo_api.py`, `angr_integration/javacard_session.py`,
-`examples/symdemo/symbols.json` и `angr_integration/tests/test_symdemo.py`.
+запусков examples/symbolic_execution/symdemo/run.py. Основные файлы реализации: `examples/symbolic_execution/symdemo/run.py`,
+`src/angr_integration/symdemo_api.py`, `src/angr_integration/javacard_session.py`,
+`examples/symbolic_execution/symdemo/symbols.json` и `tests/angr_integration/test_symdemo.py`.
 
 Для терминов и форматов:
 

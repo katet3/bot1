@@ -24,14 +24,14 @@
 ![Главные классы и передача данных между модулями](pipeline_classes.png)
 
 `CAPFileBuilder` создаёт исходный `CAPFile` из `CAPContainer`.
-Операции преобразования подписаны на стрелках. `Verifier` получает `MethodInput`
-и самостоятельно строит проверяемый CFG; отчёт проверяется в `main.py` перед
+Операции преобразования подписаны на стрелках. `Verifier` получает готовый CFG.
+Функция `verifyMethods` проверяет отчёт перед
 дальнейшими стадиями. `ReferenceResolver` использует CAP и дополнительные
 сигнатуры при построении JCVM IR. `SymbolTable` участвует также в подготовке
 этих сигнатур и `ProgramMetadata`; на обзорной схеме показан её основной
 потребитель `SootIRBuilder`.
 
-`jvm_like_ir.Method`, `soot_ir.Method` и `pysoot.SootMethod` — разные модели
+`src.jvm_like_ir.Method`, `src.soot_ir.Method` и `pysoot.SootMethod` — разные модели
 метода на последовательных этапах. `PySootAdapter` получает тела и объявления
 раздельно и создаёт настоящие объекты pysoot в составе `AdaptedProgram`.
 
@@ -52,7 +52,7 @@
 При подключённом API-профиле `state.javacard` хранит состояние окружения.
 Плагины копируются при разветвлении; объединение состояний этих плагинов
 в текущей модели не поддержано. Прямой вызов метода возможен и без сессии,
-через `LoadedProgram.create_call_state`.
+через `LoadedProgram.createCallState`.
 
 [PNG](angr_runtime.png) · [Исходник DOT](angr_runtime.dot) ·
 [angr integration](../modules/angr_integration.md)

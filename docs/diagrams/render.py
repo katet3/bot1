@@ -1,13 +1,6 @@
-"""Render the maintained architecture diagrams with the Graphviz dot command.
-
-Usage from the project root: python docs/diagrams/render.py
-Requires a Graphviz installation with dot available on PATH and DejaVu Sans.
-No third-party Python packages are required.
-"""
-
-from pathlib import Path
 import shutil
 import subprocess
+from pathlib import Path
 
 
 def main():

@@ -16,7 +16,7 @@ declaration не разрешается молча. PyCryptodome проверя�
 зависимость необязательна для загрузки без API.
 
 Дополнение для `symdemo.cap` от 6 ноября 2026 года: профиль `symdemo`
-(`symdemo-fw16-subset-v1`) находится в `angr_integration/symdemo_api.py`.
+(`symdemo-fw16-subset-v1`) находится в `src/angr_integration/symdemo_api.py`.
 Он явно связывает семь используемых в присланной сборке API с framework `1.6`:
 Applet constructor/register/selecting, APDU getBuffer/receive/send и ISOException.
 Реализации этих операций переиспользуются из Name1API; его constructor и DES-модели
@@ -56,10 +56,10 @@ API отдельно от объектов и массивов в `CAPHeap`.
 
 | Файл | Определения | Ответственность |
 | --- | --- | --- |
-| `angr_integration/javacard_api.py` | `APIModel`, `DESKeyState`, `CipherState`, `ISOExit`, `JavaCardState`, `Name1API`, `integer`, `byte_values`, `des_crypt` | Привязки, state plugin и bounded API semantics |
-| `angr_integration/javacard_session.py` | `CommandFault`, `CommandRun`, `JavaCardSession` | Установка, подготовка команд, запуск, сохранение/выбор пути |
-| `angr_integration/name1_demo.py` | `load_name1`, `run_demo`, `main`, fixture constants | Полный pipeline и регрессионный сценарий оригинального CAP |
-| `angr_integration/tests/test_javacard.py` | `JavaCardTests` | 20 тестов lifecycle, APDU, crypto, transactions и ошибок |
+| `src/angr_integration/javacard_api.py` | `APIModel`, `DESKeyState`, `CipherState`, `ISOExit`, `JavaCardState`, `Name1API`, `integer`, `byteValues`, `desCrypt` | Привязки, state plugin и bounded API semantics |
+| `src/angr_integration/javacard_session.py` | `CommandFault`, `CommandRun`, `JavaCardSession` | Установка, подготовка команд, запуск, сохранение/выбор пути |
+| `examples/symbolic_execution/name1/run.py` | `loadName1`, `runDemo`, `main`, fixture constants | Полный pipeline и регрессионный сценарий оригинального CAP |
+| `tests/angr_integration/test_javacard.py` | `JavaCardTests` | 20 тестов lifecycle, APDU, crypto, transactions и ошибок |
 | `requirements-javacard.txt` | requirements chain и `pycryptodome==4.1.0` | Воспроизводимая зависимость concrete DES |
 
 ## Таблица 17 API-моделей
@@ -89,7 +89,7 @@ SEC = `a0000000620102`, CRYPTO = `a0000000620201`.
 | CRYPTO `c1:t3:m1` | `Cipher.doFinal(byte[],short,short,byte[],short)` | `cipher_final`: concrete crypto и запись результата |
 
 `lookup(ref)` сверяет key, owner, name, params, return и static flag.
-`accepts_receiver` разрешает APDU только для точного APDU type, DESKey — только
+`acceptsReceiver` разрешает APDU только для точного APDU type, DESKey — только
 для `cap2soot.api.TransientDESKey`, Cipher — для `cap2soot.api.DESCipher`.
 Одной декларации класса с похожими методами недостаточно: state записи ключа/
 шифра должны быть созданы соответствующей API-моделью.
@@ -112,7 +112,7 @@ transaction snapshot, transient arrays/global references и events.
 | --- | --- |
 | `__init__(loaded)` | Требует API-профиль и ровно один applet в metadata |
 | `install(max_steps=500)` | Выполняет настоящий CAP install, проверяет регистрацию, сохраняет состояние |
-| `prepare_command(ins,p1=0,p2=0,data=b'',cla=0,selecting=False,receive_length=None)` | Создаёт новое состояние команды без запуска |
+| `prepareCommand(ins,p1=0,p2=0,data=b'',cla=0,selecting=False,receive_length=None)` | Создаёт новое состояние команды без запуска |
 | `run(state,max_steps=500)` | Исследует пути, возвращает CommandRun |
 | `transmit(...,max_steps=500)` | prepare+run; автоматически сохраняет только единственный полностью завершённый исход |
 | `choose(completed_state)` | Явно копирует выбранное завершённое состояние того же project |
@@ -143,12 +143,12 @@ Java catch handlers не вызываются. Другие Java/API faults пр
 без произвольно выбранного SW.
 
 `summary()` сериализует SW, concrete response bytes, source errors и active count.
-Если SW/response остаются многозначными, строгие `integer/byte_values` не выбирают
+Если SW/response остаются многозначными, строгие `integer/byteValues` не выбирают
 witness автоматически. Для общего символического ответа анализируйте сами BV
 в состояниях и constraints, а формат отчёта расширяйте отдельно.
 
 Наличие одного successful path недостаточно при остальных errored/active.
-`transmit` в таком случае не меняет session.state. При нескольких completed
+`transmit` в таком случае не меняет session.state_. При нескольких completed
 клиент может исследовать каждый, сохранить отдельные сессии либо вызвать choose.
 `choose` проверяет project/plugin/terminator/status, но не является механизмом
 аутентификации происхождения состояния среди нескольких сессий одного project:
@@ -193,10 +193,10 @@ encrypt; это отдельный уровень значений, его не�
 ## Пример программного использования
 
 ```python
-from angr_integration.name1_demo import KEY, load_name1
-from angr_integration.javacard_session import JavaCardSession
+from examples.symbolic_execution.name1.run import KEY, loadName1
+from src.angr_integration.javacard_session import JavaCardSession
 
-session = JavaCardSession(load_name1())
+session = JavaCardSession(loadName1())
 session.install()
 result = session.transmit(0x20, p1=2, data=KEY)
 assert not result.errored and not result.active
@@ -204,8 +204,8 @@ assert len(result.completed) == 1
 assert result.summary()['completed'][0]['sw'] == '9000'
 ```
 
-Для символического P1 передайте 8-битный BVS в `prepare_command`, затем `run`.
-Не используйте один witness как доказательство покрытия. `name1_demo` проверяет
+Для символического P1 передайте 8-битный BVS в `prepareCommand`, затем `run`.
+Не используйте один witness как доказательство покрытия. `examples.symbolic_execution.name1.run` проверяет
 и попадание каждой ветви в ожидаемое условие, и отсутствие потерянных значений
 в соответствующем множестве входов.
 
@@ -219,6 +219,6 @@ assert result.summary()['completed'][0]['sw'] == '9000'
 
 Регрессии должны включать успешную команду, неверные параметры, fork isolation,
 повторный вызов после ISOException, сохранение состояния между APDU и ожидаемую
-ошибку на исходном CAP. Полный текущий сценарий — `name1_demo`, suite —
-`angr_integration.tests.test_javacard`. Сверка с реальной картой остаётся отдельной
+ошибку на исходном CAP. Полный текущий сценарий — `examples.symbolic_execution.name1.run`, suite —
+`tests.angr_integration.test_javacard`. Сверка с реальной картой остаётся отдельной
 работой с AID/версией firmware и конкретным APDU transcript.
