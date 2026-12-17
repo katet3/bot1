@@ -15,23 +15,6 @@
 тот же `list[MethodInput]`. Проверки Descriptor, заголовка и координат обработчиков
 сосредоточены в одном adapter; второго варианта преобразования больше нет.
 
-<!-- architecture-diagram:start -->
-## Структура классов и связи
-
-`CAPContainer` использует `ZipReader` и хранит байты выбранных компонентов.
-`CAPFileBuilder` создаёт из них `CAPFile`; компоненты читают поля через `BinaryReader`.
-`CAPFile.to_model()` делегирует `methods_from_cap` и передаёт следующему этапу
-объекты `jcvm_ir.MethodInput`. Декларации классов из того же CAP отдельно
-используются при построении `ProgramMetadata`.
-
-![Главные классы и передача данных между модулями](../diagrams/pipeline_classes.png)
-
-Стрелки показывают преобразование и передачу данных, а не наследование.
-[Открыть PNG](../diagrams/pipeline_classes.png) ·
-[Все схемы и их исходники](../diagrams/README.md)
-
-<!-- architecture-diagram:end -->
-
 ## Контракты данных
 
 | Объект | Что хранит | Что важно сохранять |
