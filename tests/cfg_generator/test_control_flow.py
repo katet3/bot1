@@ -17,8 +17,8 @@ from src.jcvm_ir import (
     Signature,
 )
 from src.jcvm_ir.lowering import lower
-from src.jvm_like_ir import JVMLikeIRBuilder
 from src.soot_ir import SootIRBuilder, SymbolTable
+from src.stackless_ir import StacklessIRBuilder
 from src.verification_engine.verifier import Verifier
 
 CODES = {spec[0]: code for code, spec in OPCODES.items()}
@@ -84,7 +84,7 @@ def sootFrom(ir):
             "package_version": [1, 0],
         }
     )
-    return SootIRBuilder(symbols).build(JVMLikeIRBuilder().build(ir))
+    return SootIRBuilder(symbols).build(StacklessIRBuilder().build(ir))
 
 
 class ControlFlowTests(unittest.TestCase):
@@ -158,7 +158,9 @@ class ControlFlowTests(unittest.TestCase):
                     [target],
                 )
                 cfg = buildCfg(source)
-                self.assertEqual([block.start_offset for block in cfg.blocks], [0, fallthrough, target])
+                self.assertEqual(
+                    [block.start_offset for block in cfg.blocks], [0, fallthrough, target]
+                )
                 self.assertEqual(
                     edgesAtOffsets(cfg),
                     [
@@ -176,7 +178,8 @@ class ControlFlowTests(unittest.TestCase):
                 source, offset, target, fallthrough = branchMethod(name, backward=True, padding=4)
                 self.assertEqual(target, 0)
                 self.assertEqual(
-                    next(index for index in source.instructions if index.offset == offset).operands, [0]
+                    next(index for index in source.instructions if index.offset == offset).operands,
+                    [0],
                 )
                 cfg = buildCfg(source)
                 self.assertEqual(
@@ -229,7 +232,9 @@ class ControlFlowTests(unittest.TestCase):
                 body = opcodes("nop", name) + (width + 2).to_bytes(width, "big", signed=True)
                 source = method(body + opcodes("return", "return"))
                 cfg = buildCfg(source)
-                self.assertEqual([block.start_offset for block in cfg.blocks], [0, target - 1, target])
+                self.assertEqual(
+                    [block.start_offset for block in cfg.blocks], [0, target - 1, target]
+                )
                 self.assertEqual(edgesAtOffsets(cfg), [(0, target, "GOTO")])
                 self.assertIrAgrees(source, cfg)
 
@@ -277,7 +282,9 @@ class ControlFlowTests(unittest.TestCase):
         self.assertEqual([edge.error_type for edge in report.errors], ["UNREACHABLE_BLOCK"])
 
     def test_athrow_has_only_an_exception_edge_to_an_adjacent_handler(self):
-        source = method(opcodes("aconst_null", "athrow", "pop", "return"), (Handler(0, 2, 2, 0, True),))
+        source = method(
+            opcodes("aconst_null", "athrow", "pop", "return"), (Handler(0, 2, 2, 0, True),)
+        )
         cfg = buildCfg(source)
         self.assertEqual(edgesAtOffsets(cfg), [(0, 2, "EXCEPTION")])
         self.assertFalse(cfg.blocks[0].is_exit)
@@ -298,18 +305,18 @@ class ControlFlowTests(unittest.TestCase):
             [edge.error_type for edge in Verifier().verify(source).errors], ["UNREACHABLE_BLOCK"]
         )
 
-    def test_subroutines_are_rejected_with_mnemonic_and_offset(self):
+    def test_malformed_subroutines_identify_mnemonic_and_offset(self):
         for name, tail in (("jsr", b"\x00\x03"), ("ret", b"\x00")):
             with self.subTest(name=name):
                 source = method(opcodes("nop", name) + tail + opcodes("return"))
-                with self.assertRaisesRegex(ValueError, f"Unsupported CFG control flow {name} at 1"):
+                with self.assertRaisesRegex(ValueError, f"{name} at 1"):
                     buildCfg(source)
 
-    def test_unsupported_subroutines_are_rejected_even_in_unreachable_code(self):
+    def test_unreachable_subroutine_instructions_are_rejected(self):
         for name, tail in (("jsr", b"\x00\x03"), ("ret", b"\x00")):
             with self.subTest(name=name):
                 source = method(opcodes("return", name) + tail + opcodes("return"))
-                with self.assertRaisesRegex(ValueError, f"Unsupported CFG control flow {name} at 1"):
+                with self.assertRaisesRegex(ValueError, f"{name} at 1"):
                     buildCfg(source)
 
     def test_all_conditional_forms_reach_soot_with_preserved_relations(self):
@@ -321,7 +328,9 @@ class ControlFlowTests(unittest.TestCase):
                 self.assertEqual(len(branches), 1)
                 base = name.removesuffix("_w")
                 relation = {"ifnull": "eq", "ifnonnull": "ne"}.get(base, base[-2:])
-                self.assertEqual((branches[0].offset, branches[0].right.operator), (offset, relation))
+                self.assertEqual(
+                    (branches[0].offset, branches[0].right.operator), (offset, relation)
+                )
 
     def test_unhandled_athrow_reaches_soot_with_backend_requirement(self):
         source = method(opcodes("aconst_null", "athrow"))

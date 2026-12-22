@@ -1,4 +1,3 @@
-import tempfile
 import unittest
 from dataclasses import replace
 
@@ -36,7 +35,10 @@ def unit(label, kind, **kwargs):
 
 def field(base, name="value", value_type="short", owner=OWNER):
     return Expr(
-        "field", value_type, (base,), field=FieldRef(owner + "." + name, owner, name, value_type, False)
+        "field",
+        value_type,
+        (base,),
+        field=FieldRef(owner + "." + name, owner, name, value_type, False),
     )
 
 
@@ -45,7 +47,14 @@ def array(base, index):
 
 
 def method(
-    units, local_variables=(), *, key="entry", params=(), return_type="int", static=True, owner=OWNER
+    units,
+    local_variables=(),
+    *,
+    key="entry",
+    params=(),
+    return_type="int",
+    static=True,
+    owner=OWNER,
 ):
     return Method(
         key,
@@ -91,7 +100,9 @@ def arrayMethod(*, write=False, value_type="byte"):
         unit(1, "identity", left=index_value, right=Value("parameter", "int", index=1)),
     ]
     if write:
-        units.append(unit(2, "assign", left=array(array_value, index_value), right=const(9, value_type)))
+        units.append(
+            unit(2, "assign", left=array(array_value, index_value), right=const(9, value_type))
+        )
     units.extend(
         [
             unit(len(units), "assign", left=output, right=array(array_value, index_value)),
@@ -126,15 +137,36 @@ class HeapTests(unittest.TestCase):
         return manager.errored[0]
 
     def test_symbolic_paths_modify_fields_and_arrays_independently(self):
-        from examples.symbolic_execution.memory import runDemo
+        from examples.source_code.memory import OWNER as cell_type
+        from examples.source_code.memory import buildExample
 
-        with tempfile.TemporaryDirectory() as directory:
-            report = runDemo(directory)
-        self.assertEqual(report["deadended"], 2)
-        self.assertEqual(report["errored"], 0)
-        self.assertTrue(report["base_state_unchanged"])
-        self.assertEqual([p["field_value"] for p in report["paths"]], [-7, 7])
-        self.assertEqual([p["array_signed"] for p in report["paths"]], [[-7, 0], [7, 0]])
+        program = AngrLoader().load(buildExample())
+        base = program.createHeapState()
+        receiver = base.cap_heap.newObject(cell_type)
+        initial = program.createCallState(
+            args=[SymbolicArgument("value")], receiver=receiver, base_state=base
+        )
+        manager = program.project.factory.simgr(initial).run(n=30)
+        self.assertFalse(manager.active or manager.errored)
+        self.assertEqual(len(manager.deadended), 2)
+        results = set()
+        for state in manager.deadended:
+            heap = state.cap_heap
+            array = heap.readField(receiver, cell_type, "buffer", "byte[]")
+            field = heap.readField(receiver, cell_type, "value", "short")
+            value = state.solver.eval(state.regs.invoke_return_value)
+            self.assertEqual(state.solver.eval(field), value)
+            self.assertEqual(state.solver.eval(heap.readArray(array, 0)), value)
+            self.assertEqual(state.solver.eval(heap.readArray(array, 1)), 0)
+            results.add(value)
+        self.assertEqual(results, {(-7) & 0xFFFFFFFF, 7})
+        self.assertEqual(
+            base.solver.eval(base.cap_heap.readField(receiver, cell_type, "value", "short")), 0
+        )
+        self.assertIsInstance(
+            base.cap_heap.readField(receiver, cell_type, "buffer", "byte[]"),
+            program.dependencies.arch.SootNullConstant,
+        )
 
     def test_new_object_default_fields_alias_and_narrow_storage(self):
         array_value, alias, output, before = (
@@ -192,7 +224,9 @@ class HeapTests(unittest.TestCase):
         self.assertEqual(
             base.solver.eval(base.cap_heap.readField(reference, parent, "value", "short")), 0
         )
-        self.assertEqual(end.solver.eval(end.cap_heap.readField(reference, OWNER, "value", "short")), 99)
+        self.assertEqual(
+            end.solver.eval(end.cap_heap.readField(reference, OWNER, "value", "short")), 99
+        )
 
     def test_all_primitive_arrays_defaults_length_and_storage_width(self):
         for value_type, value, expected in [
@@ -241,16 +275,22 @@ class HeapTests(unittest.TestCase):
         array_value = base.cap_heap.newArray("byte", 2)
         base.cap_heap.writeArray(array_value, 0, 10)
         base.cap_heap.writeArray(array_value, 1, 20)
-        state = loaded.createCallState(args=[array_value, SymbolicArgument("index")], base_state=base)
+        state = loaded.createCallState(
+            args=[array_value, SymbolicArgument("index")], base_state=base
+        )
         index = state.globals["cap2soot.inputs"][1]
         state.add_constraints(index.SGE(0), index.SLT(2))
         end = self.runOk(loaded, state)[0]
         self.assertEqual(set(end.solver.eval_upto(end.regs.invoke_return_value, 3)), {10, 20})
         self.assertTrue(
-            end.solver.satisfiable(extra_constraints=[index == 0, end.regs.invoke_return_value == 10])
+            end.solver.satisfiable(
+                extra_constraints=[index == 0, end.regs.invoke_return_value == 10]
+            )
         )
         self.assertTrue(
-            end.solver.satisfiable(extra_constraints=[index == 1, end.regs.invoke_return_value == 20])
+            end.solver.satisfiable(
+                extra_constraints=[index == 1, end.regs.invoke_return_value == 20]
+            )
         )
 
     def test_symbolic_write_is_conditional_and_does_not_modify_base_state(self):
@@ -273,18 +313,27 @@ class HeapTests(unittest.TestCase):
         loaded = load(arrayMethod())
         base = loaded.createHeapState()
         array_value = base.cap_heap.newArray("byte", 2)
-        for index in [-1, 2, SymbolicArgument("possibly_bad")]:
+        for index in (-1, 2):
             with self.subTest(index=index):
                 state = loaded.createCallState(args=[array_value, index], base_state=base)
                 fault = self.runFault(loaded, state, "array_bounds")
                 self.assertEqual(fault.error.source.unit_label, 2)
-                if isinstance(index, SymbolicArgument):
-                    raw = state.globals["cap2soot.inputs"][1]
-                    self.assertTrue(fault.state.solver.satisfiable(extra_constraints=[raw == -1]))
-                    self.assertTrue(fault.state.solver.satisfiable(extra_constraints=[raw == 0]))
-                    self.assertTrue(
-                        fault.state.solver.satisfiable(extra_constraints=[fault.error.condition])
-                    )
+
+        state = loaded.createCallState(
+            args=[array_value, SymbolicArgument("possibly_bad")], base_state=base
+        )
+        manager = loaded.project.factory.simgr(state).run(n=40)
+        self.assertFalse(manager.active)
+        (fault,) = manager.errored
+        (normal,) = manager.deadended
+        raw = state.globals["cap2soot.inputs"][1]
+        self.assertEqual(fault.error.code, "array_bounds")
+        self.assertEqual(fault.error.source.unit_label, 2)
+        self.assertTrue(fault.state.solver.satisfiable(extra_constraints=[raw == -1]))
+        self.assertTrue(fault.state.solver.satisfiable(extra_constraints=[raw == 2]))
+        self.assertFalse(fault.state.solver.satisfiable(extra_constraints=[~fault.error.condition]))
+        self.assertEqual(set(normal.solver.eval_upto(raw, 3)), {0, 1})
+        self.assertFalse(normal.solver.satisfiable(extra_constraints=[fault.error.condition]))
 
     def test_null_field_array_and_length_faults_have_source_locations(self):
         array_value, owner_value, input_value = local("a", "byte[]"), local("o", OWNER), local("x")
@@ -297,7 +346,10 @@ class HeapTests(unittest.TestCase):
             method_info = method(
                 [
                     unit(
-                        0, "identity", left=reference, right=Value("parameter", reference.type, index=0)
+                        0,
+                        "identity",
+                        left=reference,
+                        right=Value("parameter", reference.type, index=0),
                     ),
                     unit(1, "assign", left=input_value, right=expression),
                     unit(2, "return", right=input_value),
@@ -316,7 +368,10 @@ class HeapTests(unittest.TestCase):
             [
                 unit(0, "identity", left=number, right=Value("parameter", "int", index=0)),
                 unit(
-                    1, "assign", left=array_value, right=Expr("new_array", array_value.type, (number,))
+                    1,
+                    "assign",
+                    left=array_value,
+                    right=Expr("new_array", array_value.type, (number,)),
                 ),
                 unit(2, "return", right=array_value),
             ],
@@ -340,7 +395,11 @@ class HeapTests(unittest.TestCase):
         )
 
     def test_references_are_returned_and_alias_through_static_calls(self):
-        array_value, result, p = local("a", "byte[]"), local("result", "byte[]"), local("p", "byte[]")
+        array_value, result, p = (
+            local("a", "byte[]"),
+            local("result", "byte[]"),
+            local("p", "byte[]"),
+        )
         callee = method(
             [
                 unit(0, "identity", left=p, right=Value("parameter", p.type, index=0)),
@@ -355,14 +414,21 @@ class HeapTests(unittest.TestCase):
         caller = method(
             [
                 unit(
-                    0, "identity", left=array_value, right=Value("parameter", array_value.type, index=0)
+                    0,
+                    "identity",
+                    left=array_value,
+                    right=Value("parameter", array_value.type, index=0),
                 ),
                 unit(
                     1,
                     "assign",
                     left=result,
                     right=Expr(
-                        "invoke", array_value.type, (array_value,), method=callee.symbol, mode="static"
+                        "invoke",
+                        array_value.type,
+                        (array_value,),
+                        method=callee.symbol,
+                        mode="static",
                     ),
                 ),
                 unit(2, "return", right=result),
@@ -454,7 +520,10 @@ class HeapTests(unittest.TestCase):
         method_info = method(
             [
                 unit(
-                    0, "identity", left=array_value, right=Value("parameter", array_value.type, index=0)
+                    0,
+                    "identity",
+                    left=array_value,
+                    right=Value("parameter", array_value.type, index=0),
                 ),
                 unit(1, "identity", left=p, right=Value("parameter", OWNER, index=1)),
                 unit(2, "assign", left=array(array_value, const(0)), right=p),
@@ -470,12 +539,16 @@ class HeapTests(unittest.TestCase):
         )
         base = loaded.createHeapState()
         arr = base.cap_heap.newArray(child, 1)
-        self.assertIsInstance(base.cap_heap.readArray(arr, 0), loaded.dependencies.arch.SootNullConstant)
+        self.assertIsInstance(
+            base.cap_heap.readArray(arr, 0), loaded.dependencies.arch.SootNullConstant
+        )
         reference = base.cap_heap.newObject(child)
         end = self.runOk(loaded, loaded.createCallState(args=[arr, reference], base_state=base))[0]
         self.assertEqual(end.regs.invoke_return_value, reference)
         bad = base.cap_heap.newObject(other)
-        self.runFault(loaded, loaded.createCallState(args=[arr, bad], base_state=base), "array_store")
+        self.runFault(
+            loaded, loaded.createCallState(args=[arr, bad], base_state=base), "array_store"
+        )
 
     def test_symbolic_reference_array_index_and_state_merge_fail_explicitly(self):
         from angr.errors import SimMergeError

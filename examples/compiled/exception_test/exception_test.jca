@@ -1,0 +1,246 @@
+// converted by version  [v3.0.4]
+// on Mon Dec 21 02:44:53 GMT+07:00 2026
+
+.package exception_test {
+	.aid 0xF0:0x45:0x58:0x43:0x45:0x50:0x54;
+	.version 1.0;
+
+	.imports {
+		0xA0:0x0:0x0:0x0:0x62:0x0:0x1 1.0;		//java/lang
+		0xA0:0x0:0x0:0x0:0x62:0x1:0x1 1.5;		//javacard/framework
+	}
+
+	.applet {
+		0xF0:0x45:0x58:0x43:0x45:0x50:0x54:0x1 ExceptionTest;
+	}
+
+	.constantPool {
+		// 0
+		staticMethodRef 0.3.0()V;		// java/lang/RuntimeException.<init>()V
+		// 1
+		staticMethodRef 1.3.0()V;		// javacard/framework/Applet.<init>()V
+		// 2
+		virtualMethodRef 1.3.1()V;		// register()V
+		// 3
+		.classRef ExceptionTest;
+		// 4
+		staticMethodRef ExceptionTest/<init>()V;
+		// 5
+		.classRef 0.9;		// java/lang/ArithmeticException
+		// 6
+		.classRef 1.12;		// javacard/framework/APDUException
+		// 7
+		.classRef 1.5;		// javacard/framework/CardRuntimeException
+		// 8
+		.classRef 1.14;		// javacard/framework/TransactionException
+		// 9
+		.classRef 0.3;		// java/lang/RuntimeException
+		// 10
+		.classRef 0.7;		// java/lang/NullPointerException
+		// 11
+		virtualMethodRef 1.3.3()Z;		// selectingApplet()Z
+		// 12
+		virtualMethodRef 1.10.1()[B;		// getBuffer()[B
+		// 13
+		staticMethodRef ExceptionTest/divide(B)B;
+		// 14
+		staticMethodRef 1.7.1(S)V;		// javacard/framework/ISOException.throwIt(S)V
+		// 15
+		virtualMethodRef 1.10.8(SS)V;		// setOutgoingAndSend(SS)V
+		// 16
+		staticMethodRef ExceptionTest/throwStatus()V;
+		// 17
+		virtualMethodRef 1.5.1()S;		// getReason()S
+		// 18
+		staticMethodRef 1.8.1()V;		// javacard/framework/JCSystem.beginTransaction()V
+		// 19
+		staticMethodRef 1.8.0()V;		// javacard/framework/JCSystem.abortTransaction()V
+		// 20
+		virtualMethodRef 1.14.1()S;		// getReason()S
+		// 21
+		.classRef AppletException;
+		// 22
+		staticMethodRef AppletException/<init>()V;
+	}
+
+	.class final AppletException extends 0.3 {		// extends java/lang/RuntimeException
+
+		.publicMethodTable 1 {
+			equals(Ljava/lang/Object;)Z;
+		}
+
+		.packageMethodTable 0 {
+		}
+
+		.method  <init>()V {
+			.stack 1;
+			.locals 0;
+
+				L0:	aload_0;
+					invokespecial 0;		// java/lang/RuntimeException.<init>()V
+					return;
+		}
+
+	}
+
+	.class public final ExceptionTest 0 extends 1.3 {		// extends javacard/framework/Applet
+
+		.fields {
+			private static final byte ins_divide_ = 16;		// B
+			private static final byte ins_translate_status_ = 17;		// B
+			private static final byte ins_rethrow_status_ = 18;		// B
+			private static final byte ins_transaction_ = 19;		// B
+			private static final byte ins_custom_exception_ = 20;		// B
+			private static final byte ins_throw_null_ = 21;		// B
+		}
+
+		.publicMethodTable 7 {
+			equals(Ljava/lang/Object;)Z;
+			register()V;
+			register([BSB)V;
+			selectingApplet()Z;
+			deselect()V;
+			getShareableInterfaceObject(Ljavacard/framework/AID;B)Ljavacard/framework/Shareable;;
+			select()Z;
+			process(Ljavacard/framework/APDU;)V;
+		}
+
+		.packageMethodTable 0 {
+		}
+
+		.method private <init>()V {
+			.stack 1;
+			.locals 0;
+
+				L0:	aload_0;
+					invokespecial 1;		// javacard/framework/Applet.<init>()V
+					aload_0;
+					invokevirtual 2;		// register()V
+					return;
+		}
+
+		.method public static install([BSB)V 0 {
+			.stack 1;
+			.locals 0;
+
+				L0:	new 3;		// exception_test/ExceptionTest
+					invokespecial 4;		// exception_test/ExceptionTest.<init>()V
+					return;
+		}
+
+		.method public process(Ljavacard/framework/APDU;)V 7 {
+			.stack 4;
+			.locals 2;
+
+			.descriptor	Ljavacard/framework/APDU;	1.10;
+
+				L0:	aload_0;
+					invokevirtual 11;		// selectingApplet()Z
+					ifeq L2;
+				L1:	return;
+				L2:	aload_1;
+					invokevirtual 12;		// getBuffer()[B
+					astore_2;
+					aload_2;
+					sconst_1;
+					baload;
+					stableswitch L25 16 21 L3 L7 L12 L16 L21 L23;
+				L3:	aload_2;
+					sconst_0;
+					aload_2;
+					sconst_2;
+					baload;
+					invokestatic 13;		// exception_test/ExceptionTest.divide(B)B
+					bastore;
+				L4:	goto L6;
+				L5:	pop;
+					sspush 27270;
+					invokestatic 14;		// javacard/framework/ISOException.throwIt(S)V
+				L6:	aload_1;
+					sconst_0;
+					sconst_1;
+					invokevirtual 15;		// setOutgoingAndSend(SS)V
+					return;
+				L7:	invokestatic 16;		// exception_test/ExceptionTest.throwStatus()V
+				L8:	goto L11;
+				L9:	pop;
+					sspush 26368;
+					invokestatic 14;		// javacard/framework/ISOException.throwIt(S)V
+					goto L11;
+				L10:	astore_3;
+					aload_3;
+					invokevirtual 17;		// getReason()S
+					sconst_1;
+					sadd;
+					invokestatic 14;		// javacard/framework/ISOException.throwIt(S)V
+				L11:	return;
+				L12:	invokestatic 16;		// exception_test/ExceptionTest.throwStatus()V
+				L13:	goto L15;
+				L14:	astore_3;
+					aload_3;
+					athrow;
+				L15:	return;
+				L16:	invokestatic 18;		// javacard/framework/JCSystem.beginTransaction()V
+				L17:	invokestatic 18;		// javacard/framework/JCSystem.beginTransaction()V
+				L18:	goto L20;
+				L19:	astore_3;
+					invokestatic 19;		// javacard/framework/JCSystem.abortTransaction()V
+					aload_2;
+					sconst_0;
+					aload_3;
+					invokevirtual 20;		// getReason()S
+					s2b;
+					bastore;
+					aload_1;
+					sconst_0;
+					sconst_1;
+					invokevirtual 15;		// setOutgoingAndSend(SS)V
+				L20:	return;
+				L21:	new 21;		// exception_test/AppletException
+					dup;
+					invokespecial 22;		// exception_test/AppletException.<init>()V
+					athrow;
+				L22:	pop;
+					return;
+				L23:	aconst_null;
+					athrow;
+				L24:	pop;
+					return;
+				L25:	sspush 27904;
+					invokestatic 14;		// javacard/framework/ISOException.throwIt(S)V
+					return;
+			.exceptionTable {
+				// start_block end_block handler_block catch_type_index
+				L3 L4 L5 5;
+				L7 L8 L9 6;
+				L7 L8 L10 7;
+				L12 L13 L14 7;
+				L17 L18 L19 8;
+				L21 L22 L22 9;
+				L23 L24 L24 10;
+			}
+		}
+
+		.method private static divide(B)B {
+			.stack 2;
+			.locals 0;
+
+				L0:	sconst_5;
+					sload_0;
+					sdiv;
+					s2b;
+					sreturn;
+		}
+
+		.method private static throwStatus()V {
+			.stack 1;
+			.locals 0;
+
+				L0:	sspush 27264;
+					invokestatic 14;		// javacard/framework/ISOException.throwIt(S)V
+					return;
+		}
+
+	}
+
+}

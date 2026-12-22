@@ -50,7 +50,7 @@ class CFGRuleTests(unittest.TestCase):
         errors = rule.check(cfg, context)
         self.assertIsInstance(errors, list)
         self.assertEqual(len(errors), len(expected))
-        for error, (error_type, message) in zip(errors, expected):
+        for error, (error_type, message) in zip(errors, expected, strict=True):
             self.assertIsInstance(error, VerificationError)
             self.assertEqual(error.error_type, error_type)
             self.assertEqual(error.message, message)

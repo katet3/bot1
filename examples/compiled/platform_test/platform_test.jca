@@ -1,0 +1,517 @@
+// converted by version  [v3.0.4]
+// on Tue Dec 22 03:16:49 GMT+07:00 2026
+
+.package platform_test {
+	.aid 0xF0:0x50:0x4C:0x41:0x54;
+	.version 1.0;
+
+	.imports {
+		0xA0:0x0:0x0:0x0:0x62:0x1:0x1 1.5;		//javacard/framework
+		0xA0:0x0:0x0:0x0:0x62:0x2:0x9 1.0;		//javacardx/apdu
+		0xA0:0x0:0x0:0x0:0x62:0x0:0x1 1.0;		//java/lang
+	}
+
+	.applet {
+		0xF0:0x50:0x4C:0x41:0x54:0x1 PlatformTest;
+	}
+
+	.constantPool {
+		// 0
+		instanceFieldRef short[] PlatformTest/memory_;
+		// 1
+		instanceFieldRef byte[] PlatformTest/storage_;
+		// 2
+		staticMethodRef 0.3.0()V;		// javacard/framework/Applet.<init>()V
+		// 3
+		virtualMethodRef 0.3.1()V;		// register()V
+		// 4
+		.classRef PlatformTest;
+		// 5
+		staticMethodRef PlatformTest/<init>()V;
+		// 6
+		staticFieldRef short PlatformTest/attempts_;
+		// 7
+		staticFieldRef 2.0 PlatformTest/retained_;
+		// 8
+		staticMethodRef 0.7.1(S)V;		// javacard/framework/ISOException.throwIt(S)V
+		// 9
+		virtualMethodRef 0.10.1()[B;		// getBuffer()[B
+		// 10
+		staticMethodRef 0.16.6([BSS)S;		// javacard/framework/Util.setShort([BSS)S
+		// 11
+		virtualMethodRef 0.10.8(SS)V;		// setOutgoingAndSend(SS)V
+		// 12
+		staticMethodRef 0.10.2()B;		// javacard/framework/APDU.getProtocol()B
+		// 13
+		virtualMethodRef 0.10.2()B;		// getNAD()B
+		// 14
+		staticMethodRef 0.10.0()S;		// javacard/framework/APDU.getInBlockSize()S
+		// 15
+		staticMethodRef 0.10.1()S;		// javacard/framework/APDU.getOutBlockSize()S
+		// 16
+		staticMethodRef 0.8.9()S;		// javacard/framework/JCSystem.getVersion()S
+		// 17
+		staticMethodRef 0.10.3()V;		// javacard/framework/APDU.waitExtension()V
+		// 18
+		virtualMethodRef 0.10.10()S;		// setOutgoingNoChaining()S
+		// 19
+		virtualMethodRef 0.10.9(S)V;		// setOutgoingLength(S)V
+		// 20
+		virtualMethodRef 0.10.4(SS)V;		// sendBytes(SS)V
+		// 21
+		staticMethodRef 0.8.22([SSB)V;		// javacard/framework/JCSystem.getAvailableMemory([SSB)V
+		// 22
+		staticMethodRef 0.8.16(B)S;		// javacard/framework/JCSystem.getAvailableMemory(B)S
+		// 23
+		staticMethodRef 0.8.5()S;		// javacard/framework/JCSystem.getMaxCommitCapacity()S
+		// 24
+		staticMethodRef 0.8.1()V;		// javacard/framework/JCSystem.beginTransaction()V
+		// 25
+		staticMethodRef 0.8.8()S;		// javacard/framework/JCSystem.getUnusedCommitCapacity()S
+		// 26
+		staticMethodRef 0.8.0()V;		// javacard/framework/JCSystem.abortTransaction()V
+		// 27
+		staticMethodRef 0.16.4([BS)S;		// javacard/framework/Util.getShort([BS)S
+		// 28
+		.classRef 0.14;		// javacard/framework/TransactionException
+		// 29
+		staticMethodRef PlatformTest/sendShort(Ljavacard/framework/APDU;S)V;
+			.descriptor	Ljavacard/framework/APDU;	0.10;
+
+		// 30
+		virtualMethodRef 0.14.1()S;		// getReason()S
+		// 31
+		.classRef 2.3;		// java/lang/RuntimeException
+		// 32
+		virtualMethodRef 2.0.0(Ljava/lang/Object;)Z;		// equals(Ljava/lang/Object;)Z
+			.descriptor	Ljava/lang/Object;	2.0;
+
+		// 33
+		.classRef 2.7;		// java/lang/NullPointerException
+		// 34
+		.classRef 0.13;		// javacard/framework/SystemException
+		// 35
+		.classRef 0.12;		// javacard/framework/APDUException
+		// 36
+		.classRef 2.10;		// java/lang/SecurityException
+		// 37
+		virtualMethodRef 0.3.3()Z;		// selectingApplet()Z
+		// 38
+		staticMethodRef PlatformTest/transport(Ljavacard/framework/APDU;)V;
+			.descriptor	Ljavacard/framework/APDU;	0.10;
+
+		// 39
+		staticMethodRef PlatformTest/resources(Ljavacard/framework/APDU;)V;
+			.descriptor	Ljavacard/framework/APDU;	0.10;
+
+		// 40
+		staticMethodRef PlatformTest/references(Ljavacard/framework/APDU;B)V;
+			.descriptor	Ljavacard/framework/APDU;	0.10;
+
+		// 41
+		virtualMethodRef 0.13.1()S;		// getReason()S
+		// 42
+		virtualMethodRef 0.12.1()S;		// getReason()S
+		// 43
+		staticMethodRef 0.8.21(BS)Ljava/lang/Object;;		// javacard/framework/JCSystem.makeGlobalArray(BS)Ljava/lang/Object;
+			.descriptor	Ljava/lang/Object;	2.0;
+
+		// 44
+		staticMethodRef 0.8.10(Ljava/lang/Object;)B;		// javacard/framework/JCSystem.isTransient(Ljava/lang/Object;)B
+			.descriptor	Ljava/lang/Object;	2.0;
+
+		// 45
+		staticMethodRef PlatformTest/commitCapacity(Ljavacard/framework/APDU;B)V;
+			.descriptor	Ljavacard/framework/APDU;	0.10;
+
+	}
+
+	.class public final PlatformTest 0 extends 0.3 {		// extends javacard/framework/Applet
+
+		.fields {
+			private final short[] memory_ 0;		// [S
+			private final byte[] storage_ 1;		// [B
+			private static 2.0 retained_;		// Ljava/lang/Object;
+			private static short attempts_;		// S
+		}
+
+		.publicMethodTable 7 {
+			equals(Ljava/lang/Object;)Z;
+			register()V;
+			register([BSB)V;
+			selectingApplet()Z;
+			deselect()V;
+			getShareableInterfaceObject(Ljavacard/framework/AID;B)Ljavacard/framework/Shareable;;
+			select()Z;
+			process(Ljavacard/framework/APDU;)V;
+			uninstall()V;
+		}
+
+		.packageMethodTable 0 {
+		}
+
+		.implementedInterfaceInfoTable { 
+			.interface 0.18 { 		// javacard/framework/AppletEvent
+				8;		// uninstall()V
+			}
+
+			.interface 1.0 { 		// javacardx/apdu/ExtendedLength
+			}
+
+		}
+
+		.method private <init>()V {
+			.stack 2;
+			.locals 0;
+
+				L0:	aload_0;
+					invokespecial 2;		// javacard/framework/Applet.<init>()V
+					aload_0;
+					sconst_2;
+					newarray 12;
+					putfield_a 0;		// reference platform_test/PlatformTest.memory_
+					aload_0;
+					bspush 8;
+					newarray 11;
+					putfield_a 1;		// reference platform_test/PlatformTest.storage_
+					aload_0;
+					invokevirtual 3;		// register()V
+					return;
+		}
+
+		.method public static install([BSB)V 0 {
+			.stack 1;
+			.locals 0;
+
+				L0:	new 4;		// platform_test/PlatformTest
+					invokespecial 5;		// platform_test/PlatformTest.<init>()V
+					return;
+		}
+
+		.method public uninstall()V 8 {
+			.stack 2;
+			.locals 0;
+
+				L0:	getstatic_s 6;		// short platform_test/PlatformTest.attempts_
+					sconst_1;
+					sadd;
+					putstatic_s 6;		// short platform_test/PlatformTest.attempts_
+					getstatic_a 7;		// reference platform_test/PlatformTest.retained_
+					ifnonnull L2;
+				L1:	sspush 28416;
+					invokestatic 8;		// javacard/framework/ISOException.throwIt(S)V
+				L2:	return;
+		}
+
+		.method private static sendShort(Ljavacard/framework/APDU;S)V {
+			.stack 3;
+			.locals 0;
+
+			.descriptor	Ljavacard/framework/APDU;	0.10;
+
+				L0:	aload_0;
+					invokevirtual 9;		// getBuffer()[B
+					sconst_0;
+					sload_1;
+					invokestatic 10;		// javacard/framework/Util.setShort([BSS)S
+					pop;
+					aload_0;
+					sconst_0;
+					sconst_2;
+					invokevirtual 11;		// setOutgoingAndSend(SS)V
+					return;
+		}
+
+		.method private static transport(Ljavacard/framework/APDU;)V {
+			.stack 3;
+			.locals 1;
+
+			.descriptor	Ljavacard/framework/APDU;	0.10;
+
+				L0:	aload_0;
+					invokevirtual 9;		// getBuffer()[B
+					astore_1;
+					aload_1;
+					sconst_0;
+					invokestatic 12;		// javacard/framework/APDU.getProtocol()B
+					bastore;
+					aload_1;
+					sconst_1;
+					aload_0;
+					invokevirtual 13;		// getNAD()B
+					bastore;
+					aload_1;
+					sconst_2;
+					invokestatic 14;		// javacard/framework/APDU.getInBlockSize()S
+					invokestatic 10;		// javacard/framework/Util.setShort([BSS)S
+					pop;
+					aload_1;
+					sconst_4;
+					invokestatic 15;		// javacard/framework/APDU.getOutBlockSize()S
+					invokestatic 10;		// javacard/framework/Util.setShort([BSS)S
+					pop;
+					aload_1;
+					bspush 6;
+					invokestatic 16;		// javacard/framework/JCSystem.getVersion()S
+					invokestatic 10;		// javacard/framework/Util.setShort([BSS)S
+					pop;
+					invokestatic 17;		// javacard/framework/APDU.waitExtension()V
+					aload_0;
+					invokevirtual 18;		// setOutgoingNoChaining()S
+					pop;
+					aload_0;
+					bspush 8;
+					invokevirtual 19;		// setOutgoingLength(S)V
+					aload_0;
+					sconst_0;
+					bspush 8;
+					invokevirtual 20;		// sendBytes(SS)V
+					return;
+		}
+
+		.method private resources(Ljavacard/framework/APDU;)V {
+			.stack 4;
+			.locals 1;
+
+			.descriptor	Ljavacard/framework/APDU;	0.10;
+
+				L0:	aload_1;
+					invokevirtual 9;		// getBuffer()[B
+					astore_2;
+					getfield_a_this 0;		// reference platform_test/PlatformTest.memory_
+					sconst_0;
+					sconst_0;
+					invokestatic 21;		// javacard/framework/JCSystem.getAvailableMemory([SSB)V
+					aload_2;
+					sconst_0;
+					getfield_a_this 0;		// reference platform_test/PlatformTest.memory_
+					sconst_0;
+					saload;
+					invokestatic 10;		// javacard/framework/Util.setShort([BSS)S
+					pop;
+					aload_2;
+					sconst_2;
+					getfield_a_this 0;		// reference platform_test/PlatformTest.memory_
+					sconst_1;
+					saload;
+					invokestatic 10;		// javacard/framework/Util.setShort([BSS)S
+					pop;
+					aload_2;
+					sconst_4;
+					sconst_0;
+					invokestatic 22;		// javacard/framework/JCSystem.getAvailableMemory(B)S
+					invokestatic 10;		// javacard/framework/Util.setShort([BSS)S
+					pop;
+					aload_2;
+					bspush 6;
+					invokestatic 23;		// javacard/framework/JCSystem.getMaxCommitCapacity()S
+					invokestatic 10;		// javacard/framework/Util.setShort([BSS)S
+					pop;
+					invokestatic 24;		// javacard/framework/JCSystem.beginTransaction()V
+					getfield_a_this 1;		// reference platform_test/PlatformTest.storage_
+					sconst_0;
+					bspush 123;
+					invokestatic 10;		// javacard/framework/Util.setShort([BSS)S
+					pop;
+					aload_2;
+					bspush 8;
+					invokestatic 25;		// javacard/framework/JCSystem.getUnusedCommitCapacity()S
+					invokestatic 10;		// javacard/framework/Util.setShort([BSS)S
+					pop;
+					invokestatic 26;		// javacard/framework/JCSystem.abortTransaction()V
+					aload_2;
+					bspush 10;
+					getfield_a_this 1;		// reference platform_test/PlatformTest.storage_
+					sconst_0;
+					invokestatic 27;		// javacard/framework/Util.getShort([BS)S
+					invokestatic 10;		// javacard/framework/Util.setShort([BSS)S
+					pop;
+					aload_1;
+					sconst_0;
+					bspush 12;
+					invokevirtual 11;		// setOutgoingAndSend(SS)V
+					return;
+		}
+
+		.method private commitCapacity(Ljavacard/framework/APDU;B)V {
+			.stack 3;
+			.locals 1;
+
+			.descriptor	Ljavacard/framework/APDU;	0.10;
+
+				L0:	invokestatic 24;		// javacard/framework/JCSystem.beginTransaction()V
+				L1:	getfield_a_this 1;		// reference platform_test/PlatformTest.storage_
+					sload_2;
+					bspush 7;
+					sand;
+					sconst_1;
+					bastore;
+					getfield_a_this 1;		// reference platform_test/PlatformTest.storage_
+					sconst_0;
+					sconst_2;
+					bastore;
+					invokestatic 25;		// javacard/framework/JCSystem.getUnusedCommitCapacity()S
+					sstore_3;
+					invokestatic 26;		// javacard/framework/JCSystem.abortTransaction()V
+					aload_1;
+					sload_3;
+					invokestatic 29;		// platform_test/PlatformTest.sendShort(Ljavacard/framework/APDU;S)V
+				L2:	goto L4;
+				L3:	astore_3;
+					invokestatic 26;		// javacard/framework/JCSystem.abortTransaction()V
+					sspush 28416;
+					aload_3;
+					invokevirtual 30;		// getReason()S
+					sor;
+					invokestatic 8;		// javacard/framework/ISOException.throwIt(S)V
+				L4:	return;
+			.exceptionTable {
+				// start_block end_block handler_block catch_type_index
+				L1 L2 L3 28;
+			}
+		}
+
+		.method private references(Ljavacard/framework/APDU;B)V {
+			.stack 2;
+			.locals 3;
+
+			.descriptor	Ljavacard/framework/APDU;	0.10;
+
+				L0:	sload_2;
+					ifne L2;
+				L1:	aload_0;
+					goto L3;
+				L2:	aconst_null;
+				L3:	astore_3;
+					aload_0;
+					astore 4;
+					aload 4;
+					aload_3;
+					invokevirtual 32;		// equals(Ljava/lang/Object;)Z
+					ifeq L5;
+				L4:	aload_1;
+					sconst_1;
+					invokestatic 29;		// platform_test/PlatformTest.sendShort(Ljavacard/framework/APDU;S)V
+					return;
+				L5:	aload_3;
+					aload 4;
+					invokevirtual 32;		// equals(Ljava/lang/Object;)Z
+					pop;
+				L6:	goto L10;
+				L7:	astore 5;
+					aload 5;
+					instanceof 0 33;		// T_CLASSORINTERFACE java/lang/NullPointerException
+					ifeq L10;
+				L8:	aload 5;
+					aload 5;
+					invokevirtual 32;		// equals(Ljava/lang/Object;)Z
+					ifeq L10;
+				L9:	aload_1;
+					sconst_2;
+					invokestatic 29;		// platform_test/PlatformTest.sendShort(Ljavacard/framework/APDU;S)V
+					return;
+				L10:	sspush 28416;
+					invokestatic 8;		// javacard/framework/ISOException.throwIt(S)V
+					return;
+			.exceptionTable {
+				// start_block end_block handler_block catch_type_index
+				L5 L6 L7 31;
+			}
+		}
+
+		.method public process(Ljavacard/framework/APDU;)V 7 {
+			.stack 3;
+			.locals 3;
+
+			.descriptor	Ljavacard/framework/APDU;	0.10;
+
+				L0:	aload_0;
+					invokevirtual 37;		// selectingApplet()Z
+					ifeq L2;
+				L1:	return;
+				L2:	aload_1;
+					invokevirtual 9;		// getBuffer()[B
+					astore_2;
+					aload_2;
+					sconst_2;
+					baload;
+					sstore_3;
+					aload_2;
+					sconst_1;
+					baload;
+					stableswitch L24 16 23 L3 L4 L5 L6 L10 L14 L19 L23;
+				L3:	aload_1;
+					invokestatic 38;		// platform_test/PlatformTest.transport(Ljavacard/framework/APDU;)V
+					return;
+				L4:	aload_0;
+					aload_1;
+					invokespecial 39;		// platform_test/PlatformTest.resources(Ljavacard/framework/APDU;)V
+					return;
+				L5:	aload_0;
+					aload_1;
+					sload_3;
+					invokespecial 40;		// platform_test/PlatformTest.references(Ljavacard/framework/APDU;B)V
+					return;
+				L6:	aload_0;
+					invokevirtual 3;		// register()V
+				L7:	goto L9;
+				L8:	astore 4;
+					aload_1;
+					aload 4;
+					invokevirtual 41;		// getReason()S
+					invokestatic 29;		// platform_test/PlatformTest.sendShort(Ljavacard/framework/APDU;S)V
+				L9:	return;
+				L10:	aload_1;
+					invokevirtual 18;		// setOutgoingNoChaining()S
+					pop;
+					invokestatic 17;		// javacard/framework/APDU.waitExtension()V
+				L11:	goto L13;
+				L12:	astore 4;
+					sspush 28416;
+					aload 4;
+					invokevirtual 42;		// getReason()S
+					sor;
+					invokestatic 8;		// javacard/framework/ISOException.throwIt(S)V
+				L13:	return;
+				L14:	sconst_2;
+					bspush 8;
+					invokestatic 43;		// javacard/framework/JCSystem.makeGlobalArray(BS)Ljava/lang/Object;
+					astore 4;
+				L15:	aload 4;
+					putstatic_a 7;		// reference platform_test/PlatformTest.retained_
+				L16:	goto L18;
+				L17:	pop;
+					aload_1;
+					aload 4;
+					invokestatic 44;		// javacard/framework/JCSystem.isTransient(Ljava/lang/Object;)B
+					invokestatic 29;		// platform_test/PlatformTest.sendShort(Ljavacard/framework/APDU;S)V
+				L18:	return;
+				L19:	sload_3;
+					ifne L21;
+				L20:	aconst_null;
+					goto L22;
+				L21:	aload_0;
+				L22:	putstatic_a 7;		// reference platform_test/PlatformTest.retained_
+					aload_1;
+					getstatic_s 6;		// short platform_test/PlatformTest.attempts_
+					invokestatic 29;		// platform_test/PlatformTest.sendShort(Ljavacard/framework/APDU;S)V
+					return;
+				L23:	aload_0;
+					aload_1;
+					sload_3;
+					invokespecial 45;		// platform_test/PlatformTest.commitCapacity(Ljavacard/framework/APDU;B)V
+					return;
+				L24:	sspush 27904;
+					invokestatic 8;		// javacard/framework/ISOException.throwIt(S)V
+					return;
+			.exceptionTable {
+				// start_block end_block handler_block catch_type_index
+				L6 L7 L8 34;
+				L10 L11 L12 35;
+				L15 L16 L17 36;
+			}
+		}
+
+	}
+
+}

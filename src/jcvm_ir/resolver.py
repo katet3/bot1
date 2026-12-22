@@ -19,7 +19,9 @@ class DescriptorTypes:
             if not count or len(raw) != size:
                 raise IRValidationError("Truncated or empty type descriptor")
             position += size
-            nibbles = [nibble for packed_byte in raw for nibble in (packed_byte >> 4, packed_byte & 15)]
+            nibbles = [
+                nibble for packed_byte in raw for nibble in (packed_byte >> 4, packed_byte & 15)
+            ]
             if count % 2 and nibbles[-1] != 0:
                 raise IRValidationError("Nonzero descriptor padding")
             nibbles = nibbles[:count]
@@ -71,8 +73,50 @@ class ReferenceResolver:
         self.cap_ = cap_file
         self.interface_signatures_ = dict(interface_signatures or {})
         self.types_ = DescriptorTypes(cap_file.descriptor)
+        self.static_owners_ = {}
+        for descriptor in cap_file.descriptor.classes:
+            for field in getattr(descriptor, "fields", ()):
+                if field.is_static:
+                    offset = ((field.field_ref.class_ref & 255) << 8) | field.field_ref.token
+                    if offset in self.static_owners_:
+                        raise IRValidationError(f"Ambiguous static field at offset {offset}")
+                    self.static_owners_[offset] = descriptor.this_class_ref
         if len(self.types_.offsets_) != len(cap_file.constant_pool.constant_pool):
             raise IRValidationError("Descriptor/constant pool count mismatch")
+
+    def _superMethod(self, reference):
+        """Ссылка CONSTANT_SuperMethodref задаёт класс вызывающего метода."""
+        hierarchy = {
+            item.offset: item.super_class_ref for item in self.cap_.class_component.classes
+        }
+        descriptors = {item.this_class_ref: item for item in self.cap_.descriptor.classes}
+        offset = reference.class_offset
+        visited = set()
+        while offset in hierarchy and offset not in visited:
+            visited.add(offset)
+            parent = hierarchy[offset]
+            if parent.is_external:
+                packages = self.cap_.import_component.packages
+                if not 0 <= parent.package_token < len(packages):
+                    raise IRValidationError("Invalid superclass package index")
+                package = packages[parent.package_token]
+                return replace(
+                    reference,
+                    external=True,
+                    package_aid=package.aid.hex(),
+                    package_version=(package.major_version, package.minor_version),
+                    class_token=parent.class_token,
+                    class_offset=None,
+                )
+            offset = parent.internal_offset
+            if offset in visited or offset not in descriptors:
+                break
+            for method in descriptors[offset].methods:
+                if method.token == reference.member_token and not method.access_flags & (
+                    0x02 | 0x08 | 0x80
+                ):
+                    return replace(reference, class_offset=offset)
+        raise IRValidationError(f"Missing super method for cp#{reference.cp_index}")
 
     def resolve(self, index, expected_tags):
         pool = self.cap_.constant_pool.constant_pool
@@ -99,23 +143,30 @@ class ReferenceResolver:
             if len(types) != 1 or types[0].kind == "void":
                 raise IRValidationError("Invalid field descriptor")
             field_type = types[0]
-        return Reference(
+        class_offset = getattr(entry, "class_internal_offset", None)
+        if not external and entry.tag == 1:
+            class_offset = entry.internal_offset
+        if not external and entry.tag == 5:
+            class_offset = self.static_owners_.get(entry.internal_offset)
+            if class_offset is None:
+                raise IRValidationError(
+                    f"Missing static field declaration at offset {entry.internal_offset}"
+                )
+        reference = Reference(
             index,
             entry.tag,
             package.aid.hex(),
             (package.major_version, package.minor_version),
             external,
             getattr(entry, "class_token", None),
-            getattr(
-                entry,
-                "class_internal_offset",
-                getattr(entry, "internal_offset", None) if entry.tag == 1 else None,
-            ),
+            class_offset,
             getattr(entry, "token", None),
             getattr(entry, "internal_offset", None) if entry.tag in (5, 6) else None,
             signature,
             field_type,
         )
+
+        return self._superMethod(reference) if entry.tag == 4 and not external else reference
 
     def classType(self, index, *, array=False):
         class_reference = self.resolve(index, (1,))

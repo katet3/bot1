@@ -9,7 +9,7 @@ from src.cfg_generator.utils.instruction_utils import (
 )
 
 
-def buildEdges(blocks) -> list[CFGEdge]:
+def buildEdges(blocks, subroutines=None) -> list[CFGEdge]:
     edges = []
     by_offset = {block.start_offset: block for block in blocks}
 
@@ -26,6 +26,11 @@ def buildEdges(blocks) -> list[CFGEdge]:
             connect(block, by_offset[last.operands[0]], EdgeType.CONDITIONAL_TRUE)
             if following is not None:
                 connect(block, following, EdgeType.CONDITIONAL_FALSE)
+        elif mnemonic == "ret":
+            if subroutines is None:
+                raise ValueError(f"ret at {last.offset}: missing subroutine analysis")
+            for target in subroutines.returns[last.offset]:
+                connect(block, by_offset[target], EdgeType.GOTO)
         elif isUnconditionalBranch(mnemonic):
             connect(block, by_offset[last.operands[0]], EdgeType.GOTO)
         elif isSwitch(mnemonic):

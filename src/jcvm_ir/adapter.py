@@ -22,13 +22,7 @@ class MethodInput:
 
 
 def methodsFromCap(cap_file, decode=None):
-    """Join linked methods with Descriptor metadata for the typed pipeline.
-
-    CAPFile.toModel delegates here; both entry points return MethodInput objects.
-    Supports the supplied linker's blob-relative MethodInfo.offset convention.
-    The typed pipeline accepts only ordinary concrete headers. Structural decoding
-    of extended headers by the CAP linker does not enable their lowering here.
-    """
+    """Связывает методы с дескрипторами и переводит смещения в координаты байткода."""
     if decode is None:
         from src.cap_decompile.model.method_info import parseBytecode
 
@@ -36,25 +30,43 @@ def methodsFromCap(cap_file, decode=None):
     resolver = ReferenceResolver(cap_file)
     component = cap_file.method_component
     blob_base = 1 + 8 * component.handler_count
-    by_offset = {linked_method.offset + blob_base: linked_method for linked_method in component.methods}
+    by_offset = {
+        linked_method.offset + blob_base: linked_method for linked_method in component.methods
+    }
     if len(by_offset) != len(component.methods):
         raise IRValidationError("Duplicate method offsets")
     result = []
     seen = set()
     for cls in cap_file.descriptor.classes:
+        interface = bool(getattr(cls, "access_flags", 0) & 0x40)
+        if interface:
+            tokens = sorted(method.token for method in cls.methods)
+            if len(tokens) > 128 or tokens != list(range(len(tokens))):
+                raise IRValidationError("Invalid interface method tokens")
         for descriptor in cls.methods:
-            if descriptor.access_flags & 0x40:
-                raise IRValidationError("Abstract methods require upstream linker support")
+            abstract = bool(descriptor.access_flags & 0x40)
+            if abstract and (
+                descriptor.bytecode_count
+                or descriptor.exception_handler_count
+                or descriptor.access_flags & (0x02 | 0x08 | 0x10 | 0x80)
+            ):
+                raise IRValidationError("Abstract methods cannot have a body or incompatible flags")
+            if interface:
+                if descriptor.access_flags != 0x41 or descriptor.method_offset != 0:
+                    raise IRValidationError("Invalid interface method declaration")
+                resolver.types_.signature(descriptor.type_offset)
+                continue
             if descriptor.method_offset not in by_offset:
                 raise IRValidationError(
                     f"Method offset {descriptor.method_offset} not linked; fix CAP linker"
                 )
+            if descriptor.method_offset in seen:
+                raise IRValidationError(f"Duplicate method offset {descriptor.method_offset}")
             linked_method = by_offset[descriptor.method_offset]
             seen.add(descriptor.method_offset)
-            if linked_method.header.flags:
-                raise IRValidationError(
-                    "Only ordinary concrete method headers are supported by this adapter"
-                )
+            flags = linked_method.header.flags
+            if flags & ~0xC or bool(flags & 0x4) != abstract:
+                raise IRValidationError(f"Unsupported method header flags: {flags:#x}")
             if len(linked_method.bytecodes) != descriptor.bytecode_count:
                 raise IRValidationError("Method bytecode length differs from Descriptor")
             signature = resolver.types_.signature(descriptor.type_offset)
@@ -66,11 +78,15 @@ def methodsFromCap(cap_file, decode=None):
                 raise IRValidationError(
                     f"Method {descriptor.method_offset}: signature/header nargs mismatch"
                 )
+            if abstract:
+                if not getattr(cls, "access_flags", 0) & 0x80:
+                    raise IRValidationError("Abstract methods require an abstract class")
+                continue
             start = descriptor.exception_handler_index
             stop = start + descriptor.exception_handler_count
             if not 0 <= start <= stop <= len(component.exception_handlers):
                 raise IRValidationError("Invalid method exception handler slice")
-            bytecode_base = descriptor.method_offset + 2
+            bytecode_base = descriptor.method_offset + (4 if flags == 0x8 else 2)
             handlers = tuple(
                 Handler(
                     handler.start_offset - bytecode_base,

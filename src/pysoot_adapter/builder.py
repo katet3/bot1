@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from src.soot_ir import Expr, Program, Value
-from src.soot_ir.builder import backendFeatures
+from src.soot_ir.analysis import backendFeatures
 
 from .backend import loadBackend
 from .errors import AdapterError
@@ -24,6 +24,7 @@ class ProgramBuilder:
         self.backend_ = loadBackend()
         self.classes_, self.declarations_, self.aliases_, self.fields_ = {}, {}, {}, {}
         self.external_methods_, self.external_fields_ = {}, {}
+        self.checked_types_ = set()
         self.unresolved_ = set(program.unresolved_symbols) | set(metadata.unresolved_symbols)
         self.current_ = ""
         for cls in metadata.classes:
@@ -47,6 +48,13 @@ class ProgramBuilder:
                     or {"STATIC", "ABSTRACT"}.intersection(method.attrs)
                 ):
                     raise AdapterError(f"Invalid constructor declaration {method.key}")
+                if method.name == "<clinit>" and (
+                    "STATIC" not in method.attrs
+                    or method.params
+                    or method.returns != "void"
+                    or {"ABSTRACT", "NATIVE", "CONSTRUCTOR"}.intersection(method.attrs)
+                ):
+                    raise AdapterError(f"Invalid class initializer {method.key}")
                 signatures.add(signature)
                 self.declarations_[method.key] = (cls.name, method)
                 for key in (method.key, *method.aliases):
@@ -80,6 +88,8 @@ class ProgramBuilder:
                 self.error(f"Conflicting external method {reference.key}")
             if not reference.resolved:
                 self.unresolved_.add(reference.key)
+        if name == "<clinit>":
+            self.error("Class initializers cannot be called directly")
         if (mode == "static") != reference.is_static or (name == "<init>" and mode != "special"):
             self.error(f"Invalid invocation mode for {reference.signature}")
         return owner, name
@@ -114,7 +124,12 @@ class ProgramBuilder:
                     if value.type in {"int", "short", "byte", "boolean", "void"}:
                         self.error("Null constant has a primitive type")
                     return backend.SootNullConstant(value.type)
-                if type(value.value) is not int or value.type not in {"int", "short", "byte", "boolean"}:
+                if type(value.value) is not int or value.type not in {
+                    "int",
+                    "short",
+                    "byte",
+                    "boolean",
+                }:
                     self.error("Unsupported constant")
                 return backend.SootIntConstant(value.type, value.value)
             if value.kind == "this":
@@ -142,6 +157,7 @@ class ProgramBuilder:
             "condition": 2,
             "unary": 1,
             "cast": 1,
+            "instanceof": 1,
             "length": 1,
             "array": 2,
             "new": 0,
@@ -173,6 +189,9 @@ class ProgramBuilder:
             if value.operator != "neg":
                 self.error(f"Unsupported unary operation {value.operator}")
             return backend.SootUnopExpr(value.type, value.operator, args[0])
+        if kind == "instanceof":
+            self.checked_types_.add(value.check_type)
+            return backend.SootInstanceOfExpr(value.type, value.check_type, args[0])
         if kind == "cast":
             return backend.SootCastExpr(value.type, value.type, args[0])
         if kind == "length":
@@ -219,7 +238,9 @@ class ProgramBuilder:
         right_operand = self.value(unit.right, local_variables) if unit.right is not None else None
         if unit.kind in {"assign", "identity"}:
             cls = backend.AssignStmt if unit.kind == "assign" else backend.IdentityStmt
-            return cls(**common, left_op=self.value(unit.left, local_variables), right_op=right_operand)
+            return cls(
+                **common, left_op=self.value(unit.left, local_variables), right_op=right_operand
+            )
         if unit.kind == "if":
             return backend.IfStmt(**common, condition=right_operand, target=unit.target)
         if unit.kind == "goto":
@@ -260,7 +281,9 @@ class ProgramBuilder:
             source.symbol.is_static,
         ) != (owner, declaration.params, declaration.returns, "STATIC" in declaration.attrs):
             self.error("Method body disagrees with CAP declaration")
-        local_variables = {item.name: backend.SootLocal(item.type, item.name) for item in source.locals}
+        local_variables = {
+            item.name: backend.SootLocal(item.type, item.name) for item in source.locals
+        }
         statements = tuple(self.statement(unit, local_variables) for unit in source.units)
         blocks = tuple(
             backend.SootBlock(
@@ -298,7 +321,8 @@ class ProgramBuilder:
             source.traps,
             source.source_map,
             tuple(
-                (u.label, u.offset, u.source_block, u.source_statement, u.handlers) for u in source.units
+                (u.label, u.offset, u.source_block, u.source_statement, u.handlers)
+                for u in source.units
             ),
             tuple((source_block.index, source_block.successors) for source_block in source.blocks),
             tuple(
@@ -339,7 +363,9 @@ class ProgramBuilder:
         for applet in self.metadata_.applets:
             method = methods.get(applet.install_method_key)
             if method is None or "STATIC" not in method.attrs:
-                raise AdapterError(f"Missing/static install method expected for applet {applet.aid}")
+                raise AdapterError(
+                    f"Missing/static install method expected for applet {applet.aid}"
+                )
         classes = {
             class_info.name: backend.SootClass(
                 class_info.name,
@@ -356,7 +382,7 @@ class ProgramBuilder:
             )
             for class_info in self.metadata_.classes
         }
-        referenced_types = set()
+        referenced_types = set(self.checked_types_)
         for class_info in self.metadata_.classes:
             referenced_types.update(
                 (
@@ -383,17 +409,25 @@ class ProgramBuilder:
             referenced_types.update((reference.owner, reference.returns, *reference.params))
         for reference in self.external_fields_.values():
             referenced_types.update((reference.owner, reference.type))
-        referenced_types = {referenced_type.removesuffix("[]") for referenced_type in referenced_types}
+        referenced_types = {
+            referenced_type.removesuffix("[]") for referenced_type in referenced_types
+        }
         external_classes = (
-            referenced_types - set(classes) - {"", "void", "boolean", "byte", "short", "int", "null"}
+            referenced_types
+            - set(classes)
+            - {"", "void", "boolean", "byte", "short", "int", "null"}
         )
         return AdaptedProgram(
             backend.frozendict(classes),
             backend.frozendict(methods),
             backend.frozendict(details),
             self.metadata_,
-            tuple(self.external_methods_[identifier] for identifier in sorted(self.external_methods_)),
-            tuple(self.external_fields_[identifier] for identifier in sorted(self.external_fields_)),
+            tuple(
+                self.external_methods_[identifier] for identifier in sorted(self.external_methods_)
+            ),
+            tuple(
+                self.external_fields_[identifier] for identifier in sorted(self.external_fields_)
+            ),
             tuple(sorted(external_classes)),
             tuple(sorted(self.unresolved_)),
             backend.version,

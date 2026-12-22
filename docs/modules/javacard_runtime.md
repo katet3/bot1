@@ -1,224 +1,181 @@
-# Java Card runtime — API-модели и последовательности APDU
+# Java Card API и команды APDU
 
-[К документации](../README.md) · [angr integration](angr_integration.md)
+Режим `auto` сопоставляет вызовы с [реестром Java Card API](../../src/angr_integration/javacard_api/registry.py) по AID, версии и токенам. При загрузке проверяются имена и сигнатуры. Встроенный реестр содержит 910 записей. У 891 есть обработчик, ещё 19 описывают методы, которые реализует CAP. [Проверка покрытия и ограничения пакетов](api_extensions.md). Для каждого CAP подключаются пакеты, на которые ссылаются его внешние методы.
 
-## Границы профиля
+## Профили для совместимости
 
-`Name1API` — explicit profile `name1-jc304-subset-v1`. Он моделирует только
-контракты, необходимые исходному `name1.cap`: Applet lifecycle, короткий APDU,
-ISOException на границе команды, операции транзакций, arrayCopy и DES.
-Это Python-модели с состоянием, а не вызов предоставленных native C-функций.
-Нет общего JCRE dispatcher, firewall, GlobalPlatform, PIN или power-loss model.
+| Профиль | Пакеты и версии | Доступные операции | Привязок |
+| --- | --- | --- | ---: |
+| [symdemo](../guides/symdemo.md) | Framework 1.6 | Установка, выбор, приём и отправка APDU, ISOException | 7 |
+| [name1](../../examples/symbolic_execution/name1/README.md) | Framework, Security, Crypto 1.5 | APDU, транзакции, копирование и DES | 17 |
+| [transaction_test](../../examples/symbolic_execution/transaction_test/README.md) | Framework и Security 1.3 | APDU по частям, AID, PIN, JCSystem, Util, исключения и CryptoException | 96 |
+| [crypto_test](../../examples/symbolic_execution/crypto_test/README.md) | Framework, Security, Crypto 1.5 | Расширенный Framework, AES, DES, хеширование и RandomData | 134 |
+| [signature_test](../../examples/symbolic_execution/signature_test/README.md) | Те же пакеты 1.5 | Всё из `crypto_test`, а также HMAC, блочные MAC, CRC и продолжение хеширования | 163 |
+| [rsa_test](../../examples/symbolic_execution/rsa_test/README.md) | Те же пакеты 1.5 | Всё из `signature_test`, а также ключи RSA, KeyPair, подписи и шифрование RSA | 206 |
+| [ec_test](../../examples/symbolic_execution/ec_test/README.md) | Те же пакеты 1.5 | Всё из `rsa_test`, а также ключи EC FP, подписи ECDSA и согласование ключа ECDH | 264 |
 
-Профиль активируется через `AngrLoader.load(..., api_profile='name1')`.
-Он добавляет explicit class declarations и таблицу моделей. Конфликт с CAP
-declaration не разрешается молча. PyCryptodome проверяется при создании профиля;
-зависимость необязательна для загрузки без API.
+Конструкторы и перегрузки учитываются отдельно. В `angr_output/load_report.json` поле `api_models` содержит все ключи профиля. Подмножество `api_callbacks` требует реализации в CAP.
 
-Дополнение для `symdemo.cap` от 6 ноября 2026 года: профиль `symdemo`
-(`symdemo-fw16-subset-v1`) находится в `src/angr_integration/symdemo_api.py`.
-Он явно связывает семь используемых в присланной сборке API с framework `1.6`:
-Applet constructor/register/selecting, APDU getBuffer/receive/send и ISOException.
-Реализации этих операций переиспользуются из Name1API; его constructor и DES-модели
-не подключаются. Версии не подменяются и не сопоставляются по одному имени.
-Профиль не заявляет поддержку всех методов framework 1.6.
-[Практический гайд](../guides/symdemo.md) описывает загрузку и три эксперимента.
-Таблица ниже по-прежнему относится к исходному профилю name1.
+## Как провести сеанс
 
-<!-- architecture-diagram:start -->
-## Структура классов и связи
+Для CAP с одним апплетом достаточно `session.install()`. При первой установке среда вызывает `select()` без команды SELECT FILE. Чтобы оставить основной канал свободным, задайте `select=False`.
 
-`JavaCardSession` использует `LoadedProgram` для установки, подготовки
-команд и запуска `SimulationManager`. Завершённые пути, ошибки и активные
-состояния возвращаются в `CommandRun`. `JavaCardState` хранит состояние
-API отдельно от объектов и массивов в `CAPHeap`.
-
-![Разрешение вызова и выбор между телом метода и моделью API](../diagrams/call_dispatch.png)
-
-`CAPInvoke` получает `CallTarget` от `CallResolver`. Для внутреннего метода
-`CheckedSootEngine` запускает его Soot-тело; для API вызывает обработчик
-выбранного профиля. `APIModel` содержит описание вызова и имя обработчика,
-а не исполняемое тело Java. В проверенной копии реестр моделей называется
-`Name1API` и не наследует `angr.SimProcedure`.
-
-Классы платформы, объявленные профилем, описываются через `ClassMetadata`.
-Изменения APDU, транзакций и регистрации сохраняются в плагине текущего пути.
-При нескольких результатах дальнейшее состояние сеанса выбирается явно;
-автоматически сохраняется только единственный полностью завершённый исход.
-
-[Открыть PNG](../diagrams/call_dispatch.png) ·
-[Схема сессии и состояния angr](../diagrams/angr_runtime.png) ·
-[Все схемы и их исходники](../diagrams/README.md)
-
-<!-- architecture-diagram:end -->
-
-## Исходные модули и API
-
-| Файл | Определения | Ответственность |
-| --- | --- | --- |
-| `src/angr_integration/javacard_api.py` | `APIModel`, `DESKeyState`, `CipherState`, `ISOExit`, `JavaCardState`, `Name1API`, `integer`, `byteValues`, `desCrypt` | Привязки, state plugin и bounded API semantics |
-| `src/angr_integration/javacard_session.py` | `CommandFault`, `CommandRun`, `JavaCardSession` | Установка, подготовка команд, запуск, сохранение/выбор пути |
-| `examples/symbolic_execution/name1/run.py` | `loadName1`, `runDemo`, `main`, fixture constants | Полный pipeline и регрессионный сценарий оригинального CAP |
-| `tests/angr_integration/test_javacard.py` | `JavaCardTests` | 20 тестов lifecycle, APDU, crypto, transactions и ошибок |
-| `requirements-javacard.txt` | requirements chain и `pycryptodome==4.1.0` | Воспроизводимая зависимость concrete DES |
-
-## Таблица 17 API-моделей
-
-Все ключи ниже имеют package version `1.5`. FW = `a0000000620101`,
-SEC = `a0000000620102`, CRYPTO = `a0000000620201`.
-Полный ключ строится как `AID@1.5:суффикс`. Аргумент receiver в params не включён.
-
-| Пакет / суффикс | Java method | Handler / эффект |
-| --- | --- | --- |
-| FW `c3:t6:m0` | `Applet.<init>()` | `applet_init`: отметка constructed только во время install |
-| FW `c3:t3:m2` | `Applet.register(byte[],short,byte)` | `register`: единственная регистрация AID длиной 5..16 |
-| FW `c3:t3:m3` | `Applet.selectingApplet()` | `selecting`: явно заданный harness-ом флаг |
-| FW `c10:t3:m1` | `APDU.getBuffer()` | `get_buffer`: один текущий buffer reference |
-| FW `c10:t3:m6` | `APDU.setIncomingAndReceive()` | `receive`: копирует первый chunk, возвращает его длину |
-| FW `c10:t3:m8` | `APDU.setOutgoingAndSend(short,short)` | `send`: сохраняет response slice |
-| FW `c7:t6:m1` | `ISOException.throwIt(short)` | `throw_iso`: передаёт SW через ISOExit |
-| FW `c8:t6:m1` | `JCSystem.beginTransaction()` | `begin`: persistent snapshot |
-| FW `c8:t6:m2` | `JCSystem.commitTransaction()` | `commit`: завершение транзакции |
-| FW `c8:t6:m18` | `JCSystem.requestObjectDeletion()` | `request_deletion`: флаг запроса; GC не исполняется |
-| FW `c16:t6:m1` | `Util.arrayCopy(byte[],short,byte[],short,short)` | `array_copy`: overlap-safe copy, возвращает destOffset+length |
-| SEC `c13:t6:m0` | `KeyBuilder.buildKey(byte,short,boolean)` | `build_key`: модель transient DESKey |
-| SEC `c10:t1:m5` | `DESKey.setKey(byte[],short)` | `set_key`: копирует материал, увеличивает версию ключа |
-| CRYPTO `c1:t6:m0` | `Cipher.getInstance(byte,boolean)` | `cipher_instance`: конкретная модель Cipher |
-| CRYPTO `c1:t3:m3` | `Cipher.init(Key,byte)` | `cipher_init`: default zero IV |
-| CRYPTO `c1:t3:m4` | `Cipher.init(Key,byte,byte[],short,short)` | `cipher_init`: explicit CBC IV |
-| CRYPTO `c1:t3:m1` | `Cipher.doFinal(byte[],short,short,byte[],short)` | `cipher_final`: concrete crypto и запись результата |
-
-`lookup(ref)` сверяет key, owner, name, params, return и static flag.
-`acceptsReceiver` разрешает APDU только для точного APDU type, DESKey — только
-для `cap2soot.api.TransientDESKey`, Cipher — для `cap2soot.api.DESCipher`.
-Одной декларации класса с похожими методами недостаточно: state записи ключа/
-шифра должны быть созданы соответствующей API-моделью.
-
-## Состояние JavaCardState
-
-Plugin хранит installing/constructed/registrations, selecting, текущие apdu/buffer,
-incoming и receive_length, received/sent, response/status/exception, keys/ciphers,
-transaction snapshot, transient arrays/global references и events.
-Объектные поля апплета остаются в CAPHeap. Ключевой материал и параметры cipher
-лежат в immutable dataclasses в plugin и заменяются целиком при изменении.
-
-При `state.copy` словари копируются, остальные значения неизменяемы. Plugin
-не допускает merge/widen. `events` — диагностический tuple, не журнал для replay
-физической карты. Его очистка на новой APDU не уничтожает persistent heap.
-
-## JavaCardSession: lifecycle и методы
-
-| Метод | Поведение |
-| --- | --- |
-| `__init__(loaded)` | Требует API-профиль и ровно один applet в metadata |
-| `install(max_steps=500)` | Выполняет настоящий CAP install, проверяет регистрацию, сохраняет состояние |
-| `prepareCommand(ins,p1=0,p2=0,data=b'',cla=0,selecting=False,receive_length=None)` | Создаёт новое состояние команды без запуска |
-| `run(state,max_steps=500)` | Исследует пути, возвращает CommandRun |
-| `transmit(...,max_steps=500)` | prepare+run; автоматически сохраняет только единственный полностью завершённый исход |
-| `choose(completed_state)` | Явно копирует выбранное завершённое состояние того же project |
-
-Install array кодируется как `[aid_length] + aid + [0,0]`: пустые control-info
-и applet-data. Выбор install data не является универсальной схемой конфигурации
-любого апплета. Process ищется по `(receiver.type, 'process', ('javacard.framework.APDU',))`;
-следовательно, корректная name binding `process` нужна harness-у.
-
-На новую APDU создаются свежие Java frames, затем копируются CAPHeap/JavaCardState
-и solver constraints. Переиспользовать старый завершённый frame нельзя: после
-ISOException он может содержать `Ijk_Exit` и оставшиеся кадры. Heap хранит изменения
-выбранной предыдущей команды, поэтому sequence действительно stateful.
-
-APDU object/buffer выделяются один раз. Весь buffer на 260 байт очищается, header
-занимает offsets 0..4 (`CLA INS P1 P2 Lc`), первый data chunk начинается с 5.
-Исходный data length ≤255; receive_length лежит в диапазоне 0..len(data).
-Значение Lc отражает полный переданный вход, а return setIncomingAndReceive —
-первый принятый chunk. Повторный receive либо receive после send отклоняются.
-Ссылка APDU/buffer не может быть записана в поля/массивы как обычная persistent ref.
-
-## Результаты, ветвление и ошибки
-
-`CommandRun` содержит tuples `completed`, `errored`, `active`.
-Нормальный return без незакрытой транзакции получает `9000`, если SW ещё не задан.
-`ISOExit` немедленно завершает команду со статусом и отметкой ISOException.
-Java catch handlers не вызываются. Другие Java/API faults представлены diagnostics,
-без произвольно выбранного SW.
-
-`summary()` сериализует SW, concrete response bytes, source errors и active count.
-Если SW/response остаются многозначными, строгие `integer/byteValues` не выбирают
-witness автоматически. Для общего символического ответа анализируйте сами BV
-в состояниях и constraints, а формат отчёта расширяйте отдельно.
-
-Наличие одного successful path недостаточно при остальных errored/active.
-`transmit` в таком случае не меняет session.state_. При нескольких completed
-клиент может исследовать каждый, сохранить отдельные сессии либо вызвать choose.
-`choose` проверяет project/plugin/terminator/status, но не является механизмом
-аутентификации происхождения состояния среди нескольких сессий одного project:
-клиент должен выбирать результат своей команды.
-
-## Транзакции
-
-`begin()` сохраняет значения всех instance fields и нетранзиентных массивов.
-`commit()` удаляет snapshot; `abort()` восстанавливает его. Вложенный begin,
-commit/abort без транзакции и allocation при активной транзакции дают диагностику.
-Буфер APDU и transient key material не откатываются. `Util.arrayCopy` проверяет
-оба диапазона до записи, поэтому ошибка не оставляет частично записанный результат.
-
-При deadended state с открытой транзакцией session выполняет abort. Если это
-обычный return, добавляется `CommandFault(uncommitted_transaction)` вместо
-completed `9000`. При ISOException SW сохраняется после rollback. Произвольные
-engine errors не проходят этот deadended cleanup: профиль не заявляет полную
-JCRE recovery semantics на всех fault-путях.
-
-`deselect()` откатывает активную транзакцию, очищает transient key data и меняет
-версии ключей. Это отдельная модельная операция; `selecting=True` само по себе
-не исполняет маршрутизацию SELECT или applet deselect callback.
-
-## DES и политика символических значений
-
-`KeyBuilder` разрешает key type 2 и 64/128/192 bits, keyEncryption=false.
-Cipher algorithm 1 — CBC NOPAD, 5 — ECB NOPAD; externalAccess=false.
-Числовой mode модели: **2 — encrypt, 1 — decrypt**. В самом апплете P1=0 выбирает
-encrypt; это отдельный уровень значений, его нельзя путать с Cipher mode.
-
-`setKey` копирует slice по длине ключа, допускает символические байты в памяти
-и увеличивает version. `init` требует initialized key, фиксирует mode/key_version
-и IV (8 байт для CBC). `doFinal` проверяет длину, диапазоны и версию, затем требует
-единственные значения input/key/IV. Результат вычисляется DES primitives и
-записывается целиком; default IV после завершения снова нулевой.
-
-`integer` использует `eval_upto(..., 2)` для доказательства единственности.
-Единственная solver model разрешена; несколько значений дают `symbolic_api_argument`.
-Такая политика сохраняет честную границу анализа: symbolic control flow возможен,
-но криптографическое отношение не заменяется случайной конкретизацией.
-
-## Пример программного использования
+Если в CAP несколько апплетов, укажите AID каждого при установке и выберите нужный экземпляр на канале. В [примере с двумя апплетами](../../examples/symbolic_execution/card_test/README.md) клиент прибавляет 4 к счётчику сервера.
 
 ```python
-from examples.symbolic_execution.name1.run import KEY, loadName1
-from src.angr_integration.javacard_session import JavaCardSession
+from src.angr_integration.javacard_api import JavaCardSession
+from src.pipeline import loadApplet
 
-session = JavaCardSession(loadName1())
-session.install()
-result = session.transmit(0x20, p1=2, data=KEY)
-assert not result.errored and not result.active
-assert len(result.completed) == 1
-assert result.summary()['completed'][0]['sw'] == '9000'
+card = JavaCardSession(loadApplet("examples/compiled/card_test/card_test.cap"))
+server, client = card.availableAids()
+card.install(server, parameters=b"\x0a")
+card.install(client, parameters=server)
+card.select(server)
+card.openChannel(5)
+card.select(client, channel=5)
+print(card.transmit(0x21, 4, 1, channel=5).summary())
+print(card.transmit(0x20).summary())
 ```
 
-Для символического P1 передайте 8-битный BVS в `prepareCommand`, затем `run`.
-Не используйте один witness как доказательство покрытия. `examples.symbolic_execution.name1.run` проверяет
-и попадание каждой ветви в ожидаемое условие, и отсутствие потерянных значений
-в соответствующем множестве входов.
+Обе команды возвращают `000E` и статус `9000`.
 
-## Как добавлять модель
+| Вызов | Результат |
+| --- | --- |
+| `availableAids()`, `installedAids()` | AID из CAP и AID зарегистрированных экземпляров в виде байтов |
+| `install(aid, instance_aid=other, control_info=info, parameters=data)` | Установка ещё одного экземпляра с собственным AID и параметрами |
+| `select(aid, channel=0)` | Снятие предыдущего выбора, вызов `select` и передача SELECT FILE в `process` |
+| `deselect(channel=0)` | Вызов `deselect` и снятие выбора без закрытия канала |
+| `openChannel()`, `closeChannel(number)` | Открытие первого свободного дополнительного канала или закрытие указанного |
+| `channels()`, `selectedAid(channel)` | Открытые каналы с выбранными AID и выбор на одном канале |
+| `uninstall(aid)` | Вызов `AppletEvent.uninstall()` и удаление экземпляра после проверки зависимостей |
+| `reset()` | Сброс карты с сохранением установленных экземпляров и постоянных данных. Остаётся свободный канал 0. |
 
-Нужны проверенный CAP key/signature, explicit declarations и контракт receiver.
-Определите effects/state copy, transaction/transient behaviour, ошибки и допустимую
-символичность каждого аргумента. Проверяйте ranges до mutation. Новый handler
-должен возвращать declared type либо явное завершение/ошибку; нельзя возвращать
-нулевую заглушку для неизвестной семантики.
+AID содержит от 5 до 16 байт. Подойдут байты или шестнадцатеричная строка. Установочный массив содержит AID экземпляра, управляющие данные и параметры апплета. Перед каждым полем идёт байт длины. Общий предел составляет 127 байт. При ошибке установки прежнее состояние карты сохраняется.
 
-Регрессии должны включать успешную команду, неверные параметры, fork isolation,
-повторный вызов после ISOException, сохранение состояния между APDU и ожидаемую
-ошибку на исходном CAP. Полный текущий сценарий — `examples.symbolic_execution.name1.run`, suite —
-`tests.angr_integration.test_javacard`. Сверка с реальной картой остаётся отдельной
-работой с AID/версией firmware и конкретным APDU transcript.
+Для удаления снимите выбор со всех каналов контекста. Статус `6985` означает активный контекст или оставшиеся ссылки, `6A82` — неизвестный AID. Исключение Java в `uninstall()` не отменяет проверку ссылок. Если ссылка осталась, изменения обработчика сохраняются. [Тесты удаления](../../tests/angr_integration/test_platform.py).
+
+## Параметры карты
+
+```python
+from src.angr_integration.javacard_api import CardConfiguration, JavaCardSession
+from src.pipeline import loadApplet
+
+loaded = loadApplet("examples/compiled/platform_test/platform_test.cap")
+options = CardConfiguration(protocol=1, out_block_size=128, commit_bytes=1024)
+card = JavaCardSession(loaded, configuration=options)
+card.install()
+print(card.transmit(0x10).summary())
+```
+
+По умолчанию версия карты `0300`, транспорт T=1, NAD равен 0, блоки по 254 байта. При `protocol=0` модель T=0 возвращает размеры 1 и 258 байт. `setOutgoingNoChaining` ограничивает ответ размером выходного блока за вычетом двух байтов статуса.
+
+Начальные объёмы в байтах задают `persistent_bytes` (65 536), `reset_bytes` и `deselect_bytes` (по 16 384), `commit_bytes` (4096). Оценка свободной памяти учитывает поля и массивы, исключает заголовки, фрагментацию и внутренние структуры API. Объём постоянной памяти используется для оценки. Для временных массивов и буфера транзакций проверяется доступный объём.
+
+В буфере транзакций учитываются только изменённые поля и элементы постоянных массивов. Повторная запись по тому же индексу учитывается один раз, в том числе при символьном индексе. При нехватке места возникает `TransactionException.BUFFER_FULL` до записи.
+
+## APDU и каналы
+
+`transmit(ins, p1, p2, data, cla=0)` принимает числа от 0 до 255 и восьмибитные символьные векторы. Канал задаётся в CLA или параметром `channel` от 0 до 19. Для символьного CLA явный канал ограничивает допустимые значения. Без него каждый возможный канал получает свой путь.
+
+`transmitRaw(bytes.fromhex("00 70 00 00 01"))` исполняет MANAGE CHANNEL и возвращает номер нового канала. Обычная команда SELECT FILE с `P1=04` ищет полное совпадение AID. Команды SELECT с признаком защищённого обмена передаются текущему апплету. При неизвестном AID команда передаётся текущему апплету. На свободном канале ответом будет `6999`. Прямой вызов `select` для неизвестного AID возвращает `6A82`.
+
+Короткая команда принимает до 255 байт данных и ожидает до 256 байт ответа. Для больших длин нужен `javacardx.apdu.ExtendedLength`. Предел данных и ответа составляет 32 767 байт. Расширенный формат включается по длине или через `extended=True`. `expected_length` задаёт ожидаемый размер ответа, `receive_length` ограничивает первую порцию данных. Буфер занимает 260 байт. Апплет получает смещение через `getOffsetCdata()` и дочитывает данные вызовами `receiveBytes()`.
+
+`transmit` сохраняет единственный завершённый путь без ошибок и активных ветвей. При ветвлении выберите путь через `choose(end)`. Для запуска сразу в `process` подготовьте состояние через `start = card.prepareCommand(ins, channel=0)`, при необходимости добавьте ограничения в `start.solver` и вызовите `card.run(start, max_steps=500)`. Этот вызов оставляет сеанс без изменений.
+
+## Контексты и обмен между апплетами
+
+По умолчанию экземпляры одного пакета используют общий контекст и статические поля. При повторном выборе в том же контексте на другом канале среда вызывает методы `MultiSelectable` с признаком активности экземпляра. Без этого интерфейса параллельный выбор возвращает `6985`.
+
+`JCSystem.lookupAID` находит сервер. `JCSystem.getAppletShareableInterfaceObject` вызывает его `getShareableInterfaceObject` с AID клиента и параметром. Сервер может вернуть `null` или объект с интерфейсом `Shareable`. После возврата или исключения среда восстанавливает вызывающий контекст.
+
+Для проверки границ доступа внутри одного CAP создайте `JavaCardSession(loaded, isolate_instances=True)`. В этом режиме у каждого экземпляра свой контекст и статические поля. Прямой доступ к полям и массивам другого контекста вызывает `SecurityException`.
+
+## Где искать результат
+
+- `run.uniqueState()` возвращает состояние единственного завершённого пути, если нет ошибок и активных ветвей. В остальных случаях возвращает `None`.
+- `run.completed` содержит завершённые команды. Обычный возврат даёт `9000`. Если `ISOException` вышло из апплета, статус берётся из `getReason()`.
+- `run.errored` содержит состояние и исключение каждого остановленного пути. Для неперехваченного исключения в отчёте доступны `exception`, `reason` и `trace` от места ошибки до внешнего вызова.
+- `run.active` содержит пути, которые не уложились в лимит шагов. Изучите их до вывода о полноте поиска.
+- Если статус или код причины допускает несколько значений, `run.summary()` выводит символьное выражение. Для символьного ответа читайте `end.javacard.response_` и ограничения `end.solver`.
+
+## Перехват внутри апплета
+
+`throwIt` и ошибки моделей API участвуют в общем [поиске обработчика](angr_integration.md). Внутри `catch` доступны `getReason()`, `setReason(short)` и повторный `throw`. Перехват сохраняет уже выполненные изменения состояния карты. Открытая транзакция остаётся доступной для `commitTransaction` или `abortTransaction`.
+
+[Запустить пример](../../examples/symbolic_execution/exception_test/README.md)
+
+## Что сохраняется между командами
+
+Сессия создаёт новый стек вызовов и очищает буфер APDU. Память апплета, состояние карты и ограничения выбранного пути переходят в следующую команду.
+
+`beginTransaction` сохраняет поля, постоянные массивы, ключи, данные PIN, числа, BER-TLV и состояния приложений GlobalPlatform. `commitTransaction` закрепляет изменения, `abortTransaction` восстанавливает снимок. Неатомарные записи `Util` и изменения счётчика при проверке PIN переживают откат. Обычный возврат с открытой транзакцией вызывает откат и ошибку `uncommitted_transaction`.
+
+Данные `CLEAR_ON_DESELECT` очищаются после снятия последнего выбора в контексте. `reset()` дополнительно очищает `CLEAR_ON_RESET`, снимает признак успешной проверки PIN и сбрасывает незавершённые вычисления.
+
+## Как вернуться к состоянию карты
+
+Сохраняйте карту между командами при закрытой транзакции.
+
+- `point = card.snapshot()` и `card.restore(point)` сохраняют и восстанавливают выбранный путь вместе с символьными ограничениями в рамках загруженного проекта.
+- `card.saveState("outputs/card.json")` и `card.loadState("outputs/card.json")` переносят конкретное состояние между запусками. Нужны та же программа и настройки. При чтении проверяются версия формата, контрольная сумма и связи объектов. Новые снимки используют `cap2soot.card/2`. Для `cap2soot.card/1` нужны настройки карты по умолчанию.
+
+Файл JSON содержит данные карты в открытом виде, включая тестовые ключи и PIN. Храните его локально. Для символьных значений и активных криптографических контекстов, которые нельзя записать в JSON, используйте `snapshot()`.
+
+## Символьные данные
+
+Условия и параметры команд могут ветвиться. Для шифрования, хеширования, подписи и ECDH данные и используемый ключ должны иметь одно значение на текущем пути. Неоднозначный аргумент даёт `symbolic_api_argument`. CRC16 и CRC32 поддерживают символьные данные.
+
+`JavaCardSession(loaded, symbolic_random=True)` выдаёт новые символьные байты для `ALG_SECURE_RANDOM`. Режим предназначен для проверки зависимостей между данными. Для криптографических примеров используйте тестовые ключи.
+
+<details>
+<summary>Коды ключей и алгоритмов в моделях проекта</summary>
+
+Коды даны в десятичной системе. Размеры ключей указаны в битах.
+
+| KeyBuilder | Очистка при сбросе | Очистка при снятии выбора | Постоянный | Размер |
+| --- | ---: | ---: | ---: | --- |
+| DESKey | 1 | 2 | 3 | 64, 128, 192 |
+| AESKey | 13 | 14 | 15 | 128, 192, 256 |
+| HMACKey | 19 | 20 | 21 | 8–32760 с шагом 8 |
+| DSAPublicKey | — | — | 7 | 512, 768, 1024 |
+| DSAPrivateKey | 26 | 27 | 8 | 512, 768, 1024 |
+| KoreanSEEDKey | 16 | 17 | 18 | 128 |
+| RSAPublicKey | — | — | 4 | По списку RSA |
+| RSAPrivateKey | 22 | 23 | 5 | По списку RSA |
+| RSAPrivateCrtKey | 24 | 25 | 6 | По списку RSA |
+| ECPublicKey | — | — | 11 | 192, 224, 256, 384, 521 |
+| ECPrivateKey | 30 | 31 | 12 | 192, 224, 256, 384, 521 |
+
+Для DSA и Korean SEED доступны хранение, чтение и очистка ключей. Алгоритмы подписи DSA и шифрования SEED не реализованы.
+
+`KeyPair` генерирует RSA на 1024, 1280, 1536, 1984, 2048, 3072 или 4096 бит. Только для импорта доступны также 512, 736, 768 и 896 бит. Алгоритм 1 создаёт обычный закрытый ключ, 2 — ключ CRT.
+
+`KeyPair` с алгоритмом 5 создаёт пару EC FP. Размер выбирает кривую NIST. При импорте задайте поле, A, B, G и R, затем открытую точку W или закрытое значение S. Точки передавайте в формате `04 ‖ X ‖ Y` с координатами фиксированной длины.
+
+`KeyAgreement` с кодами 1 и 2 возвращает SHA-1 общего секрета, с кодами 3 и 4 — сам секрет. Режимы 2 и 4 требуют кофактор K, равный 1. После изменения ключа повторите `init`.
+
+| Cipher | Без дополнения | ISO 9797 M1 | ISO 9797 M2 | PKCS5 |
+| --- | ---: | ---: | ---: | ---: |
+| DES/3DES CBC | 1 | 2 | 3 | 4 |
+| DES/3DES ECB | 5 | 6 | 7 | 8 |
+| AES CBC | 13 | 22 | 23 | 24 |
+| AES ECB | 14 | 25 | 26 | 27 |
+
+Для `Cipher.init` режим 1 означает расшифрование, 2 — шифрование. При модуле RSA длиной K байт код 10 выбирает PKCS#1 v1.5 (до K − 11 байт), 12 — NOPAD (ровно K байт, число меньше модуля), 15 — OAEP с SHA-1 (до K − 42 байт).
+
+| Хеш | MessageDigest | HMAC | Подпись RSA PKCS#1 v1.5 | Подпись RSA PSS | ECDSA |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| SHA-1 | 1 | 24 | 10 | 21 | 17 |
+| MD5 | 2 | 28 | 11 | 22 | — |
+| RIPEMD-160 | 3 | 29 | 13 | 23 | — |
+| SHA-256 | 4 | 25 | 40 | 44 | 33 |
+| SHA-384 | 5 | 26 | 41 | 45 | 34 |
+| SHA-512 | 6 | 27 | 42 | 46 | 38 |
+| SHA-224 | 7 | — | 39 | 43 | 37 |
+
+В `Signature.init` режим 1 выбирают для создания подписи или MAC, режим 2 — для проверки. Для ECDSA метод `getLength` даёт верхнюю границу длины DER, а `sign` возвращает фактическую длину. Коды блочных MAC приведены в [mac.py](../../src/angr_integration/javacard_api/security/mac.py). Для `InitializedMessageDigest` передавайте состояние на границе блока. [FORMATS](../../src/angr_integration/javacard_api/security/initialized_message_digest.py) задаёт размер блока, состояния, результата и порядок байтов.
+
+</details>
+
+[Реализации классов](../../src/angr_integration/javacard_api/README.md) · [Ограничения модели](../KNOWN_LIMITS.md)

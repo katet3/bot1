@@ -76,7 +76,13 @@ class ZipReader:
                     )
                 with zipfile.ZipFile(raw, "r") as archive:
                     yield archive, self._index(archive)
-        except (zipfile.BadZipFile, zipfile.LargeZipFile, EOFError, RuntimeError, zlib.error) as exc:
+        except (
+            zipfile.BadZipFile,
+            zipfile.LargeZipFile,
+            EOFError,
+            RuntimeError,
+            zlib.error,
+        ) as exc:
             raise ValueError(f"Invalid or unreadable ZIP archive: {exc}") from exc
 
     def _readMember(self, archive: zipfile.ZipFile, info: zipfile.ZipInfo) -> bytes:
@@ -98,7 +104,9 @@ class ZipReader:
         with self._openIndex() as (_, index):
             return list(index)
 
-    def readSelected(self, selector: Callable[[tuple[str, ...]], Iterable[str]]) -> dict[str, bytes]:
+    def readSelected(
+        self, selector: Callable[[tuple[str, ...]], Iterable[str]]
+    ) -> dict[str, bytes]:
         """Select by validated full names before opening any member payload.
 
         The index and payloads belong to one open archive. Limits apply to all

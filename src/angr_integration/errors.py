@@ -11,7 +11,7 @@ class ExecutionNotReady(LoaderError):
 
 
 class HeapError(LoaderError):
-    """Invalid or unsupported heap operation; no Java handler is dispatched yet."""
+    """Ошибка памяти или ограничение модели с условием возникновения."""
 
     def __init__(self, code, message, *, condition=None):
         super().__init__(f"[{code}] {message}")

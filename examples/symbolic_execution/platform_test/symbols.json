@@ -1,0 +1,123 @@
+{
+  "package_aid": "f0504c4154",
+  "package_version": [
+    1,
+    0
+  ],
+  "imports": [
+    {
+      "aid": "a0000000620101",
+      "version": [
+        1,
+        5
+      ]
+    },
+    {
+      "aid": "a0000000620209",
+      "version": [
+        1,
+        0
+      ]
+    },
+    {
+      "aid": "a0000000620001",
+      "version": [
+        1,
+        0
+      ]
+    }
+  ],
+  "class_names": {
+    "a0000000620001@1.0:c0": "java.lang.Object",
+    "a0000000620001@1.0:c1": "java.lang.Throwable",
+    "a0000000620001@1.0:c10": "java.lang.SecurityException",
+    "a0000000620001@1.0:c11": "java.lang.ArrayStoreException",
+    "a0000000620001@1.0:c2": "java.lang.Exception",
+    "a0000000620001@1.0:c3": "java.lang.RuntimeException",
+    "a0000000620001@1.0:c4": "java.lang.IndexOutOfBoundsException",
+    "a0000000620001@1.0:c5": "java.lang.ArrayIndexOutOfBoundsException",
+    "a0000000620001@1.0:c6": "java.lang.NegativeArraySizeException",
+    "a0000000620001@1.0:c7": "java.lang.NullPointerException",
+    "a0000000620001@1.0:c8": "java.lang.ClassCastException",
+    "a0000000620001@1.0:c9": "java.lang.ArithmeticException",
+    "a0000000620101@1.5:c0": "javacard.framework.ISO7816",
+    "a0000000620101@1.5:c1": "javacard.framework.PIN",
+    "a0000000620101@1.5:c10": "javacard.framework.APDU",
+    "a0000000620101@1.5:c11": "javacard.framework.PINException",
+    "a0000000620101@1.5:c12": "javacard.framework.APDUException",
+    "a0000000620101@1.5:c13": "javacard.framework.SystemException",
+    "a0000000620101@1.5:c14": "javacard.framework.TransactionException",
+    "a0000000620101@1.5:c15": "javacard.framework.UserException",
+    "a0000000620101@1.5:c16": "javacard.framework.Util",
+    "a0000000620101@1.5:c17": "javacard.framework.MultiSelectable",
+    "a0000000620101@1.5:c18": "javacard.framework.AppletEvent",
+    "a0000000620101@1.5:c2": "javacard.framework.Shareable",
+    "a0000000620101@1.5:c3": "javacard.framework.Applet",
+    "a0000000620101@1.5:c4": "javacard.framework.CardException",
+    "a0000000620101@1.5:c5": "javacard.framework.CardRuntimeException",
+    "a0000000620101@1.5:c6": "javacard.framework.AID",
+    "a0000000620101@1.5:c7": "javacard.framework.ISOException",
+    "a0000000620101@1.5:c8": "javacard.framework.JCSystem",
+    "a0000000620101@1.5:c9": "javacard.framework.OwnerPIN",
+    "a0000000620209@1.0:c0": "javacardx.apdu.ExtendedLength",
+    "f0504c4154@1.0:o0": "cap.pf0504c4154.v1_0.Class0"
+  },
+  "method_names": {
+    "a0000000620001@1.0:c0:t3:m0": "equals",
+    "a0000000620101@1.5:c10:t3:m1": "getBuffer",
+    "a0000000620101@1.5:c10:t3:m10": "setOutgoingNoChaining",
+    "a0000000620101@1.5:c10:t3:m2": "getNAD",
+    "a0000000620101@1.5:c10:t3:m4": "sendBytes",
+    "a0000000620101@1.5:c10:t3:m8": "setOutgoingAndSend",
+    "a0000000620101@1.5:c10:t3:m9": "setOutgoingLength",
+    "a0000000620101@1.5:c10:t6:m0": "getInBlockSize",
+    "a0000000620101@1.5:c10:t6:m1": "getOutBlockSize",
+    "a0000000620101@1.5:c10:t6:m2": "getProtocol",
+    "a0000000620101@1.5:c10:t6:m3": "waitExtension",
+    "a0000000620101@1.5:c12:t3:m1": "getReason",
+    "a0000000620101@1.5:c13:t3:m1": "getReason",
+    "a0000000620101@1.5:c14:t3:m1": "getReason",
+    "a0000000620101@1.5:c16:t6:m4": "getShort",
+    "a0000000620101@1.5:c16:t6:m6": "setShort",
+    "a0000000620101@1.5:c3:t3:m1": "register",
+    "a0000000620101@1.5:c3:t3:m3": "selectingApplet",
+    "a0000000620101@1.5:c3:t6:m0": "<init>",
+    "a0000000620101@1.5:c7:t6:m1": "throwIt",
+    "a0000000620101@1.5:c8:t6:m0": "abortTransaction",
+    "a0000000620101@1.5:c8:t6:m1": "beginTransaction",
+    "a0000000620101@1.5:c8:t6:m10": "isTransient",
+    "a0000000620101@1.5:c8:t6:m16": "getAvailableMemory",
+    "a0000000620101@1.5:c8:t6:m21": "makeGlobalArray",
+    "a0000000620101@1.5:c8:t6:m22": "getAvailableMemory",
+    "a0000000620101@1.5:c8:t6:m5": "getMaxCommitCapacity",
+    "a0000000620101@1.5:c8:t6:m8": "getUnusedCommitCapacity",
+    "a0000000620101@1.5:c8:t6:m9": "getVersion",
+    "f0504c4154@1.0:internal:t6:o115": "method_115",
+    "f0504c4154@1.0:internal:t6:o185": "method_185",
+    "f0504c4154@1.0:internal:t6:o285": "method_285",
+    "f0504c4154@1.0:internal:t6:o333": "method_333",
+    "f0504c4154@1.0:internal:t6:o401": "process",
+    "f0504c4154@1.0:internal:t6:o41": "<init>",
+    "f0504c4154@1.0:internal:t6:o65": "install",
+    "f0504c4154@1.0:internal:t6:o74": "method_74",
+    "f0504c4154@1.0:internal:t6:o96": "method_96",
+    "f0504c4154@1.0:o0:t3:m7": "process",
+    "f0504c4154@1.0:o0:t3:m8": "method_74",
+    "f0504c4154@1.0:o0:t4:m7": "process",
+    "f0504c4154@1.0:o0:t4:m8": "method_74"
+  },
+  "field_names": {
+    "f0504c4154@1.0:internal:t5:o0": "field_static_0",
+    "f0504c4154@1.0:internal:t5:o2": "field_static_2",
+    "f0504c4154@1.0:o0:t2:m0": "field_t2_0",
+    "f0504c4154@1.0:o0:t2:m1": "field_t2_1"
+  },
+  "interface_signatures": {},
+  "catch_types": {
+    "28": "javacard.framework.TransactionException",
+    "31": "java.lang.RuntimeException",
+    "34": "javacard.framework.SystemException",
+    "35": "javacard.framework.APDUException",
+    "36": "java.lang.SecurityException"
+  }
+}

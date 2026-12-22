@@ -7,9 +7,11 @@ from . import LoweringError, SootIRBuilder, SymbolTable
 
 def main():
     parser = argparse.ArgumentParser(
-        description="python -m src.soot_ir jvm_output --symbols symbols.json --output soot_output"
+        description="python -m src.soot_ir stackless_ir_output --symbols symbols.json --output soot_output"
     )
-    parser.add_argument("input", type=Path, help="One Method JSON or a directory with method_*.json")
+    parser.add_argument(
+        "input", type=Path, help="One Method JSON or a directory with method_*.json"
+    )
     parser.add_argument("--symbols", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)
     args = parser.parse_args()
@@ -25,7 +27,9 @@ def main():
         args.output.mkdir(parents=True, exist_ok=True)
         (args.output / "program.json").write_text(program.toJson() + "\n", encoding="utf-8")
         for index, method in enumerate(program.methods):
-            (args.output / f"method_{index}.json").write_text(method.toJson() + "\n", encoding="utf-8")
+            (args.output / f"method_{index}.json").write_text(
+                method.toJson() + "\n", encoding="utf-8"
+            )
             (args.output / f"method_{index}.jimple").write_text(method.toText(), encoding="utf-8")
         print(
             f"Built {len(program.methods)} methods, {sum(len(current_method.units) for current_method in program.methods)} units"

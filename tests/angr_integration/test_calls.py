@@ -46,7 +46,9 @@ def callProgram(mode="virtual", null=False):
         False,
         [
             unit(0, "identity", left=class_info, right=Value("this", child)),
-            unit(1, "assign", left=Expr("field", "int", (class_info,), field=field), right=const(17)),
+            unit(
+                1, "assign", left=Expr("field", "int", (class_info,), field=field), right=const(17)
+            ),
             unit(2, "return_void"),
         ],
         [class_info],
@@ -88,7 +90,9 @@ def callProgram(mode="virtual", null=False):
             unit(
                 1,
                 "invoke",
-                right=Expr("invoke", "void", (instance,), method=constructor.symbol, mode="special"),
+                right=Expr(
+                    "invoke", "void", (instance,), method=constructor.symbol, mode="special"
+                ),
             )
         )
     units.append(unit(len(units), "assign", left=declared, right=Expr("cast", base, (instance,))))
@@ -101,7 +105,9 @@ def callProgram(mode="virtual", null=False):
         )
     )
     units.append(unit(len(units), "return", right=output))
-    entry = makeMethod("entry", caller, "entry", (), "int", True, units, [instance, declared, output])
+    entry = makeMethod(
+        "entry", caller, "entry", (), "int", True, units, [instance, declared, output]
+    )
 
     def meta(method_info, attrs, token=None):
         return MethodMetadata(
@@ -124,7 +130,10 @@ def callProgram(mode="virtual", null=False):
             ClassMetadata(
                 child,
                 base,
-                methods=(meta(constructor, ("PUBLIC", "CONSTRUCTOR")), meta(override, ("PUBLIC",), 7)),
+                methods=(
+                    meta(constructor, ("PUBLIC", "CONSTRUCTOR")),
+                    meta(override, ("PUBLIC",), 7),
+                ),
             ),
             ClassMetadata(caller, "java.lang.Object", methods=(meta(entry, ("PUBLIC", "STATIC")),)),
         )
@@ -208,9 +217,18 @@ class RemainderTests(unittest.TestCase):
         state = self.loaded_.createCallState(args=[7, SymbolicArgument("divisor")])
         manager = self.loaded_.project.factory.simgr(state).run(n=10)
         self.assertEqual(len(manager.errored), 1)
-        self.assertFalse(manager.deadended)
-        error = manager.errored[0].error
+        self.assertFalse(manager.active)
+        (normal,) = manager.deadended
+        failure = manager.errored[0]
+        error = failure.error
         self.assertEqual(error.code, "arithmetic_zero")
+        self.assertEqual(error.exception_class_, "java.lang.ArithmeticException")
+        self.assertFalse(normal.solver.satisfiable(extra_constraints=[error.condition]))
+        self.assertFalse(failure.state.solver.satisfiable(extra_constraints=[~error.condition]))
+        divisor = state.globals["cap2soot.inputs"][1]
+        self.assertEqual(
+            normal.solver.eval(normal.regs.invoke_return_value, extra_constraints=[divisor == 2]), 1
+        )
         self.assertTrue(state.solver.satisfiable(extra_constraints=[error.condition]))
         self.assertTrue(state.solver.satisfiable(extra_constraints=[~error.condition]))
 

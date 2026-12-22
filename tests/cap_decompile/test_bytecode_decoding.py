@@ -16,11 +16,16 @@ from src.jcvm_ir import (
     Type,
 )
 from src.jcvm_ir.lowering import lower
-from src.jvm_like_ir import JVMLikeIRBuilder
 from src.soot_ir import SootIRBuilder, SymbolTable
+from src.stackless_ir import StacklessIRBuilder
 from src.verification_engine.verifier import Verifier
 
-SWITCHES = {"stableswitch": 0x73, "itableswitch": 0x74, "slookupswitch": 0x75, "ilookupswitch": 0x76}
+SWITCHES = {
+    "stableswitch": 0x73,
+    "itableswitch": 0x74,
+    "slookupswitch": 0x75,
+    "ilookupswitch": 0x76,
+}
 
 
 def switchBytes(name, *, default=0, keys=(-1, 0), targets=(0, 0)):
@@ -60,7 +65,9 @@ class FixedOperandTests(unittest.TestCase):
         for value in (-(1 << 31), -1, 0, (1 << 31) - 1):
             with self.subTest(value=value):
                 first, tail = decoder.parseBytecode(b"\x14" + struct.pack(">i", value) + b"\x00")
-                self.assertEqual((first.mnemonic, first.operands, tail.offset), ("iipush", [value], 5))
+                self.assertEqual(
+                    (first.mnemonic, first.operands, tail.offset), ("iipush", [value], 5)
+                )
 
     def test_static_field_indices_are_unsigned_u2_operands(self):
         for opcode in range(0x7B, 0x83):
@@ -105,17 +112,35 @@ class FixedOperandTests(unittest.TestCase):
                         bytes([opcode, 255]) + struct.pack(">h", value) + b"\x00"
                     )
                     self.assertEqual((first.operands, tail.offset), ([255, value], 4))
-                    with self.assertRaisesRegex(IRValidationError, "Unsupported JCVM instruction"):
-                        lower(first, None)
+                    operation, size = lower(first, None)
+                    self.assertEqual(
+                        (operation.op, operation.args, size), (Op.INCREMENT, (255, value), 4)
+                    )
 
     def test_dup_x_and_swap_x_consume_the_mn_byte(self):
         for opcode in (0x3F, 0x40):
             with self.subTest(opcode=opcode):
                 self.assertEqual(decoder.OPCODES[opcode][1], 1)
-                first, tail = decoder.parseBytecode(bytes([opcode, 0x21, 0]))
-                self.assertEqual((first.operands, tail.offset), ([0x21], 2))
-                with self.assertRaisesRegex(IRValidationError, "Unsupported JCVM instruction"):
-                    lower(first, None)
+                first, tail = decoder.parseBytecode(bytes([opcode, 0x12, 0]))
+                self.assertEqual((first.operands, tail.offset), ([0x12], 2))
+                operation, size = lower(first, None)
+                self.assertEqual(
+                    (operation.op, operation.args, size), (Op.STACK, (first.mnemonic, 1, 2), 2)
+                )
+
+    def test_stack_manipulation_rejects_invalid_groups(self):
+        for opcode, valid in (
+            (0x3F, {(m, n) for m in range(1, 5) for n in (0, *range(m, m + 5))}),
+            (0x40, {(m, n) for m in (1, 2) for n in (1, 2)}),
+        ):
+            for operand in range(256):
+                with self.subTest(opcode=opcode, operand=operand):
+                    (instruction,) = decoder.parseBytecode(bytes((opcode, operand)))
+                    if divmod(operand, 16) in valid:
+                        self.assertEqual(lower(instruction, None)[1], 2)
+                    else:
+                        with self.assertRaisesRegex(IRValidationError, "invalid stack operand"):
+                            lower(instruction, None)
 
     def test_composite_reference_operands_keep_their_boundaries(self):
         for raw, expected in (
@@ -134,7 +159,9 @@ class FixedOperandTests(unittest.TestCase):
             with self.subTest(name=name):
                 raw = bytes([opcode]) + b"\x01" * width
                 first, tail = decoder.parseBytecode(raw + b"\x00")
-                self.assertEqual((first.mnemonic, tail.mnemonic, tail.offset), (name, "nop", len(raw)))
+                self.assertEqual(
+                    (first.mnemonic, tail.mnemonic, tail.offset), (name, "nop", len(raw))
+                )
                 for end in range(1, len(raw)):
                     with self.subTest(length=end):
                         with self.assertRaises(ValueError) as caught:
@@ -171,7 +198,8 @@ class FixedOperandTests(unittest.TestCase):
                 with self.subTest(name=name, offset=offset), self.assertRaises(ValueError):
                     read(b"\xff" * width, offset)
             self.assertEqual(
-                read(b"\xff" * width, 0), -1 if name.startswith("readSigned") else (1 << (width * 8)) - 1
+                read(b"\xff" * width, 0),
+                -1 if name.startswith("readSigned") else (1 << (width * 8)) - 1,
             )
 
     def test_integer_operands_pass_through_cfg_and_soot(self):
@@ -183,7 +211,7 @@ class FixedOperandTests(unittest.TestCase):
         self.assertEqual(operations[0].args, (-10,))
         self.assertEqual(operations[2].args, (0, -1))
         symbols = SymbolTable.fromDict({"package_aid": "0102030405", "package_version": [1, 0]})
-        soot = SootIRBuilder(symbols).build(JVMLikeIRBuilder().build(ir))
+        soot = SootIRBuilder(symbols).build(StacklessIRBuilder().build(ir))
         self.assertTrue(soot.units)
 
 
@@ -248,7 +276,10 @@ class SwitchDecodingTests(unittest.TestCase):
                 (raw, len(raw)),
                 (b"\x00" + raw[1:], 0),
             ):
-                with self.subTest(name=name, data=data, offset=offset), self.assertRaises(ValueError):
+                with (
+                    self.subTest(name=name, data=data, offset=offset),
+                    self.assertRaises(ValueError),
+                ):
                     parse(data, offset)
 
     def test_table_ranges_are_ordered_and_huge_tables_fail_before_iteration(self):
@@ -274,7 +305,9 @@ class SwitchDecodingTests(unittest.TestCase):
             with self.subTest(name=name):
                 size = len(switchBytes(name))
                 raw = switchBytes(name, default=size + 2, targets=(size, size + 1))
-                source = method(bytes([0x03 if name.startswith("s") else 0x0A]) + raw + b"\x7a\x7a\x7a")
+                source = method(
+                    bytes([0x03 if name.startswith("s") else 0x0A]) + raw + b"\x7a\x7a\x7a"
+                )
                 cfg = buildCfg(source)
                 report = Verifier().verify(source)
                 self.assertTrue(report.success, report.toText())
@@ -288,8 +321,10 @@ class SwitchDecodingTests(unittest.TestCase):
                 )
                 self.assertEqual(operation.cases, ((-1, 1 + size), (0, 2 + size)))
                 self.assertEqual(operation.targets, (3 + size, 1 + size, 2 + size))
-                symbols = SymbolTable.fromDict({"package_aid": "0102030405", "package_version": [1, 0]})
-                soot = SootIRBuilder(symbols).build(JVMLikeIRBuilder().build(ir))
+                symbols = SymbolTable.fromDict(
+                    {"package_aid": "0102030405", "package_version": [1, 0]}
+                )
+                soot = SootIRBuilder(symbols).build(StacklessIRBuilder().build(ir))
                 self.assertTrue(soot.units)
 
 

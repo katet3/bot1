@@ -44,6 +44,8 @@ def renderExpression(value: Expr) -> str:
         return f"{args[0]} {OPERATORS[value.operator]} {args[1]}"
     if value.kind == "unary":
         return f"neg {args[0]}"
+    if value.kind == "instanceof":
+        return f"{args[0]} instanceof {value.check_type}"
     if value.kind == "cast":
         return f"({value.type}) {args[0]}"
     if value.kind == "length":

@@ -27,8 +27,8 @@ from src.paths import COMPILED_DIR, DEFAULT_CAP, PROJECT_DIR
 from src.pipeline import (
     buildCfgs,
     buildJcvmIr,
-    buildJvmLikeIr,
     buildSootIr,
+    buildStacklessIr,
     loadCap,
     verifyMethods,
 )
@@ -112,7 +112,9 @@ class ModelConversionTests(unittest.TestCase):
 
     def test_zero_values_and_empty_handler_table_remain_explicit(self):
         (method,) = makeCap(header=b"\x00\x00", token=0).toModel()
-        self.assertEqual((method.token, method.max_stack, method.nargs, method.max_locals), (0, 0, 0, 0))
+        self.assertEqual(
+            (method.token, method.max_stack, method.nargs, method.max_locals), (0, 0, 0, 0)
+        )
         self.assertEqual(method.exception_handlers, ())
         self.assertEqual(method.signature, Signature((), VOID))
 
@@ -140,7 +142,7 @@ class ModelConversionTests(unittest.TestCase):
         self.assertEqual(ir[0].handlers, (Handler(0, 2, 2, 0, True),))
         self.assertEqual(ir[0].signature, Signature((), VOID))
         symbols = SymbolTable.fromDict({"package_aid": "0102030405", "package_version": [1, 2]})
-        program = buildSootIr(buildJvmLikeIr(ir), symbols)
+        program = buildSootIr(buildStacklessIr(ir), symbols)
         self.assertEqual(len(program.methods), 1)
         self.assertEqual(
             [
@@ -253,13 +255,25 @@ class ModelConversionTests(unittest.TestCase):
             with self.subTest(index=index, count=count):
                 cap = makeCap()
                 descriptor = cap.descriptor.classes[0].methods[0]
-                descriptor.exception_handler_index, descriptor.exception_handler_count = index, count
-                with self.assertRaisesRegex(IRValidationError, "Invalid method exception handler slice"):
+                descriptor.exception_handler_index, descriptor.exception_handler_count = (
+                    index,
+                    count,
+                )
+                with self.assertRaisesRegex(
+                    IRValidationError, "Invalid method exception handler slice"
+                ):
                     cap.toModel()
+
+    def test_extended_header_preserves_large_frame_and_two_word_arguments(self):
+        cap = makeCap(header=b"\x80\x40\x10\x80", types=b"\x09\x55\x55\x55\x55\x10")
+        (method,) = cap.toModel()
+        self.assertEqual((method.max_stack, method.nargs, method.max_locals), (64, 16, 128))
+        self.assertEqual(method.signature, Signature((INT,) * 8, VOID))
+        self.assertEqual(method.instructions[0].offset, 0)
 
     def test_unsupported_methods_are_rejected_before_decoding(self):
         cases = (
-            (b"\x80\x10\x00\x20", 0x08),
+            (b"\xc0\x10\x00\x20", 0x08),
             (b"\x40\x00", 0x08),
             (b"\x10\x00", 0x08),
             (b"\x00\x00", 0x48),
@@ -268,7 +282,9 @@ class ModelConversionTests(unittest.TestCase):
             with self.subTest(header=header, flags=flags):
                 cap = makeCap(header=header, access_flags=flags)
                 with patch("src.cap_decompile.model.method_info.parseBytecode") as decode:
-                    with self.assertRaisesRegex(IRValidationError, "ordinary concrete|Abstract methods"):
+                    with self.assertRaisesRegex(
+                        IRValidationError, "Unsupported method header flags|Abstract methods"
+                    ):
                         cap.toModel()
                     decode.assert_not_called()
 

@@ -29,7 +29,10 @@ def _node(value):
     if is_dataclass(value):
         return {
             "node": type(value).__name__,
-            **{field_info.name: _node(getattr(value, field_info.name)) for field_info in fields(value)},
+            **{
+                field_info.name: _node(getattr(value, field_info.name))
+                for field_info in fields(value)
+            },
         }
     if isinstance(value, Mapping):
         return {str(identifier): _node(item) for identifier, item in value.items()}
@@ -65,6 +68,10 @@ class AdaptedProgram:
             for method in class_info.methods
         ):
             features.add("cap_virtual_dispatch")
+        if any(cls.interface_mappings for cls in self.metadata.classes):
+            features.add("cap_interface_dispatch")
+        if any(method.name == "<clinit>" for method in self.methods.values()):
+            features.add("class_initialization")
         return tuple(sorted(features))
 
     def requireResolvedSymbols(self):
@@ -99,6 +106,11 @@ class AdaptedProgram:
         }
 
     def toDict(self):
+        declarations = asdict(self.metadata)
+        for declaration in declarations["classes"]:
+            for field in declaration["fields"]:
+                if "STATIC" not in field["attrs"]:
+                    del field["initial_value"]
         return {
             "schema": "cap2soot.pysoot_adapter.program/1",
             "pysoot": {
@@ -121,7 +133,7 @@ class AdaptedProgram:
                 for class_info in self.classes.values()
             ],
             "methods": [self.methodToDict(identifier) for identifier in self.methods],
-            "declarations": asdict(self.metadata),
+            "declarations": declarations,
             "external_methods": [asdict(method) for method in self.external_methods],
             "external_fields": [asdict(field_info) for field_info in self.external_fields],
             "external_classes": self.external_classes,
@@ -160,4 +172,6 @@ class AdaptedProgram:
             (output_dir / f"method_{index}.json").write_text(
                 json.dumps(self.methodToDict(key), ensure_ascii=False, indent=2), encoding="utf-8"
             )
-            (output_dir / f"method_{index}.txt").write_text(self.methodToText(key), encoding="utf-8")
+            (output_dir / f"method_{index}.txt").write_text(
+                self.methodToText(key), encoding="utf-8"
+            )

@@ -10,6 +10,7 @@ from .metadata import (
     AppletMetadata,
     ClassMetadata,
     FieldMetadata,
+    InterfaceMapping,
     MethodMetadata,
     ProgramMetadata,
 )
@@ -25,6 +26,34 @@ def _accessFlags(flags, mapping):
     return tuple(name for bit, name in mapping.items() if flags & bit)
 
 
+def _staticValue(component, offset, data_type):
+    """Декодирует начальное значение из образа StaticField по смещению Descriptor."""
+    widths = {"boolean": 1, "byte": 1, "short": 2, "int": 4}
+    if component is None or not 0 <= offset < component.image_size:
+        raise AdapterError(f"Static field outside CAP image at {offset}")
+    reference_size = component.reference_count * 2
+    if data_type in widths:
+        start = offset - reference_size
+        end = start + widths[data_type]
+        image = bytes(component.default_value_count) + component.non_default_values
+        if start < 0 or end > len(image):
+            raise AdapterError(f"Invalid static {data_type} at {offset}")
+        return int.from_bytes(image[start:end], "big", signed=True)
+    if offset % 2 or offset >= reference_size:
+        raise AdapterError(f"Invalid static reference at {offset}")
+    if offset // 2 >= component.array_init_count:
+        return None
+    array = component.array_init[offset // 2]
+    element = {2: "boolean", 3: "byte", 4: "short", 5: "int"}[array.array_type]
+    if data_type != element + "[]":
+        raise AdapterError(f"Array initializer disagrees with {data_type} at {offset}")
+    width = widths[element]
+    return tuple(
+        int.from_bytes(array.values[index : index + width], "big", signed=True)
+        for index in range(0, len(array.values), width)
+    )
+
+
 def metadataFromCap(cap_file, symbols: SymbolTable) -> ProgramMetadata:
     """Join Class and Descriptor by info-relative offsets, not by list position.
 
@@ -35,12 +64,17 @@ def metadataFromCap(cap_file, symbols: SymbolTable) -> ProgramMetadata:
     package = cap_file.header.package
     version = (package.major_version, package.minor_version)
     imports = tuple(
-        (imported_package.aid.hex(), (imported_package.major_version, imported_package.minor_version))
+        (
+            imported_package.aid.hex(),
+            (imported_package.major_version, imported_package.minor_version),
+        )
         for imported_package in cap_file.import_component.packages
     )
     if (package.aid.hex(), version) != (symbols.package_aid, symbols.package_version):
         raise AdapterError("Symbol configuration package/version differs from CAP")
-    configured_imports = tuple((aid.lower(), tuple(item_value)) for aid, item_value in symbols.imports)
+    configured_imports = tuple(
+        (aid.lower(), tuple(item_value)) for aid, item_value in symbols.imports
+    )
     if configured_imports != imports:
         raise AdapterError("Symbol configuration imports differ from CAP (including order)")
     types = DescriptorTypes(cap_file.descriptor)
@@ -62,8 +96,9 @@ def metadataFromCap(cap_file, symbols: SymbolTable) -> ProgramMetadata:
 
     def classRef(target_reference):
         if target_reference.is_external:
-            if target_reference.package_token is None or not 0 <= target_reference.package_token < len(
-                imports
+            if (
+                target_reference.package_token is None
+                or not 0 <= target_reference.package_token < len(imports)
             ):
                 raise AdapterError("Invalid package token in Class.cap")
             return className(
@@ -75,6 +110,11 @@ def metadataFromCap(cap_file, symbols: SymbolTable) -> ProgramMetadata:
             else className(target_reference.internal_offset)
         )
 
+    interface_sizes = {
+        descriptor.this_class_ref: len(descriptor.methods)
+        for descriptor in cap_file.descriptor.classes
+        if descriptor.access_flags & 0x40
+    }
     classes = []
     seen = set()
     for descriptor in cap_file.descriptor.classes:
@@ -88,6 +128,7 @@ def metadataFromCap(cap_file, symbols: SymbolTable) -> ProgramMetadata:
         if is_interface != bool(info.flags & 0x8):
             raise AdapterError(f"Class/interface flag disagreement at offset {offset}")
         owner = className(offset)
+        mappings = []
         if is_interface:
             parent = "java.lang.Object"
             interfaces = tuple(classRef(reference) for reference in info.superinterfaces)
@@ -95,8 +136,27 @@ def metadataFromCap(cap_file, symbols: SymbolTable) -> ProgramMetadata:
             parent = classRef(info.super_class_ref)
             interfaces = tuple(className(reference) for reference in descriptor.interfaces)
             runtime_interfaces = tuple(classRef(item.interface) for item in info.interfaces)
-            if set(runtime_interfaces) != set(interfaces):
+            if (
+                len(set(runtime_interfaces)) != len(runtime_interfaces)
+                or len(set(interfaces)) != len(interfaces)
+                or set(interfaces) != set(runtime_interfaces)
+            ):
                 raise AdapterError(f"Interface lists disagree for {owner}")
+            for item, name in zip(info.interfaces, runtime_interfaces, strict=True):
+                if (
+                    item.count > 128
+                    or item.count != len(item.index)
+                    or any(not 0 <= token <= 127 for token in item.index)
+                ):
+                    raise AdapterError(f"Invalid interface token map for {owner}.{name}")
+                if not item.interface.is_external:
+                    size = interface_sizes.get(item.interface.internal_offset)
+                    if size is None:
+                        raise AdapterError(f"Expected an interface for {owner}.{name}")
+                    if size != item.count:
+                        raise AdapterError(f"Incomplete interface token map for {owner}.{name}")
+                mappings.append(InterfaceMapping(name, tuple(item.index)))
+            interfaces = runtime_interfaces
 
         fields = []
         for field in descriptor.fields:
@@ -132,6 +192,9 @@ def metadataFromCap(cap_file, symbols: SymbolTable) -> ProgramMetadata:
                     field_attrs,
                     field.token,
                     static_offset,
+                    _staticValue(cap_file.static_field, static_offset, type_name)
+                    if static_offset is not None
+                    else None,
                 )
             )
 
@@ -153,8 +216,12 @@ def metadataFromCap(cap_file, symbols: SymbolTable) -> ProgramMetadata:
             )
             returns = symbols.typeName(asdict(signature.returns))
             aliases = ()
-            if not {"STATIC", "CONSTRUCTOR", "PRIVATE"}.intersection(method_attrs):
-                aliases = tuple(f"{symbols.package}:o{offset}:t{tag}:m{method.token}" for tag in (3, 4))
+            if is_interface:
+                aliases = (f"{symbols.package}:o{offset}:t1:m{method.token}",)
+            elif not {"STATIC", "CONSTRUCTOR", "PRIVATE"}.intersection(method_attrs):
+                aliases = tuple(
+                    f"{symbols.package}:o{offset}:t{tag}:m{method.token}" for tag in (3, 4)
+                )
             methods.append(
                 MethodMetadata(
                     key,
@@ -169,7 +236,15 @@ def metadataFromCap(cap_file, symbols: SymbolTable) -> ProgramMetadata:
             )
         classes.append(
             ClassMetadata(
-                owner, parent, interfaces, attrs, tuple(fields), tuple(methods), descriptor.token, offset
+                owner,
+                parent,
+                interfaces,
+                attrs,
+                tuple(fields),
+                tuple(methods),
+                descriptor.token,
+                offset,
+                tuple(mappings),
             )
         )
     if seen != set(declarations):

@@ -11,6 +11,7 @@ class FieldMetadata:
     attrs: tuple[str, ...] = ()
     token: int | None = None
     offset: int | None = None
+    initial_value: int | tuple[int, ...] | None = None
 
 
 @dataclass(frozen=True)
@@ -27,6 +28,12 @@ class MethodMetadata:
 
 
 @dataclass(frozen=True)
+class InterfaceMapping:
+    interface: str
+    virtual_tokens: tuple[int, ...]
+
+
+@dataclass(frozen=True)
 class ClassMetadata:
     name: str
     super_class: str
@@ -36,6 +43,7 @@ class ClassMetadata:
     methods: tuple[MethodMetadata, ...] = ()
     token: int | None = None
     offset: int | None = None
+    interface_mappings: tuple[InterfaceMapping, ...] = ()
 
 
 @dataclass(frozen=True)

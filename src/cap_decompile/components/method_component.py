@@ -106,6 +106,8 @@ class MethodComponent(CAPComponent):
         linked_methods = []
 
         for class_descriptor in descriptor_component.classes:
+            if getattr(class_descriptor, "access_flags", 0) & 0x40:
+                continue
             for method_descriptor in class_descriptor.methods:
                 method_offset = reader.tell()
                 header = self._parseMethodHeader(reader)
@@ -151,7 +153,9 @@ class MethodComponent(CAPComponent):
         is_extended = (flags & 0x8) != 0
 
         if is_extended and first & 0xF:
-            raise ValueError(f"Invalid padding in extended method header at blob offset {header_offset}")
+            raise ValueError(
+                f"Invalid padding in extended method header at blob offset {header_offset}"
+            )
 
         header_size = 4 if is_extended else 2
         if reader.remaining() < header_size - 1:
@@ -175,4 +179,6 @@ class MethodComponent(CAPComponent):
         nargs = (second >> 4) & 0xF
         max_locals = second & 0xF
 
-        return MethodHeaderInfo(flags=flags, max_stack=max_stack, nargs=nargs, max_locals=max_locals)
+        return MethodHeaderInfo(
+            flags=flags, max_stack=max_stack, nargs=nargs, max_locals=max_locals
+        )

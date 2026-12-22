@@ -2,20 +2,31 @@ from __future__ import annotations
 
 from dataclasses import replace
 
+from src.jcvm_ir.local_slots import validSlot
+
+from .analysis import backendFeatures, makeBlocks
 from .input import (
     LoweringError,
-    kind,
-    operationName,
     readMethod,
     stackKind,
     terminatorKind,
 )
-from .model import Block, Expr, Local, Method, Program, Trap, Unit, Value
+from .model import (
+    NUMERIC,
+    Expr,
+    Local,
+    Method,
+    Program,
+    Trap,
+    Unit,
+    Value,
+)
+from .reference_types import inferReferenceTypes
+from .source_validation import validateSource
+from .statements import lowerStatement
 from .symbols import SymbolTable
 
-NUMERIC = {"byte", "short", "boolean", "int"}
 RELATIONS = {"eq", "ne", "lt", "le", "gt", "ge"}
-BINARY = {"add", "sub", "mul", "div", "rem", "and", "or", "xor", "shl", "shr", "ushr"}
 
 
 class SootIRBuilder:
@@ -28,7 +39,7 @@ class SootIRBuilder:
     def buildProgram(self, methods):
         inputs = [readMethod(method) for method in methods]
         if not inputs:
-            raise LoweringError("No jvm_like_ir methods supplied")
+            raise LoweringError("No stackless_ir methods supplied")
 
         config = self.symbols_
         symbols = SymbolTable(
@@ -39,10 +50,12 @@ class SootIRBuilder:
             dict(config.method_names),
             dict(config.field_names),
             dict(config.catch_types),
+            dict(config.interface_signatures),
         )
         registered = [symbols.register(method) for method in inputs]
         bodies = tuple(
-            MethodBuilder(symbols, method, symbol).build() for method, symbol in zip(inputs, registered)
+            MethodBuilder(symbols, method, symbol).build()
+            for method, symbol in zip(inputs, registered, strict=True)
         )
         return Program(bodies, tuple(sorted(symbols.unresolved)))
 
@@ -52,6 +65,7 @@ class MethodBuilder:
         self.symbols_, self.source_, self.symbol_ = symbols, source, symbol
         self.units_, self.locals_, self.marks_, self.traps_ = [], {}, {}, []
         self.values_ = {}
+        self.boolean_sources_ = {}
         self.counter_ = 0
         self.offset_ = self.block_id_ = self.statement_id_ = None
         self.handlers_ = ()
@@ -120,7 +134,10 @@ class MethodBuilder:
     def intValue(self, value):
         if value.type not in NUMERIC:
             self.error(f"Expected numeric value, got {value.type}")
-        return self.cast(value, "int")
+        result = self.cast(value, "int")
+        if value.type == "boolean":
+            self.boolean_sources_[result] = value
+        return result
 
     def narrow(self, value, data_type="short"):
         return self.intValue(self.cast(value, data_type))
@@ -129,6 +146,8 @@ class MethodBuilder:
         if data_type == "boolean":
             if value.type == "boolean":
                 return value
+            if value in self.boolean_sources_:
+                return self.boolean_sources_[value]
             if value.kind == "constant" and value.value in (0, 1):
                 return self.constant(value.value, "boolean")
 
@@ -139,11 +158,7 @@ class MethodBuilder:
 
     def slot(self, index, source_type):
         stack_kind = stackKind(source_type)
-        if (
-            type(index) is not int
-            or index < 0
-            or index + (2 if stack_kind == "int" else 1) > self.source_["local_slot_count"]
-        ):
+        if not validSlot(self.source_["local_slot_count"], index, stack_kind):
             self.error(f"Invalid local slot {index}")
         return self.local(
             f"l{index}_{stack_kind}",
@@ -156,7 +171,9 @@ class MethodBuilder:
         if "name" in operand:
             key = (self.block_id_, operand["name"])
             if key not in self.values_:
-                self.error(f"Undefined or cross-block value {operand['name']}; use a block parameter")
+                self.error(
+                    f"Undefined or cross-block value {operand['name']}; use a block parameter"
+                )
             return self.values_[key]
         if "value" not in operand:
             self.error(f"Malformed operand {operand!r}")
@@ -188,165 +205,13 @@ class MethodBuilder:
         stack_kind = stackKind(statement["result"]["type"])
         if stack_kind not in ("short", "int"):
             self.error("Numeric result required")
-        self.result(statement, self.narrow(value) if stack_kind == "short" else self.intValue(value))
+        self.result(
+            statement, self.narrow(value) if stack_kind == "short" else self.intValue(value)
+        )
 
     def checkArity(self, statement, operands, count, result):
         if len(operands) != count or (statement.get("result") is not None) != result:
             self.error(f"{statement['op']}: expected {count} operands, result={result}")
-
-    def lowerStatement(self, statement):
-        current_operation = operationName(statement)
-        args = tuple(self.operand(operand_data) for operand_data in statement.get("operands", []))
-        semantic = statement.get("semantic_type")
-        mode = statement.get("mode")
-        if current_operation == "load_local":
-            self.checkArity(statement, args, 0, True)
-            self.result(
-                statement, self.assign(self.slot(statement["local_index"], statement["result"]["type"]))
-            )
-        elif current_operation == "store_local":
-            self.checkArity(statement, args, 1, False)
-            if semantic is None:
-                self.error("store_local needs semantic_type")
-            target = self.slot(statement["local_index"], semantic)
-            self.assign(args[0], target)
-        elif current_operation in ("copy", "const"):
-            self.checkArity(statement, args, 1, True)
-            self.result(statement, args[0])
-        elif current_operation == "binary" or current_operation in BINARY:
-            self.checkArity(statement, args, 2, True)
-            operation = mode if current_operation == "binary" else current_operation
-            if operation not in BINARY:
-                self.error(f"Unsupported binary operation {operation}")
-            left, right = map(self.intValue, args)
-            if operation in ("shl", "shr", "ushr"):
-                right = self.assign(Expr("binary", "int", (right, self.constant(31)), "and"))
-            raw = self.assign(Expr("binary", "int", (left, right), operation))
-            self.finishNumeric(statement, raw)
-        elif current_operation in ("unary", "neg"):
-            self.checkArity(statement, args, 1, True)
-            if current_operation == "unary" and mode != "neg":
-                self.error(f"Unsupported unary operation {mode}")
-            self.finishNumeric(
-                statement, self.assign(Expr("unary", "int", (self.intValue(args[0]),), "neg"))
-            )
-        elif current_operation == "checkcast":
-            self.checkArity(statement, args, 1, True)
-            target = self.symbols_.typeName(semantic)
-            if target in NUMERIC or target == "void":
-                self.error("checkcast requires a reference target")
-            self.result(statement, self.cast(args[0], target))
-        elif current_operation in ("convert", "cast"):
-            self.checkArity(statement, args, 1, True)
-            target = (
-                kind(semantic)
-                if semantic
-                else {"s2b": "byte", "i2b": "byte", "i2s": "short", "s2i": "int"}.get(mode)
-            )
-            if target not in ("byte", "short", "int"):
-                self.error(f"Unsupported numeric conversion {mode}/{target}")
-            value = self.intValue(args[0])
-            self.result(statement, self.narrow(value, target) if target != "int" else value)
-        elif current_operation in ("compare", "cmp"):
-            self.checkArity(statement, args, 2, True)
-            if mode not in (None, "signed"):
-                self.error("Only signed integer compare is supported")
-            left, right = map(self.intValue, args)
-            result = self.fresh()
-            less, greater, done = self.freshMark(), self.freshMark(), self.freshMark()
-            self.emit("if", right=Expr("condition", "boolean", (left, right), "lt"), target=less)
-            self.emit("if", right=Expr("condition", "boolean", (left, right), "gt"), target=greater)
-            self.assign(self.constant(0), result)
-            self.emit("goto", target=done)
-            self.mark(less)
-            self.assign(self.constant(-1), result)
-            self.emit("goto", target=done)
-            self.mark(greater)
-            self.assign(self.constant(1), result)
-            self.mark(done)
-            self.result(statement, result)
-        elif current_operation in ("load_field", "store_field"):
-            reference = self.symbols_.fieldReference(statement["reference"], mode)
-            receivers = 0 if reference.is_static else 1
-            self.checkArity(
-                statement,
-                args,
-                receivers + (current_operation == "store_field"),
-                current_operation == "load_field",
-            )
-            base = () if reference.is_static else (self.cast(args[0], reference.owner),)
-            field = Expr("field", reference.type, base, field=reference)
-            if current_operation == "load_field":
-                value = self.assign(field)
-                self.result(statement, self.intValue(value) if reference.type in NUMERIC else value)
-            else:
-                self.assign(self.declared(args[-1], reference.type), field)
-        elif current_operation in ("array_load", "array_store"):
-            self.checkArity(
-                statement,
-                args,
-                2 if current_operation == "array_load" else 3,
-                current_operation == "array_load",
-            )
-            if semantic is None:
-                self.error("Array operation needs semantic_type")
-            element = self.symbols_.typeName(semantic)
-            if element == "byte" and args[0].type == "boolean[]":
-                element = "boolean"
-            if element == "void" or element.endswith("[]"):
-                self.error("Expected array element type")
-            base = self.cast(args[0], element + "[]")
-            index = self.intValue(args[1])
-            array = Expr("array", element, (base, index))
-            if current_operation == "array_load":
-                value = self.assign(array)
-                self.result(statement, self.intValue(value) if element in NUMERIC else value)
-            else:
-                self.assign(self.declared(args[2], element), array)
-        elif current_operation == "array_length":
-            self.checkArity(statement, args, 1, True)
-
-            if not args[0].type.endswith("[]"):
-                self.error(
-                    "array_length needs a precise array type; mixed Object/array slots are not supported yet"
-                )
-            self.finishNumeric(statement, self.assign(Expr("length", "int", args)))
-        elif current_operation == "new_object":
-            self.checkArity(statement, args, 0, True)
-            data_type = self.symbols_.referenceClass(statement["reference"])
-            self.result(statement, self.assign(Expr("new", data_type)))
-        elif current_operation == "new_array":
-            self.checkArity(statement, args, 1, True)
-            data_type = self.symbols_.typeName(semantic) if semantic else None
-            if not data_type or not data_type.endswith("[]"):
-                self.error("new_array needs array semantic_type")
-            self.result(statement, self.assign(Expr("new_array", data_type, (self.intValue(args[0]),))))
-        elif current_operation == "call":
-            mode = {
-                "invokevirtual": "virtual",
-                "invokespecial": "special",
-                "invokestatic": "static",
-                "invokeinterface": "interface",
-            }.get(mode, mode)
-            if mode not in ("virtual", "special", "static", "interface"):
-                self.error(f"Unknown invocation mode {mode}")
-            reference = self.symbols_.methodReference(statement["reference"], mode)
-            receiver_count = 0 if reference.is_static else 1
-            self.checkArity(
-                statement, args, len(reference.params) + receiver_count, reference.returns != "void"
-            )
-            call_args = (() if reference.is_static else (self.cast(args[0], reference.owner),)) + tuple(
-                self.declared(operand_value, declared_type)
-                for operand_value, declared_type in zip(args[receiver_count:], reference.params)
-            )
-            invoke = Expr("invoke", reference.returns, call_args, method=reference, mode=mode)
-            if reference.returns == "void":
-                self.emit("invoke", right=invoke)
-            else:
-                value = self.assign(invoke)
-                self.result(statement, self.intValue(value) if reference.returns in NUMERIC else value)
-        else:
-            self.error(f"Unsupported operation: {current_operation!r}")
 
     def prepareParameters(self):
         for block in self.source_["blocks"]:
@@ -354,7 +219,9 @@ class MethodBuilder:
                 stack_kind = stackKind(parameter["type"])
                 name = f"b{block['id']}_p{index}"
                 data_type = (
-                    self.value_reference_types_.get((block["id"], parameter["name"]), "java.lang.Object")
+                    self.value_reference_types_.get(
+                        (block["id"], parameter["name"]), "java.lang.Object"
+                    )
                     if stack_kind == "reference"
                     else "int"
                 )
@@ -499,11 +366,12 @@ class MethodBuilder:
 
             sources = [
                 self.assign(
-                    self.operand(edge_argument), self.fresh("edge", self.operand(edge_argument).type)
+                    self.operand(edge_argument),
+                    self.fresh("edge", self.operand(edge_argument).type),
                 )
                 for edge_argument in edge["arguments"]
             ]
-            for parameter, value in zip(parameters, sources):
+            for parameter, value in zip(parameters, sources, strict=True):
                 self.assign(value, self.values_[(edge["target"], parameter["name"])])
             self.emit("goto", target=f"block_{edge['target']}")
 
@@ -533,9 +401,6 @@ class MethodBuilder:
             self.emit("goto", target=f"block_{target['id']}")
 
     def build(self):
-        from .reference_types import inferReferenceTypes
-        from .source_validation import validateSource
-
         validateSource(self.source_)
         self.slot_reference_types_, self.value_reference_types_ = inferReferenceTypes(
             self.source_, self.symbols_, self.symbol_.owner
@@ -552,7 +417,7 @@ class MethodBuilder:
                 self.offset_, self.statement_id_ = statement["offset"], str(statement["id"])
                 self.handlers_ = tuple(statement.get("handler_indices", ()))
                 begin = len(self.units_)
-                self.lowerStatement(statement)
+                lowerStatement(self, statement)
                 self.source_map_.setdefault(self.offset_, []).extend(range(begin, len(self.units_)))
                 if statement.get("may_throw", False):
                     self.collectTraps(begin, self.handlers_)
@@ -577,10 +442,22 @@ class MethodBuilder:
                     (operand_value, resolve(declared_type))
                     for operand_value, declared_type in unit.cases
                 ),
-                default_target=resolve(unit.default_target) if unit.default_target is not None else None,
+                default_target=resolve(unit.default_target)
+                if unit.default_target is not None
+                else None,
             )
             for unit in self.units_
         )
+        size = self.source_.get("bytecode_size")
+        if size:
+            units = tuple(
+                replace(unit, offset=unit.offset % size) if unit.offset is not None else unit
+                for unit in units
+            )
+            source_map = {}
+            for offset, labels in self.source_map_.items():
+                source_map.setdefault(offset % size, []).extend(labels)
+            self.source_map_ = source_map
         traps = tuple(
             replace(declared_type, handler=resolve(declared_type.handler))
             for declared_type in self.traps_
@@ -589,7 +466,8 @@ class MethodBuilder:
             self.source_["name"],
             self.symbol_,
             tuple(
-                Local(local_name, declared_type) for local_name, declared_type in self.locals_.items()
+                Local(local_name, declared_type)
+                for local_name, declared_type in self.locals_.items()
             ),
             units,
             makeBlocks(units, traps),
@@ -603,73 +481,3 @@ class MethodBuilder:
         )
         result.validate()
         return result
-
-
-def backendFeatures(units, traps):
-    features = {"unit_label_targets"}
-    for unit in units:
-        if unit.kind == "throw" or traps:
-            features.add("ordered_exception_dispatch")
-        for expression in (unit.left, unit.right):
-            if not isinstance(expression, Expr):
-                continue
-            if expression.kind == "binary":
-                features.add("int32_wraparound")
-                if expression.operator in ("div", "rem", "ushr"):
-                    features.add(
-                        {
-                            "div": "signed_division",
-                            "rem": "java_remainder",
-                            "ushr": "logical_right_shift",
-                        }[expression.operator]
-                    )
-            elif expression.kind == "condition" and expression.operator not in ("eq", "ne"):
-                features.add("signed_int_comparisons")
-            elif expression.kind == "cast":
-                features.add("primitive_casts" if expression.type in NUMERIC else "reference_casts")
-            elif expression.kind in ("array", "new_array", "length"):
-                features.add("java_array_semantics")
-            elif expression.kind == "invoke":
-                features.add("java_calls_and_api_models")
-    return tuple(sorted(features))
-
-
-def makeBlocks(units, traps):
-    leaders = {0}
-    terminal = {"goto", "if", "switch", "return", "return_void", "throw"}
-    for unit in units:
-        if unit.target is not None:
-            leaders.add(unit.target)
-        if unit.default_target is not None:
-            leaders.add(unit.default_target)
-        leaders.update(trap for _, trap in unit.cases)
-        if unit.kind in terminal and unit.label + 1 < len(units):
-            leaders.add(unit.label + 1)
-    leaders.update(trap.handler for trap in traps)
-    leaders = sorted(leaders)
-    ranges = [tuple(range(start, end)) for start, end in zip(leaders, leaders[1:] + [len(units)])]
-    owner = {label: index for index, labels in enumerate(ranges) for label in labels}
-    result = []
-    for index, labels in enumerate(ranges):
-        last = units[labels[-1]]
-        succ = []
-        if last.kind in ("goto", "if"):
-            succ.append(owner[last.target])
-        if last.kind == "switch":
-            succ.extend(owner[trap] for _, trap in last.cases)
-            succ.append(owner[last.default_target])
-        if last.kind not in ("goto", "switch", "return", "return_void", "throw"):
-            if labels[-1] + 1 >= len(units):
-                raise LoweringError("Method falls off its last unit")
-            succ.append(owner[labels[-1] + 1])
-        exceptional = [
-            owner[trap.handler]
-            for trap in sorted(traps, key=lambda trap: trap.priority)
-            if trap.begin <= labels[-1] and trap.end > labels[0]
-        ]
-        result.append(
-            Block(
-                index, labels[0], labels, tuple(dict.fromkeys(succ)), tuple(dict.fromkeys(exceptional))
-            )
-        )
-    return tuple(result)

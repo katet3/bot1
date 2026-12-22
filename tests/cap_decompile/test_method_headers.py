@@ -17,8 +17,8 @@ from src.jcvm_ir import Handler, IRValidationError, methodsFromCap
 from src.pipeline import (
     buildCfgs,
     buildJcvmIr,
-    buildJvmLikeIr,
     buildSootIr,
+    buildStacklessIr,
     verifyMethods,
 )
 from src.soot_ir import SymbolTable
@@ -119,14 +119,18 @@ class MethodHeaderTests(unittest.TestCase):
             with self.subTest(length=length):
                 reader = BinaryReader(b"\xaa\x55" + raw[:length])
                 reader.seek(2)
-                with self.assertRaisesRegex(ValueError, "Truncated extended method header.*offset 2"):
+                with self.assertRaisesRegex(
+                    ValueError, "Truncated extended method header.*offset 2"
+                ):
                     MethodComponent._parseMethodHeader(reader)
 
     def test_nonzero_extended_padding_is_rejected(self):
         for padding in range(1, 16):
             with self.subTest(padding=padding):
                 reader = BinaryReader(bytes([0x80 | padding, 16, 0, 32]))
-                with self.assertRaisesRegex(ValueError, "Invalid padding in extended method header"):
+                with self.assertRaisesRegex(
+                    ValueError, "Invalid padding in extended method header"
+                ):
                     MethodComponent._parseMethodHeader(reader)
 
     def test_extended_method_links_without_swallowing_bytecodes_or_ellipsis_arithmetic(self):
@@ -214,29 +218,41 @@ class MethodHeaderTests(unittest.TestCase):
         self.assertEqual(parsed.methods, first)
         self.assertEqual(len(parsed.methods), 1)
 
-    def test_typed_adapter_rejects_extended_header_before_decoding_bytecodes(self):
-        parsed = component(b"\x80\x10\x00\x20\x7a")
-        desc = descriptor([1])
-        parsed.linkWithDescriptor(desc)
-        decode = Mock(side_effect=AssertionError("Unsupported method must not be decoded"))
-        with self.assertRaisesRegex(IRValidationError, "Only ordinary concrete method headers"):
-            methodsFromCap(capFor(parsed, desc), decode=decode)
-        decode.assert_not_called()
+    def test_unsupported_header_flags_fail_before_decoding(self):
+        for header in (b"\x40\x00", b"\xc0\x10\x00\x20", b"\x10\x00"):
+            with self.subTest(header=header):
+                parsed = component(header + b"\x7a")
+                desc = descriptor([1])
+                parsed.linkWithDescriptor(desc)
+                decode = Mock(side_effect=AssertionError("Unsupported method must not be decoded"))
+                with self.assertRaisesRegex(IRValidationError, "Unsupported method header flags"):
+                    methodsFromCap(capFor(parsed, desc), decode=decode)
+                decode.assert_not_called()
 
-    def test_binary_ordinary_method_and_handlers_still_reach_soot(self):
-        raw_handler = struct.pack(">HHHH", 11, 0x8002, 13, 0)
-        parsed = component(b"\x01\x00\x01\x93\x3b\x7a", [raw_handler])
+    def test_ordinary_and_extended_headers_preserve_handler_targets_to_soot(self):
+        for header in (b"\x01\x00", b"\x80\x10\x00\x20"):
+            with self.subTest(header=header):
+                self.checkHandler(header)
+
+    def checkHandler(self, header):
+        start = 9 + len(header)
+        raw_handler = struct.pack(">HHHH", start, 0x8002, start + 2, 0)
+        parsed = component(header + b"\x01\x93\x3b\x7a", [raw_handler])
         desc = descriptor([4], offsets=[9], handler_slices=[(0, 1)])
         parsed.linkWithDescriptor(desc)
         cap = capFor(parsed, desc)
         methods = methodsFromCap(cap)
-        self.assertEqual(methods[0].offset, 9)
-        self.assertEqual(methods[0].exception_handlers, (Handler(0, 2, 2, 0, True),))
+        method = methods[0]
+        self.assertEqual(method.offset, 9)
+        self.assertEqual(
+            (method.max_stack, method.max_locals), (16, 32) if len(header) == 4 else (1, 0)
+        )
+        self.assertEqual(method.exception_handlers, (Handler(0, 2, 2, 0, True),))
         cfgs = buildCfgs(methods)
         verifyMethods(methods)
         ir = buildJcvmIr(cap, methods, cfgs)
         symbols = SymbolTable.fromDict({"package_aid": "0102030405", "package_version": [1, 0]})
-        program = buildSootIr(buildJvmLikeIr(ir), symbols)
+        program = buildSootIr(buildStacklessIr(ir), symbols)
         self.assertEqual(len(program.methods), 1)
         self.assertEqual(len(program.methods[0].traps), 1)
         self.assertEqual(program.methods[0].traps[0].stop_bit, True)

@@ -8,7 +8,7 @@ digraph pipeline_classes {
   CFG [label="CFG\ncfg_generator"];
   VR [label="VerificationReport\nverification_engine", fillcolor="#F4F4F4", color="#A0A7AF"];
   JC [label="MethodIR\njcvm_ir"];
-  JV [label="Method\njvm_like_ir"];
+  STACKLESS [label="Method\nstackless_ir"];
   ST [label="SymbolTable\nsoot_ir", fillcolor="#FFF6E7", color="#BE9F6B"];
   SP [label="Program\nsoot_ir"];
   MD [label="ProgramMetadata\npysoot_adapter"];
@@ -20,8 +20,8 @@ digraph pipeline_classes {
   CFG -> VR [label="Verifier.verifyGraph"];
   IN -> JC [label="IRBuilder", weight=4];
   CFG -> JC [label="структура переходов"];
-  JC -> JV [label="JVMLikeIRBuilder", weight=4];
-  JV -> SP [label="SootIRBuilder", weight=4];
+  JC -> STACKLESS [label="StacklessIRBuilder", weight=4];
+  STACKLESS -> SP [label="SootIRBuilder", weight=4];
   ST -> SP [label="имена и сигнатуры"];
   CAP -> MD [label="metadataFromCap", minlen=5];
   SP -> AP [label="PySootAdapter", weight=4];

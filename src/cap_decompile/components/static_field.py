@@ -72,11 +72,15 @@ class StaticFieldComponent(CAPComponent):
         expected_image_size = reference_count * 2 + default_value_count + non_default_value_count
 
         if image_size != expected_image_size:
-            raise ValueError(f"Invalid image_size: expected {expected_image_size}, got {image_size}")
+            raise ValueError(
+                f"Invalid image_size: expected {expected_image_size}, got {image_size}"
+            )
 
         bytes_read = start_remaining - reader.remaining()
         if bytes_read != size:
-            raise ValueError(f"StaticField component size mismatch: expected {size}, got {bytes_read}")
+            raise ValueError(
+                f"StaticField component size mismatch: expected {size}, got {bytes_read}"
+            )
 
         if reader.remaining() != 0:
             raise ValueError("StaticField parsing incomplete")

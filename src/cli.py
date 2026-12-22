@@ -10,21 +10,22 @@ from src.cfg_generator.model.cfg import CFG
 from src.cfg_generator.visualization.ascii_exporter import ASCIIExporter
 from src.jcvm_ir import MethodInput
 from src.jcvm_ir import MethodIR as JCVMMethodIR
-from src.jvm_like_ir import Method as JVMMethodIR
 from src.paths import DEFAULT_CAP, DEFAULT_SYMBOLS, OUTPUT_DIR
 from src.pipeline import (
     buildProgramStages,
     buildPysootModel,
     loadAngrProgram,
     loadCap,
-    loadSymbols,
 )
 from src.soot_ir import Method as SootMethodIR
 from src.soot_ir import Program
+from src.stackless_ir import Method as StacklessMethodIR
+from src.symbol_resolver import saveSymbols
+from src.symbol_resolver.coverage import auditCap, saveCoverage
 
 
 def exportIrMethods(
-    methods: Iterable[JCVMMethodIR | JVMMethodIR | SootMethodIR],
+    methods: Iterable[JCVMMethodIR | StacklessMethodIR | SootMethodIR],
     output_dir: Path,
     text_suffix: str = ".txt",
 ) -> None:
@@ -56,9 +57,13 @@ def exportCfgs(cfgs: Sequence[CFG], output_dir: Path, *, render_png: bool = True
     except ModuleNotFoundError as exc:
         if exc.name != "graphviz":
             raise
-        raise RuntimeError("Для PNG установите Python-пакет graphviz или используйте --no-png") from exc
+        raise RuntimeError(
+            "Для PNG установите Python-пакет graphviz или используйте --no-png"
+        ) from exc
     if shutil.which("dot") is None:
-        raise RuntimeError("Для PNG установите Graphviz и добавьте dot в PATH или используйте --no-png")
+        raise RuntimeError(
+            "Для PNG установите Graphviz и добавьте dot в PATH или используйте --no-png"
+        )
     image_exporter = DotExporter()
     for index, cfg in enumerate(cfgs):
         image_exporter.export(
@@ -83,19 +88,26 @@ def printDebugOutput(methods: Sequence[MethodInput], cfgs: Sequence[CFG]) -> Non
 
 def parseArguments(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Запуск этапов CAP -> CFG -> JCVM IR -> JVM-like IR -> Soot IR -> pysoot -> angr."
+        description="Запуск этапов CAP -> CFG -> JCVM IR -> Stackless IR -> Soot IR -> pysoot -> angr."
     )
     parser.add_argument(
         "--cap",
         type=Path,
-        default=DEFAULT_CAP,
         help="Входной CAP-файл (по умолчанию examples/compiled/name1/name1.cap)",
     )
     parser.add_argument(
         "--symbols",
         type=Path,
-        default=DEFAULT_SYMBOLS,
-        help="Конфигурация символов Soot IR",
+        help="Необязательная таблица имён и сигнатур для переданного CAP",
+    )
+    parser.add_argument(
+        "--export",
+        "--exports",
+        action="append",
+        type=Path,
+        default=[],
+        dest="exports",
+        help="Файл EXP или каталог экспортов SDK. Можно указать несколько раз",
     )
     parser.add_argument(
         "--output-root",
@@ -106,68 +118,108 @@ def parseArguments(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--no-png", action="store_true", help="Сохранить CFG только текстом")
     parser.add_argument("--quiet", action="store_true", help="Не печатать инструкции и CFG")
     parser.add_argument("--no-pysoot", action="store_true", help="Завершить конвейер на Soot IR")
-    parser.add_argument("--no-angr", action="store_true", help="Завершить конвейер до загрузчика angr")
+    parser.add_argument(
+        "--no-angr", action="store_true", help="Завершить конвейер до загрузчика angr"
+    )
     parser.add_argument(
         "--angr-entry", help="Устойчивый CAP-ключ метода входа (из pysoot_output/program.json)"
     )
     parser.add_argument(
         "--javacard-profile",
-        choices=("name1", "symdemo"),
-        help="Явно включить ограниченный профиль Java Card API; без исполнения",
+        choices=(
+            "auto",
+            "none",
+            "name1",
+            "symdemo",
+            "transaction_test",
+            "crypto_test",
+            "signature_test",
+            "rsa_test",
+            "ec_test",
+        ),
+        help="По умолчанию auto использует реестр API. none отключает модели",
     )
     args = parser.parse_args(argv)
+    if args.cap is None:
+        args.cap = DEFAULT_CAP
+        if args.symbols is None and DEFAULT_SYMBOLS.is_file():
+            args.symbols = DEFAULT_SYMBOLS
     if args.angr_entry and (args.no_angr or args.no_pysoot):
         parser.error("--angr-entry нельзя использовать вместе с --no-angr или --no-pysoot")
     if args.javacard_profile and (args.no_angr or args.no_pysoot):
         parser.error("--javacard-profile требует загрузки angr")
+    if args.javacard_profile is None and not (args.no_angr or args.no_pysoot):
+        args.javacard_profile = "auto"
+    if args.javacard_profile == "none":
+        args.javacard_profile = None
     return args
+
+
+def exportResults(args, stages, pysoot_program, loaded_program):
+    symbols, program = stages.symbols, stages.program
+    exportIrMethods(stages.stack_methods, args.output_root / "ir_output")
+    output_symbols = args.output_root / "symbols.json"
+    if args.symbols is None or args.symbols.resolve() != output_symbols.resolve():
+        saveSymbols(symbols, output_symbols)
+    exportIrMethods(stages.stackless_methods, args.output_root / "stackless_ir_output")
+    exportSootIr(program, args.output_root / "soot_output")
+    if pysoot_program is not None:
+        pysoot_program.export(args.output_root / "pysoot_output")
+    if loaded_program is not None:
+        loaded_program.export(args.output_root / "angr_output")
+    exportCfgs(stages.graphs, args.output_root / "cfg_output", render_png=not args.no_png)
+
+
+def printSummary(args, stages, pysoot_program, loaded_program):
+    program = stages.program
+    if not args.quiet:
+        printDebugOutput(stages.methods, stages.graphs)
+    print(f"Обработано методов: {len(program.methods)}")
+    print(f"Результаты: {args.output_root.resolve()}")
+    if pysoot_program is not None:
+        print(
+            f"pysoot: классов {len(pysoot_program.classes)}, методов {len(pysoot_program.methods)}"
+        )
+    if loaded_program is not None:
+        print(f"angr: проект загружен; вход: {loaded_program.entry_key}")
+        print(
+            "Исполнение апплета не запускалось; ограничения указаны в angr_output/load_report.txt"
+        )
+    unresolved = (
+        pysoot_program.unresolved_symbols
+        if pysoot_program is not None
+        else program.unresolved_symbols
+    )
+    if unresolved:
+        print(f"Внешних символов без привязки: {len(unresolved)}")
+        for key in unresolved:
+            print(f"  {key}")
+        print("Укажите соответствующий файл --export или дополните --symbols")
 
 
 def main(argv: Sequence[str] | None = None) -> int:
     args = parseArguments(argv)
     try:
         cap_file = loadCap(args.cap)
-        symbols = loadSymbols(args.symbols)
-        stages = buildProgramStages(cap_file, symbols)
-        program = stages.program
-
-        pysoot_program = None
+        if args.javacard_profile == "auto" or args.no_pysoot or args.no_angr:
+            coverage = auditCap(cap_file, args.cap, exports=args.exports)
+            report = args.output_root / "api_coverage.json"
+            saveCoverage(coverage, report)
+            if coverage["missing"] or coverage["failed"]:
+                print(f"Пробелы в поддержке API перечислены в {report}", file=sys.stderr)
+        stages = buildProgramStages(cap_file, args.symbols, exports=args.exports)
+        pysoot_program = loaded_program = None
         if not args.no_pysoot:
-            pysoot_program = buildPysootModel(cap_file, program, symbols)
-
-        loaded_program = None
-        if pysoot_program is not None and not args.no_angr:
-            loaded_program = loadAngrProgram(
-                pysoot_program, entry_key=args.angr_entry, api_profile=args.javacard_profile
-            )
-
-        exportIrMethods(stages.stack_methods, args.output_root / "ir_output")
-        exportIrMethods(stages.jvm_methods, args.output_root / "jvm_ir_output")
-        exportSootIr(program, args.output_root / "soot_output")
-        if pysoot_program is not None:
-            pysoot_program.export(args.output_root / "pysoot_output")
-        if loaded_program is not None:
-            loaded_program.export(args.output_root / "angr_output")
-        exportCfgs(stages.graphs, args.output_root / "cfg_output", render_png=not args.no_png)
-
-        if not args.quiet:
-            printDebugOutput(stages.methods, stages.graphs)
-        print(f"Обработано методов: {len(program.methods)}")
-        print(f"Результаты: {args.output_root.resolve()}")
-        if pysoot_program is not None:
-            print(
-                f"pysoot: классов {len(pysoot_program.classes)}, методов {len(pysoot_program.methods)}"
-            )
-        if loaded_program is not None:
-            print(f"angr: проект загружен; вход: {loaded_program.entry_key}")
-            print("Исполнение апплета не запускалось; ограничения указаны в angr_output/load_report.txt")
-        unresolved = (
-            pysoot_program.unresolved_symbols
-            if pysoot_program is not None
-            else program.unresolved_symbols
-        )
-        if unresolved:
-            print(f"Внешних символов без привязки: {len(unresolved)}")
+            pysoot_program = buildPysootModel(cap_file, stages.program, stages.symbols)
+            if not args.no_angr:
+                loaded_program = loadAngrProgram(
+                    pysoot_program,
+                    entry_key=args.angr_entry,
+                    api_profile=args.javacard_profile,
+                    exports=args.exports,
+                )
+        exportResults(args, stages, pysoot_program, loaded_program)
+        printSummary(args, stages, pysoot_program, loaded_program)
         return 0
     except (OSError, ValueError, RuntimeError) as exc:
         print(f"Ошибка конвейера: {exc}", file=sys.stderr)

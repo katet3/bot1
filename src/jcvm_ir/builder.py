@@ -1,7 +1,20 @@
 from collections import Counter, deque
+from dataclasses import replace
+
+from src.cfg_generator.analysis.subroutines import analyzeSubroutines
 
 from .lowering import lower
-from .model import Block, Edge, Handler, IRValidationError, MethodIR, Op
+from .model import (
+    Block,
+    Edge,
+    ExpandedMethodIR,
+    Handler,
+    IRValidationError,
+    MethodIR,
+    Op,
+)
+from .stack import applyStackOperation
+from .subroutines import expandSubroutines
 
 TERMINATORS = {Op.BRANCH, Op.GOTO, Op.SWITCH, Op.RETURN, Op.THROW}
 
@@ -22,11 +35,23 @@ class IRBuilder:
         if any(not isinstance(handler, Handler) for handler in handlers):
             raise IRValidationError("Handlers must use method-local offsets: src.jcvm_ir.Handler")
         operations = self._lowerInstructions(method)
+        try:
+            plan = analyzeSubroutines(method)
+        except ValueError as error:
+            raise IRValidationError(str(error)) from error
+        if plan:
+            operations = [
+                replace(item, targets=plan.returns[item.offset]) if item.mnemonic == "ret" else item
+                for item in operations
+            ]
         blocks = self._buildBlocks(operations, handlers, len(method.bytecodes))
         if not blocks:
-            raise IRValidationError("Empty body: abstract/native methods must be filtered before IR")
+            raise IRValidationError(
+                "Empty body: abstract/native methods must be filtered before IR"
+            )
         edges = self._buildEdges(blocks, handlers)
-        ir = MethodIR(
+        method_type = ExpandedMethodIR if plan else MethodIR
+        ir = method_type(
             getattr(method, "name", str(method.token)),
             blocks,
             edges,
@@ -41,6 +66,10 @@ class IRBuilder:
             ir.warnings.append("Method signature unavailable: return type is not checked")
         if cfg is not None:
             self._checkCfg(cfg, ir, method)
+        if plan:
+            ir.bytecode_size = len(method.bytecodes)
+            ir.blocks, ir.handlers = expandSubroutines(blocks, handlers, plan, ir.bytecode_size)
+            ir.edges = self._buildEdges(ir.blocks, ir.handlers)
         self._verifyStacks(ir)
         return ir
 
@@ -116,7 +145,8 @@ class IRBuilder:
                     raise IRValidationError("Conditional branch falls off method")
                 addEdge(block.id, blocks[position + 1].start, "CONDITIONAL_FALSE")
             elif operation.op == Op.GOTO:
-                addEdge(block.id, operation.targets[0], "GOTO")
+                for target in operation.targets:
+                    addEdge(block.id, target, "GOTO")
             elif operation.op == Op.SWITCH:
                 addEdge(block.id, operation.targets[0], "SWITCH_DEFAULT")
                 for value, target in operation.cases:
@@ -129,7 +159,10 @@ class IRBuilder:
                 if handler.start <= block.start < handler.end:
                     edges.append(
                         Edge(
-                            block.id, by_offset[handler.target], "EXCEPTION", handler_index=handler_index
+                            block.id,
+                            by_offset[handler.target],
+                            "EXCEPTION",
+                            handler_index=handler_index,
                         )
                     )
         return edges
@@ -214,21 +247,15 @@ class IRBuilder:
 
             checkLimit(stack, block.id)
             for operation in block.operations:
+                if operation.mnemonic == "jsr":
+                    checkLimit([*stack, "returnAddress"], block.id)
                 if operation.op == Op.STACK:
-                    count = 2 if operation.args[0].endswith("2") else 1
-                    tail = []
-                    slots = 0
-                    while slots < count and stack:
-                        value_type = stack.pop()
-                        tail.insert(0, value_type)
-                        slots += 2 if value_type == "int" else 1
-                    if slots != count:
-                        raise IRValidationError(f"Invalid stack manipulation at {operation.offset}")
-                    if operation.args[0].startswith("dup"):
-                        stack.extend(tail + tail)
+                    applyStackOperation(stack, operation, lambda kind: 2 if kind == "int" else 1)
                 else:
                     expected = [value_type.stack_kind for value_type in operation.pops]
-                    if len(stack) < len(expected) or (expected and stack[-len(expected) :] != expected):
+                    if len(stack) < len(expected) or (
+                        expected and stack[-len(expected) :] != expected
+                    ):
                         raise IRValidationError(
                             f"Stack type/height mismatch at {operation.offset}: {stack}, requires {expected}"
                         )

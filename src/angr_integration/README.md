@@ -1,13 +1,21 @@
 # angr_integration
 
-Загружает AdaptedProgram в angr/CLE Soot, проверяет готовность достижимых операций и исполняет поддержанный поднабор с path-local CAP heap. name1 API включается явно.
+Для внешних скриптов используйте публичные импорты.
 
-Полная документация сопровождения: **[angr_integration: архитектура, контракты и расширение](../../docs/modules/angr_integration.md)**.
+```python
+from src.angr_integration import AngrLoader, LoadedProgram, SymbolicArgument
+from src.angr_integration.javacard_api import JavaCardSession
+```
 
-- [Общая архитектура проекта](../../docs/PROJECT.md)
-- [Каталог каждого исходного модуля](../../docs/SOURCE_MAP.md)
-- [Архитектурные решения](../../docs/DECISIONS.md)
-- [Ограничения и технический долг](../../docs/KNOWN_LIMITS.md)
-- [Проверки и примеры](../../docs/modules/testing_examples.md)
+| Что меняете | Где искать |
+| --- | --- |
+| Создание проекта, адреса и проверка готовности | [loader.py](loading/loader.py), [index.py](loading/index.py), [readiness.py](loading/readiness.py), [expressions.py](loading/expressions.py) |
+| Аргументы, выбор метода и выполнение | [state.py](execution/state.py), [calls.py](execution/calls.py), [runtime.py](execution/runtime.py), [semantics.py](execution/semantics.py) |
+| `athrow`, выбор обработчика и раскрутка стека | [exceptions.py](execution/exceptions.py), [index.py](loading/index.py) |
+| Инициализация классов | [initialization.py](loading/initialization.py), [runtime.py](execution/runtime.py) |
+| Типы, поля и массивы | [schema.py](memory/schema.py), [heap.py](memory/heap.py) |
+| Поведение карты и внешние вызовы | [Классы и профили Java Card API](javacard_api/README.md) |
 
-[Java Card API и APDU-сессия](../../docs/modules/javacard_runtime.md) описаны отдельно.
+Для новой операции обновите проверку готовности и реализацию в движке. В тесте проверьте результат и причину остановки при неподдержанном входе.
+
+[Работа с LoadedProgram](../../docs/modules/angr_integration.md) · [Тесты](../../tests/angr_integration/)

@@ -1,0 +1,375 @@
+// converted by version  [v3.0.4]
+// on Fri Dec 18 21:47:38 GMT+07:00 2026
+
+.package crypto_test {
+	.aid 0xF0:0x43:0x52:0x59:0x50:0x54:0x4F;
+	.version 1.0;
+
+	.imports {
+		0xA0:0x0:0x0:0x0:0x62:0x1:0x1 1.5;		//javacard/framework
+		0xA0:0x0:0x0:0x0:0x62:0x1:0x2 1.5;		//javacard/security
+		0xA0:0x0:0x0:0x0:0x62:0x2:0x1 1.5;		//javacardx/crypto
+		0xA0:0x0:0x0:0x0:0x62:0x0:0x1 1.0;		//java/lang
+	}
+
+	.applet {
+		0xF0:0x43:0x52:0x59:0x50:0x54:0x4F:0x1 CryptoTest;
+	}
+
+	.constantPool {
+		// 0
+		instanceFieldRef 1.0 CryptoTest/key_;
+		// 1
+		instanceFieldRef 2.1 CryptoTest/cipher_;
+		// 2
+		instanceFieldRef 1.11 CryptoTest/digest_;
+		// 3
+		instanceFieldRef 1.14 CryptoTest/random_;
+		// 4
+		staticMethodRef CryptoTest/<init>()V;
+		// 5
+		staticMethodRef 2.1.0(BZ)Ljavacardx/crypto/Cipher;;		// javacardx/crypto/Cipher.getInstance(BZ)Ljavacardx/crypto/Cipher;
+			.descriptor	Ljavacardx/crypto/Cipher;	2.1;
+
+		// 6
+		.classRef CryptoTest;
+		// 7
+		staticMethodRef 1.11.0(BZ)Ljavacard/security/MessageDigest;;		// javacard/security/MessageDigest.getInstance(BZ)Ljavacard/security/MessageDigest;
+			.descriptor	Ljavacard/security/MessageDigest;	1.11;
+
+		// 8
+		staticMethodRef 0.3.0()V;		// javacard/framework/Applet.<init>()V
+		// 9
+		staticMethodRef 1.14.0(B)Ljavacard/security/RandomData;;		// javacard/security/RandomData.getInstance(B)Ljavacard/security/RandomData;
+			.descriptor	Ljavacard/security/RandomData;	1.14;
+
+		// 10
+		staticMethodRef 1.13.0(BSZ)Ljavacard/security/Key;;		// javacard/security/KeyBuilder.buildKey(BSZ)Ljavacard/security/Key;
+			.descriptor	Ljavacard/security/Key;	1.0;
+
+		// 11
+		virtualMethodRef 0.3.1()V;		// register()V
+		// 12
+		virtualMethodRef 0.3.3()Z;		// selectingApplet()Z
+		// 13
+		virtualMethodRef 0.10.1()[B;		// getBuffer()[B
+		// 14
+		staticMethodRef 0.7.1(S)V;		// javacard/framework/ISOException.throwIt(S)V
+		// 15
+		staticMethodRef CryptoTest/receiveData(Ljavacard/framework/APDU;)S;
+			.descriptor	Ljavacard/framework/APDU;	0.10;
+
+		// 16
+		.classRef 1.20;		// javacard/security/AESKey
+		// 17
+		staticMethodRef CryptoTest/processCipher(Ljavacard/framework/APDU;[B)V;
+			.descriptor	Ljavacard/framework/APDU;	0.10;
+
+		// 18
+		.classRef 1.0;		// javacard/security/Key
+		// 19
+		staticMethodRef 0.16.6([BSS)S;		// javacard/framework/Util.setShort([BSS)S
+		// 20
+		virtualMethodRef 0.10.8(SS)V;		// setOutgoingAndSend(SS)V
+		// 21
+		virtualMethodRef 1.11.5([BSS)V;		// update([BSS)V
+		// 22
+		virtualMethodRef 1.11.1([BSS[BS)S;		// doFinal([BSS[BS)S
+		// 23
+		virtualMethodRef 1.11.4()V;		// reset()V
+		// 24
+		virtualMethodRef 1.14.1([BSS)V;		// generateData([BSS)V
+		// 25
+		virtualMethodRef 0.10.6()S;		// setIncomingAndReceive()S
+		// 26
+		virtualMethodRef 0.10.15()S;		// getIncomingLength()S
+		// 27
+		virtualMethodRef 2.1.4(Ljavacard/security/Key;B[BSS)V;		// init(Ljavacard/security/Key;B[BSS)V
+			.descriptor	Ljavacard/security/Key;	1.0;
+
+		// 28
+		virtualMethodRef 2.1.5([BSS[BS)S;		// update([BSS[BS)S
+		// 29
+		virtualMethodRef 2.1.1([BSS[BS)S;		// doFinal([BSS[BS)S
+	}
+
+	.class public final CryptoTest 0 extends 0.3 {		// extends javacard/framework/Applet
+
+		.fields {
+			private final 1.0 key_ 0;		// Ljavacard/security/Key;
+			private final 2.1 cipher_ 1;		// Ljavacardx/crypto/Cipher;
+			private final 1.11 digest_ 2;		// Ljavacard/security/MessageDigest;
+			private final 1.14 random_ 3;		// Ljavacard/security/RandomData;
+			private static final byte ins_set_key_ = 16;		// B
+			private static final byte ins_cipher_ = 17;		// B
+			private static final byte ins_clear_key_ = 18;		// B
+			private static final byte ins_key_info_ = 19;		// B
+			private static final byte ins_digest_update_ = 32;		// B
+			private static final byte ins_digest_final_ = 33;		// B
+			private static final byte ins_digest_reset_ = 34;		// B
+			private static final byte ins_random_ = 48;		// B
+			private static final short output_offset_ = 64;		// S
+			private static final short block_size_ = 16;		// S
+		}
+
+		.publicMethodTable 7 {
+			equals(Ljava/lang/Object;)Z;
+			register()V;
+			register([BSB)V;
+			selectingApplet()Z;
+			deselect()V;
+			getShareableInterfaceObject(Ljavacard/framework/AID;B)Ljavacard/framework/Shareable;;
+			select()Z;
+			process(Ljavacard/framework/APDU;)V;
+		}
+
+		.packageMethodTable 0 {
+		}
+
+		.method public static install([BSB)V 0 {
+			.stack 1;
+			.locals 0;
+
+				L0:	new 6;		// crypto_test/CryptoTest
+					invokespecial 4;		// crypto_test/CryptoTest.<init>()V
+					return;
+		}
+
+		.method private <init>()V {
+			.stack 4;
+			.locals 0;
+
+				L0:	aload_0;
+					invokespecial 8;		// javacard/framework/Applet.<init>()V
+					aload_0;
+					bspush 14;
+					sspush 128;
+					sconst_0;
+					invokestatic 10;		// javacard/security/KeyBuilder.buildKey(BSZ)Ljavacard/security/Key;
+					putfield_a 0;		// reference crypto_test/CryptoTest.key_
+					aload_0;
+					bspush 13;
+					sconst_0;
+					invokestatic 5;		// javacardx/crypto/Cipher.getInstance(BZ)Ljavacardx/crypto/Cipher;
+					putfield_a 1;		// reference crypto_test/CryptoTest.cipher_
+					aload_0;
+					sconst_4;
+					sconst_0;
+					invokestatic 7;		// javacard/security/MessageDigest.getInstance(BZ)Ljavacard/security/MessageDigest;
+					putfield_a 2;		// reference crypto_test/CryptoTest.digest_
+					aload_0;
+					sconst_2;
+					invokestatic 9;		// javacard/security/RandomData.getInstance(B)Ljavacard/security/RandomData;
+					putfield_a 3;		// reference crypto_test/CryptoTest.random_
+					aload_0;
+					invokevirtual 11;		// register()V
+					return;
+		}
+
+		.method public process(Ljavacard/framework/APDU;)V 7 {
+			.stack 6;
+			.locals 3;
+
+			.descriptor	Ljavacard/framework/APDU;	0.10;
+
+				L0:	aload_0;
+					invokevirtual 12;		// selectingApplet()Z
+					ifeq L2;
+				L1:	return;
+				L2:	aload_1;
+					invokevirtual 13;		// getBuffer()[B
+					astore_2;
+					aload_2;
+					sconst_0;
+					baload;
+					bspush -128;
+					if_scmpeq L4;
+				L3:	sspush 28160;
+					invokestatic 14;		// javacard/framework/ISOException.throwIt(S)V
+				L4:	aload_2;
+					sconst_1;
+					baload;
+					slookupswitch L18 8 16 L5 17 L8 18 L9 19 L10 32 L14 33 L15 34 L16 48 L17;
+				L5:	aload_0;
+					aload_1;
+					invokespecial 15;		// crypto_test/CryptoTest.receiveData(Ljavacard/framework/APDU;)S
+					bspush 16;
+					if_scmpeq L7;
+				L6:	sspush 26368;
+					invokestatic 14;		// javacard/framework/ISOException.throwIt(S)V
+				L7:	getfield_a_this 0;		// reference crypto_test/CryptoTest.key_
+					checkcast 0 16;		// T_CLASSORINTERFACE javacard/security/AESKey
+					aload_2;
+					sconst_5;
+					invokeinterface 3 16 4;		// javacard/security/AESKey
+					goto_w L19;
+				L8:	aload_0;
+					aload_1;
+					aload_2;
+					invokespecial 17;		// crypto_test/CryptoTest.processCipher(Ljavacard/framework/APDU;[B)V
+					goto_w L19;
+				L9:	getfield_a_this 0;		// reference crypto_test/CryptoTest.key_
+					invokeinterface 1 18 0;		// javacard/security/Key
+					goto_w L19;
+				L10:	aload_2;
+					sconst_0;
+					getfield_a_this 0;		// reference crypto_test/CryptoTest.key_
+					invokeinterface 1 18 2;		// javacard/security/Key
+					bastore;
+					aload_2;
+					sconst_1;
+					getfield_a_this 0;		// reference crypto_test/CryptoTest.key_
+					invokeinterface 1 18 1;		// javacard/security/Key
+					invokestatic 19;		// javacard/framework/Util.setShort([BSS)S
+					pop;
+					aload_2;
+					sconst_3;
+					getfield_a_this 0;		// reference crypto_test/CryptoTest.key_
+					invokeinterface 1 18 3;		// javacard/security/Key
+					ifeq L12;
+				L11:	sconst_1;
+					goto L13;
+				L12:	sconst_0;
+				L13:	bastore;
+					aload_1;
+					sconst_0;
+					sconst_4;
+					invokevirtual 20;		// setOutgoingAndSend(SS)V
+					goto L19;
+				L14:	getfield_a_this 2;		// reference crypto_test/CryptoTest.digest_
+					aload_2;
+					sconst_5;
+					aload_0;
+					aload_1;
+					invokespecial 15;		// crypto_test/CryptoTest.receiveData(Ljavacard/framework/APDU;)S
+					invokevirtual 21;		// update([BSS)V
+					goto L19;
+				L15:	aload_0;
+					aload_1;
+					invokespecial 15;		// crypto_test/CryptoTest.receiveData(Ljavacard/framework/APDU;)S
+					sstore_3;
+					getfield_a_this 2;		// reference crypto_test/CryptoTest.digest_
+					aload_2;
+					sconst_5;
+					sload_3;
+					aload_2;
+					sconst_0;
+					invokevirtual 22;		// doFinal([BSS[BS)S
+					sstore 4;
+					aload_1;
+					sconst_0;
+					sload 4;
+					invokevirtual 20;		// setOutgoingAndSend(SS)V
+					goto L19;
+				L16:	getfield_a_this 2;		// reference crypto_test/CryptoTest.digest_
+					invokevirtual 23;		// reset()V
+					goto L19;
+				L17:	getfield_a_this 3;		// reference crypto_test/CryptoTest.random_
+					aload_2;
+					sconst_0;
+					bspush 16;
+					invokevirtual 24;		// generateData([BSS)V
+					aload_1;
+					sconst_0;
+					bspush 16;
+					invokevirtual 20;		// setOutgoingAndSend(SS)V
+					goto L19;
+				L18:	sspush 27904;
+					invokestatic 14;		// javacard/framework/ISOException.throwIt(S)V
+				L19:	return;
+		}
+
+		.method private receiveData(Ljavacard/framework/APDU;)S {
+			.stack 2;
+			.locals 1;
+
+			.descriptor	Ljavacard/framework/APDU;	0.10;
+
+				L0:	aload_1;
+					invokevirtual 25;		// setIncomingAndReceive()S
+					sstore_2;
+					sload_2;
+					aload_1;
+					invokevirtual 26;		// getIncomingLength()S
+					if_scmpeq L2;
+				L1:	sspush 26368;
+					invokestatic 14;		// javacard/framework/ISOException.throwIt(S)V
+				L2:	sload_2;
+					sreturn;
+		}
+
+		.method private processCipher(Ljavacard/framework/APDU;[B)V {
+			.stack 8;
+			.locals 4;
+
+			.descriptor	Ljavacard/framework/APDU;	0.10;
+
+				L0:	getfield_a_this 0;		// reference crypto_test/CryptoTest.key_
+					invokeinterface 1 18 3;		// javacard/security/Key
+					ifne L2;
+				L1:	sspush 27013;
+					invokestatic 14;		// javacard/framework/ISOException.throwIt(S)V
+				L2:	aload_2;
+					sconst_2;
+					baload;
+					sstore_3;
+					sload_3;
+					sconst_2;
+					if_scmpeq L5;
+				L3:	sload_3;
+					sconst_1;
+					if_scmpeq L5;
+				L4:	sspush 27270;
+					invokestatic 14;		// javacard/framework/ISOException.throwIt(S)V
+				L5:	aload_0;
+					aload_1;
+					invokespecial 15;		// crypto_test/CryptoTest.receiveData(Ljavacard/framework/APDU;)S
+					bspush 48;
+					if_scmpeq L7;
+				L6:	sspush 26368;
+					invokestatic 14;		// javacard/framework/ISOException.throwIt(S)V
+				L7:	getfield_a_this 1;		// reference crypto_test/CryptoTest.cipher_
+					getfield_a_this 0;		// reference crypto_test/CryptoTest.key_
+					sload_3;
+					aload_2;
+					sconst_5;
+					bspush 16;
+					invokevirtual 27;		// init(Ljavacard/security/Key;B[BSS)V
+					bspush 21;
+					sstore 4;
+					bspush 19;
+					sstore 5;
+					getfield_a_this 1;		// reference crypto_test/CryptoTest.cipher_
+					aload_2;
+					sload 4;
+					sload 5;
+					aload_2;
+					bspush 64;
+					invokevirtual 28;		// update([BSS[BS)S
+					sstore 6;
+					sload 6;
+					getfield_a_this 1;		// reference crypto_test/CryptoTest.cipher_
+					aload_2;
+					sload 4;
+					sload 5;
+					sadd;
+					bspush 32;
+					sload 5;
+					ssub;
+					aload_2;
+					bspush 64;
+					sload 6;
+					sadd;
+					invokevirtual 29;		// doFinal([BSS[BS)S
+					sadd;
+					sstore 6;
+					aload_1;
+					bspush 64;
+					sload 6;
+					invokevirtual 20;		// setOutgoingAndSend(SS)V
+					return;
+		}
+
+	}
+
+}

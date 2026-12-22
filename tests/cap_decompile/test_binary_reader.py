@@ -58,7 +58,11 @@ class BinaryReaderTests(unittest.TestCase):
                 self.assertEqual(reader.tell(), 2)
 
     def test_every_truncated_primitive_fails_before_advancing(self):
-        for name, width in (("readUnsignedByte", 1), ("readUnsignedShort", 2), ("readUnsignedInt", 4)):
+        for name, width in (
+            ("readUnsignedByte", 1),
+            ("readUnsignedShort", 2),
+            ("readUnsignedInt", 4),
+        ):
             for available in range(width):
                 with self.subTest(name=name, available=available):
                     reader = BinaryReader(b"ab" + b"\x00" * available)
@@ -130,7 +134,8 @@ class ComponentReadBoundaryTests(unittest.TestCase):
         with self.assertRaises(ValueError) as caught:
             parseTypeDescriptor(reader)
         self.assertEqual(
-            (caught.exception.offset, caught.exception.needed, caught.exception.available), (1, 3, 1)
+            (caught.exception.offset, caught.exception.needed, caught.exception.available),
+            (1, 3, 1),
         )
         self.assertEqual(reader.tell(), 1)
 
@@ -148,7 +153,9 @@ class ComponentReadBoundaryTests(unittest.TestCase):
             "Class.cap": lambda data: ClassComponent.parseFromBytes(data, version),
             "Method.cap": lambda data: MethodComponent.parseFromBytes(data, version),
             "StaticField.cap": lambda data: StaticFieldComponent.parseFromBytes(data, version),
-            "RefLocation.cap": lambda data: ReferenceLocationComponent.parseFromBytes(data, version),
+            "RefLocation.cap": lambda data: ReferenceLocationComponent.parseFromBytes(
+                data, version
+            ),
             "Descriptor.cap": lambda data: DescriptorComponent.parseFromBytes(data, version),
         }
         for name, parse in parsers.items():

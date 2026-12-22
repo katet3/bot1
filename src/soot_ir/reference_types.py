@@ -26,14 +26,15 @@ def inferReferenceTypes(source, symbols, owner):
             slots[argument["slot"]] = (
                 owner if argument["is_receiver"] else symbols.typeName(argument["declared_type"])
             )
+    blocks = {block["id"]: block for block in source["blocks"]}
+    by_offset = {block["start_offset"]: block for block in blocks.values()}
     for handler in source["handlers"]:
-        for block in source["blocks"]:
-            if block["start_offset"] == handler["target"]:
-                put(
-                    values,
-                    (block["id"], block["parameters"][0]["name"]),
-                    symbols.catchType(handler["catch_type_index"]),
-                )
+        block = by_offset[handler["target"]]
+        put(
+            values,
+            (block["id"], block["parameters"][0]["name"]),
+            symbols.catchType(handler["catch_type_index"]),
+        )
     changed = True
     while changed:
         changed = False
@@ -41,9 +42,14 @@ def inferReferenceTypes(source, symbols, owner):
             block_id = block["id"]
             for statement in block["statements"]:
                 operation, result = operationName(statement), statement.get("result")
-                if operation == "store_local" and stackKind(statement["semantic_type"]) == "reference":
+                if (
+                    operation == "store_local"
+                    and stackKind(statement["semantic_type"]) == "reference"
+                ):
                     changed |= put(
-                        slots, statement["local_index"], operandType(block_id, statement["operands"][0])
+                        slots,
+                        statement["local_index"],
+                        operandType(block_id, statement["operands"][0]),
                     )
                 if result is None or stackKind(result["type"]) != "reference":
                     continue
@@ -52,7 +58,7 @@ def inferReferenceTypes(source, symbols, owner):
                     data_type = slots.get(statement["local_index"])
                 elif operation == "new_object":
                     data_type = symbols.referenceClass(statement["reference"])
-                elif operation in ("new_array", "array_load"):
+                elif operation in ("new_array", "array_load", "checkcast"):
                     data_type = symbols.typeName(statement["semantic_type"])
                 elif operation == "load_field":
                     data_type = symbols.typeName(statement["reference"]["field_type"])
@@ -61,12 +67,11 @@ def inferReferenceTypes(source, symbols, owner):
                 elif operation in ("copy", "const"):
                     data_type = operandType(block_id, statement["operands"][0])
                 changed |= put(values, (block_id, result["name"]), data_type)
-        blocks = {source_block["id"]: source_block for source_block in source["blocks"]}
         for edge in source["edges"]:
             if edge["kind"] == "EXCEPTION":
                 continue
             for current_argument, param in zip(
-                edge.get("arguments", ()), blocks[edge["target"]]["parameters"]
+                edge.get("arguments", ()), blocks[edge["target"]]["parameters"], strict=True
             ):
                 if stackKind(param["type"]) == "reference":
                     changed |= put(

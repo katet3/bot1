@@ -1,0 +1,111 @@
+{
+  "package_aid": "f0444953504154",
+  "package_version": [
+    1,
+    0
+  ],
+  "imports": [
+    {
+      "aid": "a0000000620001",
+      "version": [
+        1,
+        0
+      ]
+    },
+    {
+      "aid": "a0000000620101",
+      "version": [
+        1,
+        5
+      ]
+    }
+  ],
+  "class_names": {
+    "a0000000620001@1.0:c0": "java.lang.Object",
+    "a0000000620001@1.0:c1": "java.lang.Throwable",
+    "a0000000620001@1.0:c10": "java.lang.SecurityException",
+    "a0000000620001@1.0:c11": "java.lang.ArrayStoreException",
+    "a0000000620001@1.0:c2": "java.lang.Exception",
+    "a0000000620001@1.0:c3": "java.lang.RuntimeException",
+    "a0000000620001@1.0:c4": "java.lang.IndexOutOfBoundsException",
+    "a0000000620001@1.0:c5": "java.lang.ArrayIndexOutOfBoundsException",
+    "a0000000620001@1.0:c6": "java.lang.NegativeArraySizeException",
+    "a0000000620001@1.0:c7": "java.lang.NullPointerException",
+    "a0000000620001@1.0:c8": "java.lang.ClassCastException",
+    "a0000000620001@1.0:c9": "java.lang.ArithmeticException",
+    "a0000000620101@1.5:c1": "javacard.framework.PIN",
+    "a0000000620101@1.5:c10": "javacard.framework.APDU",
+    "a0000000620101@1.5:c11": "javacard.framework.PINException",
+    "a0000000620101@1.5:c12": "javacard.framework.APDUException",
+    "a0000000620101@1.5:c13": "javacard.framework.SystemException",
+    "a0000000620101@1.5:c14": "javacard.framework.TransactionException",
+    "a0000000620101@1.5:c15": "javacard.framework.UserException",
+    "a0000000620101@1.5:c16": "javacard.framework.Util",
+    "a0000000620101@1.5:c3": "javacard.framework.Applet",
+    "a0000000620101@1.5:c4": "javacard.framework.CardException",
+    "a0000000620101@1.5:c5": "javacard.framework.CardRuntimeException",
+    "a0000000620101@1.5:c6": "javacard.framework.AID",
+    "a0000000620101@1.5:c7": "javacard.framework.ISOException",
+    "a0000000620101@1.5:c8": "javacard.framework.JCSystem",
+    "a0000000620101@1.5:c9": "javacard.framework.OwnerPIN",
+    "f0444953504154@1.0:o0": "dispatch_test.Operation",
+    "f0444953504154@1.0:o1": "dispatch_test.Arithmetic",
+    "f0444953504154@1.0:o19": "dispatch_test.DispatchTest",
+    "f0444953504154@1.0:o31": "dispatch_test.Addition",
+    "f0444953504154@1.0:o43": "dispatch_test.Subtraction"
+  },
+  "method_names": {
+    "a0000000620001@1.0:c0:t6:m0": "<init>",
+    "a0000000620101@1.5:c10:t3:m1": "getBuffer",
+    "a0000000620101@1.5:c10:t3:m8": "setOutgoingAndSend",
+    "a0000000620101@1.5:c16:t6:m6": "setShort",
+    "a0000000620101@1.5:c3:t3:m1": "register",
+    "a0000000620101@1.5:c3:t3:m3": "selectingApplet",
+    "a0000000620101@1.5:c3:t6:m0": "<init>",
+    "a0000000620101@1.5:c7:t6:m1": "throwIt",
+    "f0444953504154@1.0:internal:t6:o17": "<init>",
+    "f0444953504154@1.0:internal:t6:o174": "divide",
+    "f0444953504154@1.0:internal:t6:o207": "<init>",
+    "f0444953504154@1.0:internal:t6:o214": "apply",
+    "f0444953504154@1.0:internal:t6:o223": "<init>",
+    "f0444953504154@1.0:internal:t6:o230": "apply",
+    "f0444953504154@1.0:internal:t6:o24": "step",
+    "f0444953504154@1.0:internal:t6:o28": "apply",
+    "f0444953504154@1.0:internal:t6:o30": "<init>",
+    "f0444953504154@1.0:internal:t6:o61": "install",
+    "f0444953504154@1.0:internal:t6:o70": "process",
+    "f0444953504154@1.0:o0:t1:m0": "apply",
+    "f0444953504154@1.0:o0:t3:m0": "apply",
+    "f0444953504154@1.0:o19:t3:m7": "process",
+    "f0444953504154@1.0:o19:t4:m7": "process",
+    "f0444953504154@1.0:o1:t3:m1": "step",
+    "f0444953504154@1.0:o1:t3:m2": "apply",
+    "f0444953504154@1.0:o1:t4:m1": "step",
+    "f0444953504154@1.0:o1:t4:m2": "apply",
+    "f0444953504154@1.0:o31:t3:m2": "apply",
+    "f0444953504154@1.0:o31:t4:m2": "apply",
+    "f0444953504154@1.0:o43:t3:m2": "apply",
+    "f0444953504154@1.0:o43:t4:m2": "apply"
+  },
+  "field_names": {
+    "f0444953504154@1.0:internal:t5:o0": "increments_",
+    "f0444953504154@1.0:internal:t5:o2": "counter_",
+    "f0444953504154@1.0:o19:t2:m0": "addition_",
+    "f0444953504154@1.0:o19:t2:m1": "subtraction_"
+  },
+  "interface_signatures": {
+    "f0444953504154@1.0:o0:t1:m0": {
+      "parameters": [
+        {
+          "kind": "short"
+        }
+      ],
+      "returns": {
+        "kind": "short"
+      }
+    }
+  },
+  "catch_types": {
+    "11": "java.lang.ArithmeticException"
+  }
+}

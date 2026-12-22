@@ -3,6 +3,8 @@ from __future__ import annotations
 import json
 from dataclasses import asdict, dataclass
 
+NUMERIC = frozenset({"byte", "short", "boolean", "int"})
+
 
 @dataclass(frozen=True)
 class Local:
@@ -57,6 +59,11 @@ class Expr:
     method: MethodRef | None = None
     field: FieldRef | None = None
     mode: str | None = None
+
+
+@dataclass(frozen=True, kw_only=True)
+class InstanceOfExpr(Expr):
+    check_type: str
 
 
 @dataclass(frozen=True)

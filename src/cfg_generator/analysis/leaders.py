@@ -4,7 +4,6 @@ from src.cfg_generator.utils.instruction_utils import (
     isSwitch,
     isTerminator,
     isUnconditionalBranch,
-    rejectUnsupportedControlFlow,
     switchTargets,
 )
 
@@ -13,7 +12,6 @@ def findLeaders(method) -> list[int]:
     """Find ordinary branch leaders and validated exception-region boundaries."""
 
     instructions = method.instructions
-    rejectUnsupportedControlFlow(instructions)
     regions = validatedExceptionRegions(method)
 
     if not instructions:

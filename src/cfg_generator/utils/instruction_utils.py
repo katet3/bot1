@@ -25,6 +25,7 @@ CONDITIONAL_BRANCHES = BASE_CONDITIONAL_BRANCHES | {
 UNCONDITIONAL_BRANCHES = {
     "goto",
     "goto_w",
+    "jsr",
 }
 
 SWITCH_INSTRUCTIONS = {
@@ -44,9 +45,9 @@ RETURNS = {
 THROWS = {"athrow"}
 
 
-UNSUPPORTED_CONTROL_FLOW = {"jsr", "ret"}
-
-TERMINATORS = CONDITIONAL_BRANCHES | UNCONDITIONAL_BRANCHES | SWITCH_INSTRUCTIONS | RETURNS | THROWS
+TERMINATORS = (
+    CONDITIONAL_BRANCHES | UNCONDITIONAL_BRANCHES | SWITCH_INSTRUCTIONS | RETURNS | THROWS | {"ret"}
+)
 
 
 def isConditionalBranch(mnemonic: str) -> bool:
@@ -71,16 +72,6 @@ def isThrow(mnemonic: str) -> bool:
 
 def isTerminator(mnemonic: str) -> bool:
     return mnemonic in TERMINATORS
-
-
-def rejectUnsupportedControlFlow(instructions) -> None:
-    """Fail before CFG construction instead of treating a subroutine as fallthrough."""
-    for instruction in instructions:
-        if instruction.mnemonic in UNSUPPORTED_CONTROL_FLOW:
-            raise ValueError(
-                f"Unsupported CFG control flow {instruction.mnemonic} at {instruction.offset}: "
-                "subroutine return-address semantics are not implemented"
-            )
 
 
 def switchTargets(operands):

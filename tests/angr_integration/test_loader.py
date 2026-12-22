@@ -30,7 +30,9 @@ def const(value):
     return Value("constant", "int", value=value)
 
 
-def body(units, local_variables=(), *, key="entry", params=(), return_type="int", static=True, traps=()):
+def body(
+    units, local_variables=(), *, key="entry", params=(), return_type="int", static=True, traps=()
+):
     return Method(
         key,
         MethodRef(key, OWNER, key, params, return_type, static),
@@ -73,9 +75,16 @@ def branchMethod():
     left_value = local("x")
     return body(
         [
-            Unit(0, "identity", None, None, left=left_value, right=Value("parameter", "int", index=0)),
             Unit(
-                1, "if", 0, 0, right=Expr("condition", "boolean", (left_value, const(0)), "lt"), target=4
+                0, "identity", None, None, left=left_value, right=Value("parameter", "int", index=0)
+            ),
+            Unit(
+                1,
+                "if",
+                0,
+                0,
+                right=Expr("condition", "boolean", (left_value, const(0)), "lt"),
+                target=4,
             ),
             Unit(2, "assign", 2, 1, left=left_value, right=const(7)),
             Unit(3, "goto", 3, 1, target=5),
@@ -101,7 +110,8 @@ class LoaderTests(unittest.TestCase):
 
     def returns(self, states):
         return sorted(
-            signed32(statement.solver.eval(statement.regs.invoke_return_value)) for statement in states
+            signed32(statement.solver.eval(statement.regs.invoke_return_value))
+            for statement in states
         )
 
     def test_real_loader_no_lifter_jvm_or_implicit_library_bodies(self):
@@ -122,7 +132,9 @@ class LoaderTests(unittest.TestCase):
             adapted.methods["entry"],
         )
         self.assertIsNone(
-            loaded.project.loader.main_object.get_soot_class("java.lang.Object", none_if_missing=True)
+            loaded.project.loader.main_object.get_soot_class(
+                "java.lang.Object", none_if_missing=True
+            )
         )
         self.assertFalse(jpype.isJVMStarted())
 
@@ -187,7 +199,8 @@ class LoaderTests(unittest.TestCase):
             for value in values:
                 with self.subTest(type=value_type, value=value):
                     self.assertEqual(
-                        self.returns(self.execute(loaded, loaded.createCallState(args=[value]))), [value]
+                        self.returns(self.execute(loaded, loaded.createCallState(args=[value]))),
+                        [value],
                     )
             symbolic = loaded.createCallState(args=[SymbolicArgument("typed_" + value_type)])
             result = self.execute(loaded, symbolic)[0]
@@ -209,7 +222,12 @@ class LoaderTests(unittest.TestCase):
         method = body(
             [
                 Unit(
-                    0, "identity", None, None, left=left_value, right=Value("parameter", "int", index=0)
+                    0,
+                    "identity",
+                    None,
+                    None,
+                    left=left_value,
+                    right=Value("parameter", "int", index=0),
                 ),
                 Unit(
                     1,
@@ -237,7 +255,12 @@ class LoaderTests(unittest.TestCase):
         callee = body(
             [
                 Unit(
-                    0, "identity", None, None, left=left_value, right=Value("parameter", "int", index=0)
+                    0,
+                    "identity",
+                    None,
+                    None,
+                    left=left_value,
+                    right=Value("parameter", "int", index=0),
                 ),
                 Unit(
                     1,
@@ -256,7 +279,12 @@ class LoaderTests(unittest.TestCase):
         caller = body(
             [
                 Unit(
-                    0, "identity", None, None, left=left_value, right=Value("parameter", "int", index=0)
+                    0,
+                    "identity",
+                    None,
+                    None,
+                    left=left_value,
+                    right=Value("parameter", "int", index=0),
                 ),
                 Unit(
                     1,
@@ -281,16 +309,25 @@ class LoaderTests(unittest.TestCase):
         )
         loaded = AngrLoader().load(adapt(caller, callee), entry_key="entry")
         self.assertEqual(loaded.readiness.reachable("entry"), ("double", "entry"))
-        self.assertEqual(self.returns(self.execute(loaded, loaded.createCallState(args=[-3]))), [-5])
+        self.assertEqual(
+            self.returns(self.execute(loaded, loaded.createCallState(args=[-3]))), [-5]
+        )
 
     def test_switch_shared_targets_negative_case_and_default(self):
         left_value = local("x")
         method = body(
             [
                 Unit(
-                    0, "identity", None, None, left=left_value, right=Value("parameter", "int", index=0)
+                    0,
+                    "identity",
+                    None,
+                    None,
+                    left=left_value,
+                    right=Value("parameter", "int", index=0),
                 ),
-                Unit(1, "switch", 0, 0, right=left_value, cases=((-1, 2), (7, 2)), default_target=3),
+                Unit(
+                    1, "switch", 0, 0, right=left_value, cases=((-1, 2), (7, 2)), default_target=3
+                ),
                 Unit(2, "return", 4, 1, right=const(10)),
                 Unit(3, "return", 5, 2, right=const(20)),
             ],
@@ -352,22 +389,46 @@ class LoaderTests(unittest.TestCase):
         self.assertEqual(len(manager.errored), 1)
         self.assertIn("not loaded", str(manager.errored[0].error))
 
+    def test_java_signed_division_and_arithmetic_right_shift(self):
+        for operator, left, right, expected in (
+            ("div", -7, 3, -2),
+            ("div", 7, -3, -2),
+            ("div", -2147483648, -1, -2147483648),
+            ("shr", -7, 1, -4),
+            ("shr", 0x4321, 36, 0x432),
+            ("ushr", -1, 33, 2147483647),
+            ("shl", 1, -1, -2147483648),
+        ):
+            with self.subTest(operator=operator, left=left, right=right):
+                result = local("result")
+                method = body(
+                    [
+                        Unit(
+                            0,
+                            "assign",
+                            0,
+                            0,
+                            left=result,
+                            right=Expr("binary", "int", (const(left), const(right)), operator),
+                        ),
+                        Unit(1, "return", 1, 0, right=result),
+                    ],
+                    (result,),
+                )
+                loaded = AngrLoader().load(adapt(method))
+                self.assertEqual(
+                    self.returns(self.execute(loaded, loaded.createCallState())), [expected]
+                )
+
     def test_unsupported_callee_is_rejected_transitively(self):
         left_value = local("x")
         bad = body(
             [
-                Unit(
-                    0,
-                    "assign",
-                    0,
-                    0,
-                    left=left_value,
-                    right=Expr("binary", "int", (const(-7), const(3)), "div"),
-                ),
-                Unit(1, "return", 1, 0, right=left_value),
+                Unit(0, "switch", 0, 0, right=const(1), cases=((1, 1),), default_target=2),
+                Unit(1, "return", 3, 1, right=const(7)),
+                Unit(2, "return", 4, 2, right=const(9)),
             ],
-            (left_value,),
-            key="divide",
+            key="constantSwitch",
         )
         caller = body(
             [
@@ -384,7 +445,7 @@ class LoaderTests(unittest.TestCase):
             (left_value,),
         )
         loaded = AngrLoader().load(adapt(caller, bad), entry_key="entry")
-        with self.assertRaisesRegex(ExecutionNotReady, "divide"):
+        with self.assertRaisesRegex(ExecutionNotReady, "constantSwitch"):
             loaded.createCallState()
 
     def test_unsupported_operand_shapes_do_not_claim_execution_readiness(self):
@@ -411,7 +472,7 @@ class LoaderTests(unittest.TestCase):
             with self.assertRaises(ExecutionNotReady):
                 loaded.createCallState()
 
-    def test_exception_metadata_survives_loading_and_blocks_execution(self):
+    def test_exception_metadata_preserves_normal_execution(self):
         exception_value = local("exception", "java.lang.Throwable")
         units = [
             Unit(0, "return", 0, 0, right=const(1)),
@@ -428,8 +489,11 @@ class LoaderTests(unittest.TestCase):
         trap = Trap(0, 1, 1, "java.lang.Throwable", 0, True)
         loaded = AngrLoader().load(adapt(body(units, (exception_value,), traps=(trap,))))
         self.assertEqual(loaded.program.details["entry"].traps, (trap,))
-        with self.assertRaisesRegex(ExecutionNotReady, "exception"):
-            loaded.createCallState()
+        self.assertIn("ordered_exception_dispatch", loaded.toDict()["supported_features"])
+        manager = loaded.project.factory.simgr(loaded.createCallState()).run(n=10)
+        self.assertFalse(manager.active or manager.errored)
+        (end,) = manager.deadended
+        self.assertEqual(end.solver.eval(end.regs.invoke_return_value), 1)
 
     def test_bad_arguments_and_entry_keys_are_explicit_errors(self):
         loaded = AngrLoader().load(adapt(branchMethod()))
@@ -469,7 +533,7 @@ class LoaderTests(unittest.TestCase):
         from angr.errors import SimEngineError
 
         with patch(
-            "src.angr_integration.runtime.translateStatement",
+            "src.angr_integration.execution.runtime.translateStatement",
             side_effect=SimEngineError("sentinel failure"),
         ):
             manager = loaded.project.factory.simgr(loaded.createCallState()).run(n=2)

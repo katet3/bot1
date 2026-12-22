@@ -1,4 +1,3 @@
-import tempfile
 import unittest
 from dataclasses import replace
 
@@ -6,23 +5,30 @@ from angr import claripy
 from archinfo.arch_soot import SootNullConstant
 from Crypto.Cipher import DES3
 
-from examples.symbolic_execution.name1.run import (
-    ECB,
-    IV,
-    KEY,
-    PLAIN,
-    loadName1,
-    runDemo,
-)
 from src.angr_integration.errors import HeapError
-from src.angr_integration.javacard_api import byteValues, desCrypt, integer
-from src.angr_integration.javacard_session import JavaCardSession
+from src.angr_integration.javacard_api import (
+    JavaCardSession,
+    byteValues,
+    desCrypt,
+    integer,
+)
+from src.angr_integration.javacard_api.crypto import Cipher
+from src.angr_integration.javacard_api.framework import Util
+from src.angr_integration.javacard_api.security import DESKey
+from src.paths import DEFAULT_CAP
+from src.pipeline import loadApplet
+from tests.angr_integration.applet_fixture import assertBytePaths, loadProfile
+
+KEY = bytes.fromhex("0123456789abcdef23456789abcdef01456789abcdef0123")
+PLAIN = bytes.fromhex("54686520717566636b2062726f776e20666f78206a756d70")
+ECB = bytes.fromhex("a826fd8ce53b855fcce21c8112256fe668d5c05dd9b6b900")
+IV = bytes.fromhex("0102030405060708")
 
 
 class JavaCardTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.loaded_ = loadName1()
+        cls.loaded_ = loadProfile("name1")
 
     def setUp(self):
         self.session_ = JavaCardSession(self.loaded_)
@@ -57,7 +63,9 @@ class JavaCardTests(unittest.TestCase):
             sorted(class_info.algorithm for class_info in state.javacard.ciphers_.values()), [1, 5]
         )
         self.assertEqual([identifier.bits for identifier in state.javacard.keys_.values()], [192])
-        self.assertTrue(all(identifier.data is None for identifier in state.javacard.keys_.values()))
+        self.assertTrue(
+            all(identifier.data is None for identifier in state.javacard.keys_.values())
+        )
 
     def test_commands_after_iso_exception_enter_fresh_java_frames(self):
         self.send(0xA4, selecting=True)
@@ -91,14 +99,18 @@ class JavaCardTests(unittest.TestCase):
                 self.assertEqual(end.solver.eval(self.field(end, "desKeyLen", "byte")), 0)
                 self.assertEqual(
                     byteValues(
-                        end, end.cap_heap.readSlice(self.field(end, "desKey", "byte[]"), 0, 32), "key"
+                        end,
+                        end.cap_heap.readSlice(self.field(end, "desKey", "byte[]"), 0, 32),
+                        "key",
                     ),
                     bytes(32),
                 )
 
         prepared = self.session_.prepareCommand(0x7F)
         self.assertEqual(
-            byteValues(prepared, prepared.cap_heap.readSlice(prepared.javacard.buffer_, 5, 255), "tail"),
+            byteValues(
+                prepared, prepared.cap_heap.readSlice(prepared.javacard.buffer_, 5, 255), "tail"
+            ),
             bytes(255),
         )
 
@@ -110,7 +122,8 @@ class JavaCardTests(unittest.TestCase):
         error = run.errored[0].error
         self.assertEqual(error.code, "null_reference")
         self.assertEqual(
-            (error.source.method_key, error.source.cap_offset), ("112233445566@1.0:internal:t6:o256", 41)
+            (error.source.method_key, error.source.cap_offset),
+            ("112233445566@1.0:internal:t6:o256", 41),
         )
         self.assertIs(self.session_.state_, previous)
 
@@ -171,12 +184,14 @@ class JavaCardTests(unittest.TestCase):
         heap.writeSlice(array, 0, KEY)
         heap.writeField(receiver, receiver.type, "desKeyLen", "byte", 24)
         heap.writeSlice(card.buffer_, 5, b"X")
-        self.loaded_.readiness.api_._setKey(state, key, array, 0)
+        DESKey.setKey(state, key, array, 0)
         card.abort()
         self.assertEqual(byteValues(state, heap.readSlice(array, 0, 32), "key"), bytes(32))
         self.assertEqual(state.solver.eval(self.field(state, "desKeyLen", "byte")), 0)
         self.assertEqual(byteValues(state, heap.readSlice(card.buffer_, 5, 1), "buffer"), b"X")
-        self.assertEqual(byteValues(state, card.keys_[key.allocation_id].data, "transient key"), KEY)
+        self.assertEqual(
+            byteValues(state, card.keys_[key.allocation_id].data, "transient key"), KEY
+        )
 
     def test_transaction_snapshots_are_independent_and_commit_persists(self):
         base = self.session_.prepareCommand(0x7F)
@@ -188,7 +203,9 @@ class JavaCardTests(unittest.TestCase):
         right.javacard.commit()
         for state, expected in ((base, 0), (left, 0), (right, 9)):
             self.assertEqual(
-                state.solver.eval(state.cap_heap.readArray(self.field(state, "desKey", "byte[]"), 0)),
+                state.solver.eval(
+                    state.cap_heap.readArray(self.field(state, "desKey", "byte[]"), 0)
+                ),
                 expected,
             )
         self.assertIsNotNone(base.javacard.transaction_)
@@ -235,13 +252,16 @@ class JavaCardTests(unittest.TestCase):
         state = self.session_.state_.copy()
         array = state.cap_heap.newArray("byte", 8)
         state.cap_heap.writeSlice(array, 0, range(8))
-        api = self.loaded_.readiness.api_
-        self.assertEqual(api._arrayCopy(state, None, array, 0, array, 2, 6), 8)
+        self.assertEqual(Util.arrayCopy(state, array, 0, array, 2, 6), 8)
         expected = bytes([0, 1, 0, 1, 2, 3, 4, 5])
-        self.assertEqual(byteValues(state, state.cap_heap.readSlice(array, 0, 8), "array"), expected)
+        self.assertEqual(
+            byteValues(state, state.cap_heap.readSlice(array, 0, 8), "array"), expected
+        )
         with self.assertRaisesRegex(HeapError, "array_bounds"):
-            api._arrayCopy(state, None, array, 0, array, 2, 7)
-        self.assertEqual(byteValues(state, state.cap_heap.readSlice(array, 0, 8), "array"), expected)
+            Util.arrayCopy(state, array, 0, array, 2, 7)
+        self.assertEqual(
+            byteValues(state, state.cap_heap.readSlice(array, 0, 8), "array"), expected
+        )
 
     def test_global_apdu_references_cannot_escape_to_persistent_fields(self):
         state = self.session_.prepareCommand(0x7F)
@@ -262,12 +282,12 @@ class JavaCardTests(unittest.TestCase):
         with self.assertRaisesRegex(HeapError, "api_binding"):
             api.lookup(replace(reference, name="wrongName"))
         with self.assertRaisesRegex(HeapError, "api_unsupported"):
-            api._cipherInstance(self.session_.state_.copy(), None, 99, 0)
+            Cipher.getInstance(self.session_.state_.copy(), 99, 0)
 
     def test_unmodeled_interface_implementation_requires_cap_token_map(self):
-        from src.angr_integration.calls import CallResolver
-        from src.angr_integration.heap_types import HeapSchema
-        from src.angr_integration.readiness import walk
+        from src.angr_integration.execution.calls import CallResolver
+        from src.angr_integration.loading.readiness import walk
+        from src.angr_integration.memory.schema import HeapSchema
         from src.pysoot_adapter import ClassMetadata
 
         api = self.loaded_.readiness.api_
@@ -298,9 +318,9 @@ class JavaCardTests(unittest.TestCase):
         self.assertEqual(end.javacard.ciphers_[cipher_ref.allocation_id].iv, (0,) * 8)
         key_ref = self.field(end, "tempDesKey3", "javacard.security.Key")
         copied = end.copy()
-        self.loaded_.readiness.api_._setKey(copied, key_ref, self.field(copied, "desKey", "byte[]"), 0)
+        DESKey.setKey(copied, key_ref, self.field(copied, "desKey", "byte[]"), 0)
         with self.assertRaisesRegex(HeapError, "api_unspecified"):
-            self.loaded_.readiness.api_._cipherFinal(
+            Cipher.doFinal(
                 copied, cipher_ref, copied.javacard.buffer_, 0, 8, copied.javacard.buffer_, 0
             )
         copied.javacard.deselect()
@@ -328,13 +348,21 @@ class JavaCardTests(unittest.TestCase):
                 desCrypt(PLAIN, key, 2, 1, IV), DES3.new(key, DES3.MODE_CBC, iv=IV).encrypt(PLAIN)
             )
 
-    def test_deliverable_demo_checks_every_expected_outcome(self):
-        with tempfile.TemporaryDirectory() as directory:
-            result = runDemo(directory)
-        self.assertEqual(len(result["scenarios"]), 15)
-        self.assertEqual(len(result["symbolic_p1"]), 3)
-        self.assertEqual(result["unexpected_errors"], 0)
-        self.assertFalse(result["native_firmware_executed"])
+    def test_auto_profile_preserves_key_selection_statuses(self):
+        session = JavaCardSession(loadApplet(DEFAULT_CAP))
+        session.install()
+        mode = claripy.BVS("key_type", 8)
+        run = session.transmit(0x20, mode, data=bytes(24))
+        assertBytePaths(
+            self,
+            run,
+            mode,
+            {
+                frozenset({1}): (0x6700, b""),
+                frozenset({2}): (0x9000, b""),
+                frozenset(range(256)) - {1, 2}: (0x6A86, b""),
+            },
+        )
 
 
 if __name__ == "__main__":

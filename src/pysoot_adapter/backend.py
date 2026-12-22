@@ -27,6 +27,7 @@ CONTRACT = {
         "SootBinopExpr": "type op value1 value2",
         "SootUnopExpr": "type op value",
         "SootCastExpr": "type cast_type value",
+        "SootInstanceOfExpr": "type check_type value",
         "SootConditionExpr": "type op value1 value2",
         "SootLengthExpr": "type value",
         "SootNewExpr": "type base_type",

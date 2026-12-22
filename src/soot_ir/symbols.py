@@ -103,7 +103,9 @@ class SymbolTable:
         elif class_ref & 0x8000:
             package_index = (class_ref >> 8) & 0x7F
             if package_index >= len(self.imports):
-                raise LoweringError(f"Import #{package_index} required to resolve class_ref={class_ref}")
+                raise LoweringError(
+                    f"Import #{package_index} required to resolve class_ref={class_ref}"
+                )
             aid, version = self.imports[package_index]
             base = self.className(aid, version, class_ref & 0xFF, True)
         else:
@@ -142,7 +144,7 @@ class SymbolTable:
         if not reference["external"] and reference.get("internal_offset") is not None:
             if key not in self.methods:
                 raise LoweringError(
-                    f"Internal callee {key} is missing. Use build_program() with all methods."
+                    f"Internal callee {key} is missing. Use buildProgram() with all methods."
                 )
             result = self.methods[key]
             if result.is_static != is_static:
@@ -181,7 +183,12 @@ class SymbolTable:
                 "Internal static field needs a declaring class binding; offset alone is insufficient"
             )
         owner = self.referenceClass(reference)
-        name = self.field_names.get(key, f"field_t{reference['tag']}_{reference['member_token']}")
+        default_name = (
+            f"field_static_{reference['internal_offset']}"
+            if mode == "static" and not reference["external"]
+            else f"field_t{reference['tag']}_{reference['member_token']}"
+        )
+        name = self.field_names.get(key, default_name)
         if reference["external"] and key not in self.field_names:
             self.unresolved.add(key)
         return FieldRef(

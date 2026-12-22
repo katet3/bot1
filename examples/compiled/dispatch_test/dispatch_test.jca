@@ -1,0 +1,327 @@
+// converted by version  [v3.0.4]
+// on Mon Dec 21 12:12:22 GMT+07:00 2026
+
+.package dispatch_test {
+	.aid 0xF0:0x44:0x49:0x53:0x50:0x41:0x54;
+	.version 1.0;
+
+	.imports {
+		0xA0:0x0:0x0:0x0:0x62:0x0:0x1 1.0;		//java/lang
+		0xA0:0x0:0x0:0x0:0x62:0x1:0x1 1.5;		//javacard/framework
+	}
+
+	.applet {
+		0xF0:0x44:0x49:0x53:0x50:0x41:0x54:0x1 DispatchTest;
+	}
+
+	.constantPool {
+		// 0
+		instanceFieldRef Operation DispatchTest/addition_;
+		// 1
+		instanceFieldRef Operation DispatchTest/subtraction_;
+		// 2
+		.classRef Addition;
+		// 3
+		staticMethodRef Addition/<init>()V;
+		// 4
+		staticMethodRef 0.0.0()V;		// java/lang/Object.<init>()V
+		// 5
+		.classRef Subtraction;
+		// 6
+		staticMethodRef Subtraction/<init>()V;
+		// 7
+		staticMethodRef 1.3.0()V;		// javacard/framework/Applet.<init>()V
+		// 8
+		virtualMethodRef 1.3.1()V;		// register()V
+		// 9
+		.classRef DispatchTest;
+		// 10
+		staticMethodRef DispatchTest/<init>()V;
+		// 11
+		.classRef 0.9;		// java/lang/ArithmeticException
+		// 12
+		virtualMethodRef 1.3.3()Z;		// selectingApplet()Z
+		// 13
+		virtualMethodRef 1.10.1()[B;		// getBuffer()[B
+		// 14
+		.classRef Operation;
+		// 15
+		staticMethodRef DispatchTest/divide(S)S;
+		// 16
+		staticFieldRef short DispatchTest/counter_;
+		// 17
+		staticMethodRef 1.7.1(S)V;		// javacard/framework/ISOException.throwIt(S)V
+		// 18
+		staticMethodRef 1.16.6([BSS)S;		// javacard/framework/Util.setShort([BSS)S
+		// 19
+		virtualMethodRef 1.10.8(SS)V;		// setOutgoingAndSend(SS)V
+		// 20
+		staticFieldRef byte[] DispatchTest/increments_;
+		// 21
+		staticMethodRef Arithmetic/<init>()V;
+		// 22
+		virtualMethodRef Arithmetic/step()S;
+	}
+
+	.interface abstract Operation {
+
+		.method public abstract apply(S)S 0 {
+		}
+
+	}
+
+	.class abstract Arithmetic extends 0.0 {		// extends java/lang/Object
+
+		.publicMethodTable 1 {
+			equals(Ljava/lang/Object;)Z;
+			step()S;
+			apply(S)S;
+		}
+
+		.packageMethodTable 0 {
+		}
+
+		.implementedInterfaceInfoTable { 
+			.interface Operation { 
+				2;		// apply(S)S
+			}
+
+		}
+
+		.method  <init>()V {
+			.stack 1;
+			.locals 0;
+
+				L0:	aload_0;
+					invokespecial 4;		// java/lang/Object.<init>()V
+					return;
+		}
+
+		.method public step()S 1 {
+			.stack 1;
+			.locals 0;
+
+				L0:	sconst_5;
+					sreturn;
+		}
+
+		.method public abstract apply(S)S 2 {
+		}
+
+	}
+
+	.class public final DispatchTest 0 extends 1.3 {		// extends javacard/framework/Applet
+
+		.fields {
+			private final Operation addition_ 0;		// Ldispatch_test/Operation;
+			private final Operation subtraction_ 1;		// Ldispatch_test/Operation;
+			private static short counter_ = 100;		// S
+			private static final byte[] increments_ = {3};		// [B
+		}
+
+		.publicMethodTable 7 {
+			equals(Ljava/lang/Object;)Z;
+			register()V;
+			register([BSB)V;
+			selectingApplet()Z;
+			deselect()V;
+			getShareableInterfaceObject(Ljavacard/framework/AID;B)Ljavacard/framework/Shareable;;
+			select()Z;
+			process(Ljavacard/framework/APDU;)V;
+		}
+
+		.packageMethodTable 0 {
+		}
+
+		.method private <init>()V {
+			.stack 3;
+			.locals 0;
+
+				L0:	aload_0;
+					invokespecial 7;		// javacard/framework/Applet.<init>()V
+					aload_0;
+					new 2;		// dispatch_test/Addition
+					dup;
+					invokespecial 3;		// dispatch_test/Addition.<init>()V
+					putfield_a 0;		// reference dispatch_test/DispatchTest.addition_
+					aload_0;
+					new 5;		// dispatch_test/Subtraction
+					dup;
+					invokespecial 6;		// dispatch_test/Subtraction.<init>()V
+					putfield_a 1;		// reference dispatch_test/DispatchTest.subtraction_
+					aload_0;
+					invokevirtual 8;		// register()V
+					return;
+		}
+
+		.method public static install([BSB)V 0 {
+			.stack 1;
+			.locals 0;
+
+				L0:	new 9;		// dispatch_test/DispatchTest
+					invokespecial 10;		// dispatch_test/DispatchTest.<init>()V
+					return;
+		}
+
+		.method public process(Ljavacard/framework/APDU;)V 7 {
+			.stack 3;
+			.locals 4;
+
+			.descriptor	Ljavacard/framework/APDU;	1.10;
+
+				L0:	aload_0;
+					invokevirtual 12;		// selectingApplet()Z
+					ifeq L2;
+				L1:	return;
+				L2:	aload_1;
+					invokevirtual 13;		// getBuffer()[B
+					astore_2;
+					aload_2;
+					sconst_2;
+					baload;
+					sstore_3;
+					aload_2;
+					sconst_1;
+					baload;
+					stableswitch L11 16 18 L3 L7 L10;
+				L3:	aload_2;
+					sconst_3;
+					baload;
+					ifne L5;
+				L4:	getfield_a_this 0;		// reference dispatch_test/DispatchTest.addition_
+					goto L6;
+				L5:	getfield_a_this 1;		// reference dispatch_test/DispatchTest.subtraction_
+				L6:	astore 5;
+					aload 5;
+					sload_3;
+					invokeinterface 2 14 0;		// dispatch_test/Operation
+					sstore 4;
+					goto L12;
+				L7:	sload_3;
+					invokestatic 15;		// dispatch_test/DispatchTest.divide(S)S
+					sstore 4;
+				L8:	goto L12;
+				L9:	pop;
+					getstatic_s 16;		// short dispatch_test/DispatchTest.counter_
+					sstore 4;
+					goto L12;
+				L10:	getstatic_s 16;		// short dispatch_test/DispatchTest.counter_
+					sstore 4;
+					goto L12;
+				L11:	sspush 27904;
+					invokestatic 17;		// javacard/framework/ISOException.throwIt(S)V
+					return;
+				L12:	aload_2;
+					sconst_0;
+					sload 4;
+					invokestatic 18;		// javacard/framework/Util.setShort([BSS)S
+					pop;
+					aload_1;
+					sconst_0;
+					sconst_2;
+					invokevirtual 19;		// setOutgoingAndSend(SS)V
+					return;
+			.exceptionTable {
+				// start_block end_block handler_block catch_type_index
+				L7 L8 L9 11;
+			}
+		}
+
+		.method private static divide(S)S {
+			.stack 3;
+			.locals 3;
+
+				L0:	bspush 12;
+					sload_0;
+					sdiv;
+					sstore_3;
+					jsr L4;
+				L1:	sload_3;
+					sreturn;
+				L2:	astore_2;
+					jsr L4;
+				L3:	aload_2;
+					athrow;
+				L4:	astore_1;
+					getstatic_s 16;		// short dispatch_test/DispatchTest.counter_
+					getstatic_a 20;		// reference dispatch_test/DispatchTest.increments_
+					sconst_0;
+					baload;
+					sadd;
+					putstatic_s 16;		// short dispatch_test/DispatchTest.counter_
+					ret 1;
+			.exceptionTable {
+				// start_block end_block handler_block catch_type_index
+				L0 L1 L2 0;
+			}
+		}
+
+	}
+
+	.class final Addition extends Arithmetic {
+
+		.publicMethodTable 2 {
+			equals(Ljava/lang/Object;)Z;
+			step()S;
+			apply(S)S;
+		}
+
+		.packageMethodTable 0 {
+		}
+
+		.method  <init>()V {
+			.stack 1;
+			.locals 0;
+
+				L0:	aload_0;
+					invokespecial 21;		// dispatch_test/Arithmetic.<init>()V
+					return;
+		}
+
+		.method public apply(S)S 2 {
+			.stack 2;
+			.locals 0;
+
+				L0:	sload_1;
+					aload_0;
+					invokevirtual 22;		// step()S
+					sadd;
+					sreturn;
+		}
+
+	}
+
+	.class final Subtraction extends Arithmetic {
+
+		.publicMethodTable 2 {
+			equals(Ljava/lang/Object;)Z;
+			step()S;
+			apply(S)S;
+		}
+
+		.packageMethodTable 0 {
+		}
+
+		.method  <init>()V {
+			.stack 1;
+			.locals 0;
+
+				L0:	aload_0;
+					invokespecial 21;		// dispatch_test/Arithmetic.<init>()V
+					return;
+		}
+
+		.method public apply(S)S 2 {
+			.stack 2;
+			.locals 0;
+
+				L0:	sload_1;
+					aload_0;
+					invokevirtual 22;		// step()S
+					ssub;
+					sreturn;
+		}
+
+	}
+
+}

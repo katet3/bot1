@@ -1,0 +1,127 @@
+{
+  "package_aid": "f043525950544f",
+  "package_version": [
+    1,
+    0
+  ],
+  "imports": [
+    {
+      "aid": "a0000000620101",
+      "version": [
+        1,
+        5
+      ]
+    },
+    {
+      "aid": "a0000000620102",
+      "version": [
+        1,
+        5
+      ]
+    },
+    {
+      "aid": "a0000000620201",
+      "version": [
+        1,
+        5
+      ]
+    },
+    {
+      "aid": "a0000000620001",
+      "version": [
+        1,
+        0
+      ]
+    }
+  ],
+  "class_names": {
+    "f043525950544f@1.0:o0": "crypto_test.CryptoTest",
+    "a0000000620101@1.5:c3": "javacard.framework.Applet",
+    "a0000000620101@1.5:c7": "javacard.framework.ISOException",
+    "a0000000620101@1.5:c10": "javacard.framework.APDU",
+    "a0000000620101@1.5:c16": "javacard.framework.Util",
+    "a0000000620102@1.5:c0": "javacard.security.Key",
+    "a0000000620102@1.5:c11": "javacard.security.MessageDigest",
+    "a0000000620102@1.5:c13": "javacard.security.KeyBuilder",
+    "a0000000620102@1.5:c14": "javacard.security.RandomData",
+    "a0000000620102@1.5:c20": "javacard.security.AESKey",
+    "a0000000620201@1.5:c1": "javacardx.crypto.Cipher"
+  },
+  "method_names": {
+    "f043525950544f@1.0:internal:t6:o1": "install",
+    "f043525950544f@1.0:internal:t6:o10": "<init>",
+    "f043525950544f@1.0:internal:t6:o57": "process",
+    "f043525950544f@1.0:internal:t6:o294": "receiveData",
+    "f043525950544f@1.0:internal:t6:o316": "processCipher",
+    "a0000000620201@1.5:c1:t6:m0": "getInstance",
+    "a0000000620102@1.5:c11:t6:m0": "getInstance",
+    "a0000000620101@1.5:c3:t6:m0": "<init>",
+    "a0000000620102@1.5:c14:t6:m0": "getInstance",
+    "a0000000620102@1.5:c13:t6:m0": "buildKey",
+    "a0000000620101@1.5:c3:t3:m1": "register",
+    "a0000000620101@1.5:c3:t3:m3": "selectingApplet",
+    "a0000000620101@1.5:c10:t3:m1": "getBuffer",
+    "a0000000620101@1.5:c7:t6:m1": "throwIt",
+    "a0000000620101@1.5:c16:t6:m6": "setShort",
+    "a0000000620101@1.5:c10:t3:m8": "setOutgoingAndSend",
+    "a0000000620102@1.5:c11:t3:m5": "update",
+    "a0000000620102@1.5:c11:t3:m1": "doFinal",
+    "a0000000620102@1.5:c11:t3:m4": "reset",
+    "a0000000620102@1.5:c14:t3:m1": "generateData",
+    "a0000000620101@1.5:c10:t3:m6": "setIncomingAndReceive",
+    "a0000000620101@1.5:c10:t3:m15": "getIncomingLength",
+    "a0000000620201@1.5:c1:t3:m4": "init",
+    "a0000000620201@1.5:c1:t3:m5": "update",
+    "a0000000620201@1.5:c1:t3:m1": "doFinal",
+    "a0000000620102@1.5:c0:t1:m0": "clearKey",
+    "a0000000620102@1.5:c0:t1:m1": "getSize",
+    "a0000000620102@1.5:c0:t1:m2": "getType",
+    "a0000000620102@1.5:c0:t1:m3": "isInitialized",
+    "a0000000620102@1.5:c20:t1:m4": "setKey"
+  },
+  "field_names": {
+    "f043525950544f@1.0:o0:t2:m0": "key_",
+    "f043525950544f@1.0:o0:t2:m1": "cipher_",
+    "f043525950544f@1.0:o0:t2:m2": "digest_",
+    "f043525950544f@1.0:o0:t2:m3": "random_"
+  },
+  "interface_signatures": {
+    "a0000000620102@1.5:c0:t1:m0": {
+      "parameters": [],
+      "returns": {
+        "kind": "void"
+      }
+    },
+    "a0000000620102@1.5:c0:t1:m1": {
+      "parameters": [],
+      "returns": {
+        "kind": "short"
+      }
+    },
+    "a0000000620102@1.5:c0:t1:m2": {
+      "parameters": [],
+      "returns": {
+        "kind": "byte"
+      }
+    },
+    "a0000000620102@1.5:c0:t1:m3": {
+      "parameters": [],
+      "returns": {
+        "kind": "boolean"
+      }
+    },
+    "a0000000620102@1.5:c20:t1:m4": {
+      "parameters": [
+        {
+          "kind": "byte[]"
+        },
+        {
+          "kind": "short"
+        }
+      ],
+      "returns": {
+        "kind": "void"
+      }
+    }
+  }
+}

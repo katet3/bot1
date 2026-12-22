@@ -1,0 +1,487 @@
+// converted by version  [v3.0.4]
+// on Sat Dec 19 00:24:11 GMT+07:00 2026
+
+.package signature_test {
+	.aid 0xF0:0x53:0x49:0x47:0x4E:0x41:0x54;
+	.version 1.0;
+
+	.imports {
+		0xA0:0x0:0x0:0x0:0x62:0x1:0x1 1.5;		//javacard/framework
+		0xA0:0x0:0x0:0x0:0x62:0x1:0x2 1.5;		//javacard/security
+		0xA0:0x0:0x0:0x0:0x62:0x0:0x1 1.0;		//java/lang
+	}
+
+	.applet {
+		0xF0:0x53:0x49:0x47:0x4E:0x41:0x54:0x1 SignatureTest;
+	}
+
+	.constantPool {
+		// 0
+		instanceFieldRef 1.23 SignatureTest/key_;
+		// 1
+		instanceFieldRef 1.15 SignatureTest/signature_;
+		// 2
+		instanceFieldRef 1.21 SignatureTest/crc16_;
+		// 3
+		instanceFieldRef 1.21 SignatureTest/crc32_;
+		// 4
+		instanceFieldRef 1.26 SignatureTest/digest_;
+		// 5
+		staticMethodRef SignatureTest/<init>()V;
+		// 6
+		staticMethodRef 1.15.0(BZ)Ljavacard/security/Signature;;		// javacard/security/Signature.getInstance(BZ)Ljavacard/security/Signature;
+			.descriptor	Ljavacard/security/Signature;	1.15;
+
+		// 7
+		.classRef SignatureTest;
+		// 8
+		staticMethodRef 1.21.0(BZ)Ljavacard/security/Checksum;;		// javacard/security/Checksum.getInstance(BZ)Ljavacard/security/Checksum;
+			.descriptor	Ljavacard/security/Checksum;	1.21;
+
+		// 9
+		staticMethodRef 0.3.0()V;		// javacard/framework/Applet.<init>()V
+		// 10
+		staticMethodRef 1.13.0(BSZ)Ljavacard/security/Key;;		// javacard/security/KeyBuilder.buildKey(BSZ)Ljavacard/security/Key;
+			.descriptor	Ljavacard/security/Key;	1.0;
+
+		// 11
+		staticMethodRef 1.11.2(BZ)Ljavacard/security/InitializedMessageDigest;;		// javacard/security/MessageDigest.getInitializedMessageDigestInstance(BZ)Ljavacard/security/InitializedMessageDigest;
+			.descriptor	Ljavacard/security/InitializedMessageDigest;	1.26;
+
+		// 12
+		.classRef 1.23;		// javacard/security/HMACKey
+		// 13
+		virtualMethodRef 0.3.1()V;		// register()V
+		// 14
+		virtualMethodRef 0.3.3()Z;		// selectingApplet()Z
+		// 15
+		virtualMethodRef 0.10.1()[B;		// getBuffer()[B
+		// 16
+		staticMethodRef 0.7.1(S)V;		// javacard/framework/ISOException.throwIt(S)V
+		// 17
+		virtualMethodRef 0.10.6()S;		// setIncomingAndReceive()S
+		// 18
+		virtualMethodRef 0.10.15()S;		// getIncomingLength()S
+		// 19
+		staticMethodRef SignatureTest/processSignature(Ljavacard/framework/APDU;[BSB)V;
+			.descriptor	Ljavacard/framework/APDU;	0.10;
+
+		// 20
+		staticMethodRef SignatureTest/processChecksum(Ljavacard/framework/APDU;[BSB)V;
+			.descriptor	Ljavacard/framework/APDU;	0.10;
+
+		// 21
+		virtualMethodRef 1.21.3([BSS[BS)S;		// doFinal([BSS[BS)S
+		// 22
+		staticMethodRef 0.16.4([BS)S;		// javacard/framework/Util.getShort([BS)S
+		// 23
+		staticMethodRef SignatureTest/processDigest(Ljavacard/framework/APDU;[BSB)V;
+			.descriptor	Ljavacard/framework/APDU;	0.10;
+
+		// 24
+		virtualMethodRef 1.15.3(Ljavacard/security/Key;B)V;		// init(Ljavacard/security/Key;B)V
+			.descriptor	Ljavacard/security/Key;	1.0;
+
+		// 25
+		virtualMethodRef 1.15.2()S;		// getLength()S
+		// 26
+		virtualMethodRef 1.15.7([BSS[BSS)Z;		// verify([BSS[BSS)Z
+		// 27
+		virtualMethodRef 1.15.6([BSS)V;		// update([BSS)V
+		// 28
+		virtualMethodRef 1.15.5([BSS[BS)S;		// sign([BSS[BS)S
+		// 29
+		virtualMethodRef 0.10.8(SS)V;		// setOutgoingAndSend(SS)V
+		// 30
+		virtualMethodRef 1.21.1([BSS)V;		// init([BSS)V
+		// 31
+		virtualMethodRef 1.21.4([BSS)V;		// update([BSS)V
+		// 32
+		virtualMethodRef 1.26.6([BSS[BSS)V;		// setInitialDigest([BSS[BSS)V
+		// 33
+		virtualMethodRef 1.26.4()V;		// reset()V
+		// 34
+		virtualMethodRef 1.26.5([BSS)V;		// update([BSS)V
+		// 35
+		virtualMethodRef 1.26.1([BSS[BS)S;		// doFinal([BSS[BS)S
+	}
+
+	.class public final SignatureTest 0 extends 0.3 {		// extends javacard/framework/Applet
+
+		.fields {
+			private final 1.23 key_ 0;		// Ljavacard/security/HMACKey;
+			private final 1.15 signature_ 1;		// Ljavacard/security/Signature;
+			private final 1.21 crc16_ 2;		// Ljavacard/security/Checksum;
+			private final 1.21 crc32_ 3;		// Ljavacard/security/Checksum;
+			private final 1.26 digest_ 4;		// Ljavacard/security/InitializedMessageDigest;
+			private static final byte ins_set_key_ = 16;		// B
+			private static final byte ins_clear_key_ = 17;		// B
+			private static final byte ins_sign_ = 32;		// B
+			private static final byte ins_verify_ = 33;		// B
+			private static final byte ins_crc16_ = 48;		// B
+			private static final byte ins_crc32_ = 49;		// B
+			private static final byte ins_check_crc16_ = 50;		// B
+			private static final byte ins_resume_digest_ = 64;		// B
+			private static final byte ins_digest_ = 65;		// B
+			private static final short key_length_ = 20;		// S
+			private static final short digest_length_ = 32;		// S
+			private static final short count_length_ = 8;		// S
+			private static final short data_offset_ = 5;		// S
+		}
+
+		.publicMethodTable 7 {
+			equals(Ljava/lang/Object;)Z;
+			register()V;
+			register([BSB)V;
+			selectingApplet()Z;
+			deselect()V;
+			getShareableInterfaceObject(Ljavacard/framework/AID;B)Ljavacard/framework/Shareable;;
+			select()Z;
+			process(Ljavacard/framework/APDU;)V;
+		}
+
+		.packageMethodTable 0 {
+		}
+
+		.method public static install([BSB)V 0 {
+			.stack 1;
+			.locals 0;
+
+				L0:	new 7;		// signature_test/SignatureTest
+					invokespecial 5;		// signature_test/SignatureTest.<init>()V
+					return;
+		}
+
+		.method private <init>()V {
+			.stack 4;
+			.locals 0;
+
+				L0:	aload_0;
+					invokespecial 9;		// javacard/framework/Applet.<init>()V
+					aload_0;
+					bspush 20;
+					sspush 160;
+					sconst_0;
+					invokestatic 10;		// javacard/security/KeyBuilder.buildKey(BSZ)Ljavacard/security/Key;
+					checkcast 0 12;		// T_CLASSORINTERFACE javacard/security/HMACKey
+					putfield_a 0;		// reference signature_test/SignatureTest.key_
+					aload_0;
+					bspush 25;
+					sconst_0;
+					invokestatic 6;		// javacard/security/Signature.getInstance(BZ)Ljavacard/security/Signature;
+					putfield_a 1;		// reference signature_test/SignatureTest.signature_
+					aload_0;
+					sconst_1;
+					sconst_0;
+					invokestatic 8;		// javacard/security/Checksum.getInstance(BZ)Ljavacard/security/Checksum;
+					putfield_a 2;		// reference signature_test/SignatureTest.crc16_
+					aload_0;
+					sconst_2;
+					sconst_0;
+					invokestatic 8;		// javacard/security/Checksum.getInstance(BZ)Ljavacard/security/Checksum;
+					putfield_a 3;		// reference signature_test/SignatureTest.crc32_
+					aload_0;
+					sconst_4;
+					sconst_0;
+					invokestatic 11;		// javacard/security/MessageDigest.getInitializedMessageDigestInstance(BZ)Ljavacard/security/InitializedMessageDigest;
+					putfield_a 4;		// reference signature_test/SignatureTest.digest_
+					aload_0;
+					invokevirtual 13;		// register()V
+					return;
+		}
+
+		.method public process(Ljavacard/framework/APDU;)V 7 {
+			.stack 6;
+			.locals 3;
+
+			.descriptor	Ljavacard/framework/APDU;	0.10;
+
+				L0:	aload_0;
+					invokevirtual 14;		// selectingApplet()Z
+					ifeq L2;
+				L1:	return;
+				L2:	aload_1;
+					invokevirtual 15;		// getBuffer()[B
+					astore_2;
+					aload_2;
+					sconst_0;
+					baload;
+					bspush -128;
+					if_scmpeq L4;
+				L3:	sspush 28160;
+					invokestatic 16;		// javacard/framework/ISOException.throwIt(S)V
+				L4:	aload_2;
+					sconst_1;
+					baload;
+					sstore_3;
+					sload_3;
+					bspush 17;
+					if_scmpne L6;
+				L5:	getfield_a_this 0;		// reference signature_test/SignatureTest.key_
+					invokeinterface 1 12 0;		// javacard/security/HMACKey
+					return;
+				L6:	aload_1;
+					invokevirtual 17;		// setIncomingAndReceive()S
+					sstore 4;
+					sload 4;
+					aload_1;
+					invokevirtual 18;		// getIncomingLength()S
+					if_scmpeq L8;
+				L7:	sspush 26368;
+					invokestatic 16;		// javacard/framework/ISOException.throwIt(S)V
+				L8:	sload_3;
+					slookupswitch L17 8 16 L9 32 L12 33 L12 48 L13 49 L13 50 L14 64 L16 65 L16;
+				L9:	sload 4;
+					bspush 20;
+					if_scmpeq L11;
+				L10:	sspush 26368;
+					invokestatic 16;		// javacard/framework/ISOException.throwIt(S)V
+				L11:	getfield_a_this 0;		// reference signature_test/SignatureTest.key_
+					aload_2;
+					sconst_5;
+					sload 4;
+					invokeinterface 4 12 4;		// javacard/security/HMACKey
+					goto L18;
+				L12:	aload_0;
+					aload_1;
+					aload_2;
+					sload 4;
+					sload_3;
+					invokespecial 19;		// signature_test/SignatureTest.processSignature(Ljavacard/framework/APDU;[BSB)V
+					goto L18;
+				L13:	aload_0;
+					aload_1;
+					aload_2;
+					sload 4;
+					sload_3;
+					invokespecial 20;		// signature_test/SignatureTest.processChecksum(Ljavacard/framework/APDU;[BSB)V
+					goto L18;
+				L14:	getfield_a_this 2;		// reference signature_test/SignatureTest.crc16_
+					aload_2;
+					sconst_5;
+					sload 4;
+					aload_2;
+					sconst_0;
+					invokevirtual 21;		// doFinal([BSS[BS)S
+					pop;
+					aload_2;
+					sconst_0;
+					invokestatic 22;		// javacard/framework/Util.getShort([BS)S
+					sspush -12740;
+					if_scmpeq L18;
+				L15:	sspush 27012;
+					invokestatic 16;		// javacard/framework/ISOException.throwIt(S)V
+					goto L18;
+				L16:	aload_0;
+					aload_1;
+					aload_2;
+					sload 4;
+					sload_3;
+					invokespecial 23;		// signature_test/SignatureTest.processDigest(Ljavacard/framework/APDU;[BSB)V
+					goto L18;
+				L17:	sspush 27904;
+					invokestatic 16;		// javacard/framework/ISOException.throwIt(S)V
+				L18:	return;
+		}
+
+		.method private processSignature(Ljavacard/framework/APDU;[BSB)V {
+			.stack 7;
+			.locals 2;
+
+			.descriptor	Ljavacard/framework/APDU;	0.10;
+
+				L0:	getfield_a_this 0;		// reference signature_test/SignatureTest.key_
+					invokeinterface 1 12 3;		// javacard/security/HMACKey
+					ifne L2;
+				L1:	sspush 27013;
+					invokestatic 16;		// javacard/framework/ISOException.throwIt(S)V
+				L2:	sload 4;
+					bspush 33;
+					if_scmpne L8;
+				L3:	getfield_a_this 1;		// reference signature_test/SignatureTest.signature_
+					getfield_a_this 0;		// reference signature_test/SignatureTest.key_
+					sconst_2;
+					invokevirtual 24;		// init(Ljavacard/security/Key;B)V
+					getfield_a_this 1;		// reference signature_test/SignatureTest.signature_
+					invokevirtual 25;		// getLength()S
+					sstore 5;
+					sload_3;
+					sload 5;
+					if_scmpge L5;
+				L4:	sspush 26368;
+					invokestatic 16;		// javacard/framework/ISOException.throwIt(S)V
+				L5:	sload_3;
+					sload 5;
+					ssub;
+					sstore 6;
+					getfield_a_this 1;		// reference signature_test/SignatureTest.signature_
+					aload_2;
+					sconst_5;
+					sload 6;
+					aload_2;
+					sconst_5;
+					sload 6;
+					sadd;
+					sload 5;
+					invokevirtual 26;		// verify([BSS[BSS)Z
+					ifne L7;
+				L6:	sspush 27012;
+					invokestatic 16;		// javacard/framework/ISOException.throwIt(S)V
+				L7:	return;
+				L8:	getfield_a_this 1;		// reference signature_test/SignatureTest.signature_
+					getfield_a_this 0;		// reference signature_test/SignatureTest.key_
+					sconst_1;
+					invokevirtual 24;		// init(Ljavacard/security/Key;B)V
+					sload_3;
+					sconst_1;
+					sshr;
+					sstore 5;
+					getfield_a_this 1;		// reference signature_test/SignatureTest.signature_
+					aload_2;
+					sconst_5;
+					sload 5;
+					invokevirtual 27;		// update([BSS)V
+					getfield_a_this 1;		// reference signature_test/SignatureTest.signature_
+					aload_2;
+					sconst_5;
+					sload 5;
+					sadd;
+					sload_3;
+					sload 5;
+					ssub;
+					aload_2;
+					sconst_0;
+					invokevirtual 28;		// sign([BSS[BS)S
+					sstore 6;
+					aload_1;
+					sconst_0;
+					sload 6;
+					invokevirtual 29;		// setOutgoingAndSend(SS)V
+					return;
+		}
+
+		.method private processChecksum(Ljavacard/framework/APDU;[BSB)V {
+			.stack 6;
+			.locals 6;
+
+			.descriptor	Ljavacard/framework/APDU;	0.10;
+
+				L0:	getfield_a_this 2;		// reference signature_test/SignatureTest.crc16_
+					astore 5;
+					sconst_2;
+					sstore 6;
+					sload 4;
+					bspush 49;
+					if_scmpne L2;
+				L1:	getfield_a_this 3;		// reference signature_test/SignatureTest.crc32_
+					astore 5;
+					sconst_4;
+					sstore 6;
+				L2:	sload_3;
+					sload 6;
+					if_scmpge L4;
+				L3:	sspush 26368;
+					invokestatic 16;		// javacard/framework/ISOException.throwIt(S)V
+				L4:	aload 5;
+					aload_2;
+					sconst_5;
+					sload 6;
+					invokevirtual 30;		// init([BSS)V
+					sconst_5;
+					sload 6;
+					sadd;
+					sstore 7;
+					sload_3;
+					sload 6;
+					ssub;
+					sstore 8;
+					sload 8;
+					sconst_1;
+					sshr;
+					sstore 9;
+					aload 5;
+					aload_2;
+					sload 7;
+					sload 9;
+					invokevirtual 31;		// update([BSS)V
+					aload 5;
+					aload_2;
+					sload 7;
+					sload 9;
+					sadd;
+					sload 8;
+					sload 9;
+					ssub;
+					aload_2;
+					sconst_0;
+					invokevirtual 21;		// doFinal([BSS[BS)S
+					sstore 10;
+					aload_1;
+					sconst_0;
+					sload 10;
+					invokevirtual 29;		// setOutgoingAndSend(SS)V
+					return;
+		}
+
+		.method private processDigest(Ljavacard/framework/APDU;[BSB)V {
+			.stack 7;
+			.locals 3;
+
+			.descriptor	Ljavacard/framework/APDU;	0.10;
+
+				L0:	sconst_5;
+					sstore 5;
+					sload 4;
+					bspush 64;
+					if_scmpne L4;
+				L1:	sload_3;
+					bspush 40;
+					if_scmpge L3;
+				L2:	sspush 26368;
+					invokestatic 16;		// javacard/framework/ISOException.throwIt(S)V
+				L3:	getfield_a_this 4;		// reference signature_test/SignatureTest.digest_
+					aload_2;
+					sload 5;
+					bspush 32;
+					aload_2;
+					sload 5;
+					bspush 32;
+					sadd;
+					bspush 8;
+					invokevirtual 32;		// setInitialDigest([BSS[BSS)V
+					sinc 5 40;
+					sinc 3 -40;
+					goto L5;
+				L4:	getfield_a_this 4;		// reference signature_test/SignatureTest.digest_
+					invokevirtual 33;		// reset()V
+				L5:	sload_3;
+					sconst_1;
+					sshr;
+					sstore 6;
+					getfield_a_this 4;		// reference signature_test/SignatureTest.digest_
+					aload_2;
+					sload 5;
+					sload 6;
+					invokevirtual 34;		// update([BSS)V
+					getfield_a_this 4;		// reference signature_test/SignatureTest.digest_
+					aload_2;
+					sload 5;
+					sload 6;
+					sadd;
+					sload_3;
+					sload 6;
+					ssub;
+					aload_2;
+					sconst_0;
+					invokevirtual 35;		// doFinal([BSS[BS)S
+					sstore 7;
+					aload_1;
+					sconst_0;
+					sload 7;
+					invokevirtual 29;		// setOutgoingAndSend(SS)V
+					return;
+		}
+
+	}
+
+}

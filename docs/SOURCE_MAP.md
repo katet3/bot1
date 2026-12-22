@@ -1,192 +1,36 @@
-# Каталог исходного кода
+# Карта исходников
 
-[Начало работы](../README.md) · [Руководства](README.md) · [SHA-256 исходников](source_snapshot.json)
+Вход в программу — [main.py](../main.py). Параметры и запись файлов находятся в [cli.py](../src/cli.py), пути по умолчанию — в [paths.py](../src/paths.py). Для вызова из Python используйте [pipeline.py](../src/pipeline.py).
 
-В проекте 126 файлов Python. В таблицах перечислены функции, классы и методы. Для тестов указаны классы и вспомогательные функции. Последняя колонка показывает переименования относительно исходной ревизии.
+| Что меняете | Где начать |
+| --- | --- |
+| Формат CAP, компоненты и байткод | [cap_decompile](../src/cap_decompile/README.md) |
+| Файлы экспорта EXP | [export_parser](../src/export_parser/README.md) |
+| Поиск имён и сигнатур | [symbol_resolver](../src/symbol_resolver/README.md) |
+| Реестр обработчиков | [JavaCardRegistry](../src/angr_integration/javacard_api/registry.py) |
+| Границы блоков и переходы | [cfg_generator](../src/cfg_generator/README.md) |
+| Проверки графа | [verification_engine](../src/verification_engine/README.md) |
+| Эффект инструкции на стек | [jcvm_ir](../src/jcvm_ir/README.md) |
+| Аргументы блоков и временные значения | [stackless_ir](../src/stackless_ir/README.md) |
+| Символы, типы и операции Soot | [soot_ir](../src/soot_ir/README.md) |
+| Создание объектов pysoot | [pysoot_adapter](../src/pysoot_adapter/README.md) |
+| Загрузка, вызовы и память | [angr_integration](../src/angr_integration/README.md) |
+| Поиск `catch` и раскрутка стека | [exceptions.py](../src/angr_integration/execution/exceptions.py) |
+| Классы и методы Java Card | [javacard_api](../src/angr_integration/javacard_api/README.md) |
 
-## [Конвейер и командная строка](modules/main.md)
+## Обновление своих скриптов
 
-| Файл | Определения | Переименования |
-| --- | --- | --- |
-| [main.py](../main.py) | Запуск `src.cli.main()` | — |
-| [src/__init__.py](../src/__init__.py) | Инициализация пакета | — |
-| [src/cli.py](../src/cli.py) | `exportIrMethods()`, `exportSootIr()`, `exportCfgs()`, `printDebugOutput()`, `parseArguments()`, `main()` | `export_ir_methods()` → `exportIrMethods()`<br>`export_soot_ir()` → `exportSootIr()`<br>`export_cfgs()` → `exportCfgs()`<br>`print_debug_output()` → `printDebugOutput()`<br>`parse_args()` → `parseArguments()` |
-| [src/paths.py](../src/paths.py) | Каталоги проекта и входные файлы по умолчанию | — |
-| [src/pipeline.py](../src/pipeline.py) | `loadCap()`, `extractMethods()`, `buildCfgs()`, `verifyMethods()`, `buildJcvmIr()`, `buildJvmLikeIr()`, `loadSymbols()`, `buildSootIr()`, `buildPysootModel()`, `ProgramStages`, `buildProgramStages()`, `buildAdaptedProgram()`, `loadAngrProgram()` | `load_cap()` → `loadCap()`<br>`extract_methods()` → `extractMethods()`<br>`build_cfgs()` → `buildCfgs()`<br>`verify_methods()` → `verifyMethods()`<br>`build_jcvm_ir()` → `buildJcvmIr()`<br>`build_jvm_like_ir()` → `buildJvmLikeIr()`<br>`load_symbols()` → `loadSymbols()`<br>`build_soot_ir()` → `buildSootIr()`<br>`build_pysoot_model()` → `buildPysootModel()`<br>`load_angr_program()` → `loadAngrProgram()` |
+В импортах используйте префикс `src.`. [Таблица переименований](renames.csv) позволяет найти прежнее имя, замену и файл.
 
-## [cap_decompile](modules/cap_decompile.md)
+| Раньше | Сейчас |
+| --- | --- |
+| `main.load_cap(path)` | `src.pipeline.loadCap(path)` |
+| `CAPFile.to_model()` | `CAPFile.toModel()` возвращает список `MethodInput` |
+| `CAPFile.import_componet` | `CAPFile.import_component` |
+| `CFGGenerator().build(method)` | `src.cfg_generator.builder.buildCfg(method)` |
+| `main.verify_methods(methods)` | `src.pipeline.verifyMethods(methods, cfgs)`. Готовые графы можно опустить. |
+| `JavaCardSession.prepare_command(...)` | `JavaCardSession.prepareCommand(...)` |
 
-| Файл | Определения | Переименования |
-| --- | --- | --- |
-| [src/cap_decompile/__init__.py](../src/cap_decompile/__init__.py) | Инициализация пакета | — |
-| [src/cap_decompile/components/applet.py](../src/cap_decompile/components/applet.py) | `AppletInfo`, `AppletComponent`, `AppletComponent.parseFromBytes()` | `AppletComponent.parse_from_bytes()` → `AppletComponent.parseFromBytes()` |
-| [src/cap_decompile/components/base.py](../src/cap_decompile/components/base.py) | `CAPComponent` | — |
-| [src/cap_decompile/components/binary_reader.py](../src/cap_decompile/components/binary_reader.py) | `BinaryParseError`, `requireRange()`, `BinaryReader`, `BinaryReader.readUnsignedByte()`, `BinaryReader.readUnsignedShort()`, `BinaryReader.readUnsignedInt()`, `BinaryReader.readBytes()`, `BinaryReader.remaining()`, `BinaryReader.tell()`, `BinaryReader.seek()`, `BinaryReader.skip()` | `require_range()` → `requireRange()`<br>`BinaryReader.read_u1()` → `BinaryReader.readUnsignedByte()`<br>`BinaryReader.read_u2()` → `BinaryReader.readUnsignedShort()`<br>`BinaryReader.read_u4()` → `BinaryReader.readUnsignedInt()`<br>`BinaryReader.read_bytes()` → `BinaryReader.readBytes()` |
-| [src/cap_decompile/components/class_component.py](../src/cap_decompile/components/class_component.py) | `ClassRef`, `readClassReference()`, `TypeDescriptor`, `parseTypeDescriptor()`, `InterfaceInfo`, `parseInterfaceInfo()`, `ImplementedInterfaceInfo`, `parseImplementedInterface()`, `RemoteMethodInfo`, `RemoteInterfaceInfo`, `parseRemoteInterfaceInfo()`, `ClassInfo`, `parseClassInfo()`, `ClassComponent`, `ClassComponent.parseFromBytes()` | `parse_class_ref()` → `readClassReference()`<br>`parse_type_descriptor()` → `parseTypeDescriptor()`<br>`parse_interface_info()` → `parseInterfaceInfo()`<br>`parse_implemented_interface()` → `parseImplementedInterface()`<br>`parse_remote_interface_info()` → `parseRemoteInterfaceInfo()`<br>`parse_class_info()` → `parseClassInfo()`<br>`ClassComponent.parse_from_bytes()` → `ClassComponent.parseFromBytes()` |
-| [src/cap_decompile/components/constant_pool.py](../src/cap_decompile/components/constant_pool.py) | `ConstantPoolEntry`, `ConstantClassReference`, `parseClassReference()`, `ConstantFieldOrMethodRef`, `parseFieldOrMethod()`, `ConstantStaticRef`, `parseStaticRef()`, `ConstantPoolComponent`, `ConstantPoolComponent.parseFromBytes()` | `CPInfo` → `ConstantPoolEntry`<br>`ConstantClassref` → `ConstantClassReference`<br>`parse_classref()` → `parseClassReference()`<br>`parse_field_or_method()` → `parseFieldOrMethod()`<br>`parse_static_ref()` → `parseStaticRef()`<br>`ConstantPoolComponent.parse_from_bytes()` → `ConstantPoolComponent.parseFromBytes()` |
-| [src/cap_decompile/components/descriptor.py](../src/cap_decompile/components/descriptor.py) | `FieldRef`, `FieldDescriptorInfo`, `MethodDescriptorInfo`, `ClassDescriptorInfo`, `TypeDescriptorInfo`, `DescriptorComponent`, `DescriptorComponent.parseFromBytes()`, `DescriptorComponent._parseClassDescriptor()`, `DescriptorComponent._parseFieldDescriptor()`, `DescriptorComponent._parseMethodDescriptor()`, `DescriptorComponent._parseTypeDescriptor()` | `DescriptorComponent.parse_from_bytes()` → `DescriptorComponent.parseFromBytes()`<br>`DescriptorComponent._parse_class_descriptor()` → `DescriptorComponent._parseClassDescriptor()`<br>`DescriptorComponent._parse_field_descriptor()` → `DescriptorComponent._parseFieldDescriptor()`<br>`DescriptorComponent._parse_method_descriptor()` → `DescriptorComponent._parseMethodDescriptor()`<br>`DescriptorComponent._parse_type_descriptor()` → `DescriptorComponent._parseTypeDescriptor()` |
-| [src/cap_decompile/components/directory.py](../src/cap_decompile/components/directory.py) | `StaticFieldSizeInfo`, `CustomComponentInfo`, `DirectoryComponent`, `DirectoryComponent.parseFromBytes()` | `DirectoryComponent.parse_from_bytes()` → `DirectoryComponent.parseFromBytes()` |
-| [src/cap_decompile/components/header.py](../src/cap_decompile/components/header.py) | `CAPVersion`, `CAPVersion.major()`, `CAPVersion.minor()`, `CAPVersion.fromNumbers()`, `PackageInfo`, `HeaderComponent`, `HeaderComponent.parseFromBytes()` | `CAPVersion.from_numbers()` → `CAPVersion.fromNumbers()`<br>`HeaderComponent.parse_from_bytes()` → `HeaderComponent.parseFromBytes()` |
-| [src/cap_decompile/components/import_component.py](../src/cap_decompile/components/import_component.py) | `ImportComponent`, `ImportComponent.parseFromBytes()` | `ImportComponent.parse_from_bytes()` → `ImportComponent.parseFromBytes()` |
-| [src/cap_decompile/components/method_component.py](../src/cap_decompile/components/method_component.py) | `ExceptionHandlerInfo`, `MethodHeaderInfo`, `ExtendedMethodHeaderInfo`, `MethodInfo`, `MethodComponent`, `MethodComponent.parseFromBytes()`, `MethodComponent.linkWithDescriptor()`, `MethodComponent._parseMethodHeader()` | `MethodComponent.parse_from_bytes()` → `MethodComponent.parseFromBytes()`<br>`MethodComponent.link_with_descriptor()` → `MethodComponent.linkWithDescriptor()`<br>`MethodComponent._parse_method_header()` → `MethodComponent._parseMethodHeader()` |
-| [src/cap_decompile/components/reference_location.py](../src/cap_decompile/components/reference_location.py) | `ReferenceLocationComponent`, `ReferenceLocationComponent.parseFromBytes()` | `ReferenceLocationComponent.parse_from_bytes()` → `ReferenceLocationComponent.parseFromBytes()` |
-| [src/cap_decompile/components/static_field.py](../src/cap_decompile/components/static_field.py) | `ArrayInitInfo`, `StaticFieldComponent`, `StaticFieldComponent.parseFromBytes()` | `StaticFieldComponent.parse_from_bytes()` → `StaticFieldComponent.parseFromBytes()` |
-| [src/cap_decompile/container/cap_container.py](../src/cap_decompile/container/cap_container.py) | `CAPContainer`, `CAPContainer.load()`, `CAPContainer._selectComponents()`, `CAPContainer._validate()`, `CAPContainer.getComponent()`, `CAPContainer.getOptionalComponent()` | `CAPContainer._select_components()` → `CAPContainer._selectComponents()`<br>`CAPContainer.get_component()` → `CAPContainer.getComponent()`<br>`CAPContainer.get_optional_component()` → `CAPContainer.getOptionalComponent()` |
-| [src/cap_decompile/container/zip_reader.py](../src/cap_decompile/container/zip_reader.py) | `ZipLimits`, `ZipReader`, `ZipReader._validateName()`, `ZipReader._index()`, `ZipReader._openIndex()`, `ZipReader._readMember()`, `ZipReader.listFiles()`, `ZipReader.readSelected()`, `ZipReader.readFile()`, `ZipReader.readAll()` | `ZipReader._validate_name()` → `ZipReader._validateName()`<br>`ZipReader._open_index()` → `ZipReader._openIndex()`<br>`ZipReader._read_member()` → `ZipReader._readMember()`<br>`ZipReader.list_files()` → `ZipReader.listFiles()`<br>`ZipReader.read_selected()` → `ZipReader.readSelected()`<br>`ZipReader.read_file()` → `ZipReader.readFile()`<br>`ZipReader.read_all()` → `ZipReader.readAll()` |
-| [src/cap_decompile/model/cap_file.py](../src/cap_decompile/model/cap_file.py) | `CAPFile`, `CAPFile.validate()`, `CAPFile.link()`, `CAPFile.toModel()`, `CAPFileBuilder`, `CAPFileBuilder.build()` | `CAPFile.to_model()` → `CAPFile.toModel()`<br>`import_componet` → `import_component` |
-| [src/cap_decompile/model/method_info.py](../src/cap_decompile/model/method_info.py) | `Instruction`, `readUnsignedByte()`, `readSignedByte()`, `readUnsignedShort()`, `readSignedShort()`, `readUnsignedInt()`, `readSignedInt()`, `_switchHeader()`, `_parseTableSwitch()`, `parseShortTableSwitch()`, `parseIntTableSwitch()`, `_parseLookupSwitch()`, `parseShortLookupSwitch()`, `parseIntLookupSwitch()`, `parseBytecode()` | `read_u1()` → `readUnsignedByte()`<br>`read_s1()` → `readSignedByte()`<br>`read_u2()` → `readUnsignedShort()`<br>`read_s2()` → `readSignedShort()`<br>`read_u4()` → `readUnsignedInt()`<br>`read_s4()` → `readSignedInt()`<br>`_switch_header()` → `_switchHeader()`<br>`_parse_tableswitch()` → `_parseTableSwitch()`<br>`parse_stableswitch()` → `parseShortTableSwitch()`<br>`parse_itableswitch()` → `parseIntTableSwitch()`<br>`_parse_lookupswitch()` → `_parseLookupSwitch()`<br>`parse_slookupswitch()` → `parseShortLookupSwitch()`<br>`parse_ilookupswitch()` → `parseIntLookupSwitch()`<br>`parse_bytecode()` → `parseBytecode()` |
+Для новых функций используйте `camelCase`, для типов — `PascalCase`, для переменных и параметров — `snake_case`. У полей классов есть конечное подчёркивание, у полей `dataclass` его нет. Сохраняйте имена, которые требуют Python, angr, CLE и unittest.
 
-## [cfg_generator](modules/cfg_generator.md)
-
-| Файл | Определения | Переименования |
-| --- | --- | --- |
-| [src/cfg_generator/__init__.py](../src/cfg_generator/__init__.py) | Инициализация пакета | — |
-| [src/cfg_generator/analysis/block_splitter.py](../src/cfg_generator/analysis/block_splitter.py) | `splitBasicBlocks()`, `_buildBlock()` | `split_basic_blocks()` → `splitBasicBlocks()`<br>`_build_block()` → `_buildBlock()` |
-| [src/cfg_generator/analysis/edge_builder.py](../src/cfg_generator/analysis/edge_builder.py) | `buildEdges()` | `build_edges()` → `buildEdges()` |
-| [src/cfg_generator/analysis/exception_edges.py](../src/cfg_generator/analysis/exception_edges.py) | `buildExceptionEdges()` | `build_exception_edges()` → `buildExceptionEdges()` |
-| [src/cfg_generator/analysis/handlers.py](../src/cfg_generator/analysis/handlers.py) | `ExceptionRegion`, `methodBytecodeSize()`, `validatedExceptionRegions()` | `validated_exception_regions()` → `validatedExceptionRegions()` |
-| [src/cfg_generator/analysis/leaders.py](../src/cfg_generator/analysis/leaders.py) | `findLeaders()` | `find_leaders()` → `findLeaders()` |
-| [src/cfg_generator/builder.py](../src/cfg_generator/builder.py) | `buildCfg()` | `build_cfg()` → `buildCfg()`<br>`CFGGenerator.build()` → `buildCfg()` |
-| [src/cfg_generator/model/basic_block.py](../src/cfg_generator/model/basic_block.py) | `BasicBlock` | — |
-| [src/cfg_generator/model/cfg.py](../src/cfg_generator/model/cfg.py) | `CFG` | — |
-| [src/cfg_generator/model/edge.py](../src/cfg_generator/model/edge.py) | `EdgeType`, `CFGEdge` | — |
-| [src/cfg_generator/utils/instruction_utils.py](../src/cfg_generator/utils/instruction_utils.py) | `isConditionalBranch()`, `isUnconditionalBranch()`, `isSwitch()`, `isReturn()`, `isThrow()`, `isTerminator()`, `rejectUnsupportedControlFlow()`, `switchTargets()` | `is_conditional_branch()` → `isConditionalBranch()`<br>`is_unconditional_branch()` → `isUnconditionalBranch()`<br>`is_switch()` → `isSwitch()`<br>`is_return()` → `isReturn()`<br>`is_throw()` → `isThrow()`<br>`is_terminator()` → `isTerminator()`<br>`reject_unsupported_control_flow()` → `rejectUnsupportedControlFlow()` |
-| [src/cfg_generator/visualization/ascii_exporter.py](../src/cfg_generator/visualization/ascii_exporter.py) | `ASCIIExporter`, `ASCIIExporter.export()` | — |
-| [src/cfg_generator/visualization/dot_exporter.py](../src/cfg_generator/visualization/dot_exporter.py) | `DotExporter`, `DotExporter.export()` | — |
-
-## [verification_engine](modules/verification_engine.md)
-
-| Файл | Определения | Переименования |
-| --- | --- | --- |
-| [src/verification_engine/__init__.py](../src/verification_engine/__init__.py) | Инициализация пакета | — |
-| [src/verification_engine/engine/rule_base.py](../src/verification_engine/engine/rule_base.py) | `Rule`, `Rule.check()` | — |
-| [src/verification_engine/engine/rule_context.py](../src/verification_engine/engine/rule_context.py) | `RuleContext` | — |
-| [src/verification_engine/engine/rule_engine.py](../src/verification_engine/engine/rule_engine.py) | `RuleEngine`, `RuleEngine.run()`, `RuleEngine._buildContext()` | `RuleEngine._build_context()` → `RuleEngine._buildContext()` |
-| [src/verification_engine/model/verification_error.py](../src/verification_engine/model/verification_error.py) | `VerificationError` | — |
-| [src/verification_engine/model/verification_report.py](../src/verification_engine/model/verification_report.py) | `VerificationReport`, `VerificationReport.addError()`, `VerificationReport.extend()`, `VerificationReport.merge()`, `VerificationReport.hasErrors()`, `VerificationReport.summary()`, `VerificationReport.toText()` | `VerificationReport.add_error()` → `VerificationReport.addError()`<br>`VerificationReport.has_errors()` → `VerificationReport.hasErrors()`<br>`VerificationReport.to_text()` → `VerificationReport.toText()` |
-| [src/verification_engine/rules/block/empty_block_rule.py](../src/verification_engine/rules/block/empty_block_rule.py) | `EmptyBlockRule`, `EmptyBlockRule.check()` | — |
-| [src/verification_engine/rules/consistency/successor_rule.py](../src/verification_engine/rules/consistency/successor_rule.py) | `SuccessorConsistencyRule`, `SuccessorConsistencyRule.check()` | — |
-| [src/verification_engine/rules/edge/edge_target_rule.py](../src/verification_engine/rules/edge/edge_target_rule.py) | `EdgeTargetRule`, `EdgeTargetRule.check()` | — |
-| [src/verification_engine/rules/graph/reachability_rule.py](../src/verification_engine/rules/graph/reachability_rule.py) | `ReachabilityRule`, `ReachabilityRule.check()` | — |
-| [src/verification_engine/verifier.py](../src/verification_engine/verifier.py) | `Verifier`, `Verifier.verify()`, `Verifier.verifyGraph()` | — |
-
-## [jcvm_ir](modules/jcvm_ir.md)
-
-| Файл | Определения | Переименования |
-| --- | --- | --- |
-| [src/jcvm_ir/__init__.py](../src/jcvm_ir/__init__.py) | Инициализация пакета | — |
-| [src/jcvm_ir/adapter.py](../src/jcvm_ir/adapter.py) | `MethodInput`, `methodsFromCap()` | `methods_from_cap()` → `methodsFromCap()` |
-| [src/jcvm_ir/builder.py](../src/jcvm_ir/builder.py) | `IRBuilder`, `IRBuilder.build()`, `IRBuilder._lowerInstructions()`, `IRBuilder._buildBlocks()`, `IRBuilder._buildEdges()`, `IRBuilder._checkCfg()`, `IRBuilder._verifyStacks()` | `IRBuilder._check_cfg()` → `IRBuilder._checkCfg()`<br>`IRBuilder._verify_stacks()` → `IRBuilder._verifyStacks()` |
-| [src/jcvm_ir/lowering.py](../src/jcvm_ir/lowering.py) | `lower()` | — |
-| [src/jcvm_ir/model.py](../src/jcvm_ir/model.py) | `IRValidationError`, `Type`, `Type.stack_kind()`, `Type.slots()`, `Signature`, `Reference`, `Op`, `Operation`, `Handler`, `Edge`, `Block`, `MethodIR`, `MethodIR.toJson()`, `MethodIR.toText()` | `MethodIR.to_json()` → `MethodIR.toJson()`<br>`MethodIR.to_text()` → `MethodIR.toText()` |
-| [src/jcvm_ir/resolver.py](../src/jcvm_ir/resolver.py) | `DescriptorTypes`, `DescriptorTypes.get()`, `DescriptorTypes.signature()`, `ReferenceResolver`, `ReferenceResolver.resolve()`, `ReferenceResolver.classType()`, `ReferenceResolver.resolveInterface()` | `ReferenceResolver.class_type()` → `ReferenceResolver.classType()`<br>`ReferenceResolver.resolve_interface()` → `ReferenceResolver.resolveInterface()` |
-
-## [jvm_like_ir](modules/jvm_like_ir.md)
-
-| Файл | Определения | Переименования |
-| --- | --- | --- |
-| [src/jvm_like_ir/__init__.py](../src/jvm_like_ir/__init__.py) | Инициализация пакета | — |
-| [src/jvm_like_ir/__main__.py](../src/jvm_like_ir/__main__.py) | `main()` | — |
-| [src/jvm_like_ir/builder.py](../src/jvm_like_ir/builder.py) | `JVMLikeIRBuilder`, `JVMLikeIRBuilder.build()`, `JVMLikeIRBuilder._arguments()`, `JVMLikeIRBuilder._block()`, `JVMLikeIRBuilder._checkTargets()` | `JVMLikeIRBuilder._check_targets()` → `JVMLikeIRBuilder._checkTargets()` |
-| [src/jvm_like_ir/model.py](../src/jvm_like_ir/model.py) | `LoweringError`, `ValueType`, `ValueType.bits()`, `ValueType.slots()`, `ValueType.of()`, `Value`, `Constant`, `Argument`, `Statement`, `Terminator`, `Edge`, `Block`, `Method`, `Method.toJson()`, `Method.toText()`, `Method.validate()` | `Method.to_json()` → `Method.toJson()`<br>`Method.to_text()` → `Method.toText()` |
-| [src/jvm_like_ir/text.py](../src/jvm_like_ir/text.py) | `operand()`, `reference()`, `formatStatement()`, `formatMethod()` | `format_statement()` → `formatStatement()`<br>`format_method()` → `formatMethod()` |
-| [src/jvm_like_ir/validation.py](../src/jvm_like_ir/validation.py) | `require()`, `_validateOperand()`, `validate()`, `_statementTypes()`, `_store()`, `_validateLocals()` | `_statement_types()` → `_statementTypes()`<br>`_validate_locals()` → `_validateLocals()` |
-
-## [soot_ir](modules/soot_ir.md)
-
-| Файл | Определения | Переименования |
-| --- | --- | --- |
-| [src/soot_ir/__init__.py](../src/soot_ir/__init__.py) | Инициализация пакета | — |
-| [src/soot_ir/__main__.py](../src/soot_ir/__main__.py) | `main()` | — |
-| [src/soot_ir/builder.py](../src/soot_ir/builder.py) | `SootIRBuilder`, `SootIRBuilder.build()`, `SootIRBuilder.buildProgram()`, `MethodBuilder`, `MethodBuilder.error()`, `MethodBuilder.mark()`, `MethodBuilder.fresh()`, `MethodBuilder.freshMark()`, `MethodBuilder.local()`, `MethodBuilder.constant()`, `MethodBuilder.emit()`, `MethodBuilder.assign()`, `MethodBuilder.cast()`, `MethodBuilder.intValue()`, `MethodBuilder.narrow()`, `MethodBuilder.declared()`, `MethodBuilder.slot()`, `MethodBuilder.operand()`, `MethodBuilder.result()`, `MethodBuilder.finishNumeric()`, `MethodBuilder.checkArity()`, `MethodBuilder.lowerStatement()`, `MethodBuilder.prepareParameters()`, `MethodBuilder.prepareEdges()`, `MethodBuilder.normalEdges()`, `MethodBuilder.lowerTerminator()`, `MethodBuilder.prologue()`, `MethodBuilder.collectTraps()`, `MethodBuilder.edgeBridges()`, `MethodBuilder.exceptionBridges()`, `MethodBuilder.build()`, `backendFeatures()`, `makeBlocks()` | `SootIRBuilder.build_program()` → `SootIRBuilder.buildProgram()`<br>`_MethodBuilder` → `MethodBuilder`<br>`_MethodBuilder.error()` → `MethodBuilder.error()`<br>`_MethodBuilder.mark()` → `MethodBuilder.mark()`<br>`_MethodBuilder.fresh()` → `MethodBuilder.fresh()`<br>`_MethodBuilder.fresh_mark()` → `MethodBuilder.freshMark()`<br>`_MethodBuilder.local()` → `MethodBuilder.local()`<br>`_MethodBuilder.constant()` → `MethodBuilder.constant()`<br>`_MethodBuilder.emit()` → `MethodBuilder.emit()`<br>`_MethodBuilder.assign()` → `MethodBuilder.assign()`<br>`_MethodBuilder.cast()` → `MethodBuilder.cast()`<br>`_MethodBuilder.int_value()` → `MethodBuilder.intValue()`<br>`_MethodBuilder.narrow()` → `MethodBuilder.narrow()`<br>`_MethodBuilder.declared()` → `MethodBuilder.declared()`<br>`_MethodBuilder.slot()` → `MethodBuilder.slot()`<br>`_MethodBuilder.operand()` → `MethodBuilder.operand()`<br>`_MethodBuilder.result()` → `MethodBuilder.result()`<br>`_MethodBuilder.finish_numeric()` → `MethodBuilder.finishNumeric()`<br>`_MethodBuilder.check_arity()` → `MethodBuilder.checkArity()`<br>`_MethodBuilder.lower_statement()` → `MethodBuilder.lowerStatement()`<br>`_MethodBuilder.prepare_parameters()` → `MethodBuilder.prepareParameters()`<br>`_MethodBuilder.prepare_edges()` → `MethodBuilder.prepareEdges()`<br>`_MethodBuilder.normal_edges()` → `MethodBuilder.normalEdges()`<br>`_MethodBuilder.lower_terminator()` → `MethodBuilder.lowerTerminator()`<br>`_MethodBuilder.prologue()` → `MethodBuilder.prologue()`<br>`_MethodBuilder.collect_traps()` → `MethodBuilder.collectTraps()`<br>`_MethodBuilder.edge_bridges()` → `MethodBuilder.edgeBridges()`<br>`_MethodBuilder.exception_bridges()` → `MethodBuilder.exceptionBridges()`<br>`_MethodBuilder.build()` → `MethodBuilder.build()`<br>`backend_features()` → `backendFeatures()`<br>`make_blocks()` → `makeBlocks()` |
-| [src/soot_ir/input.py](../src/soot_ir/input.py) | `LoweringError`, `plain()`, `readMethod()`, `kind()`, `stackKind()`, `operationName()`, `terminatorKind()` | `read_method()` → `readMethod()`<br>`stack_kind()` → `stackKind()`<br>`op_name()` → `operationName()`<br>`terminator_kind()` → `terminatorKind()` |
-| [src/soot_ir/model.py](../src/soot_ir/model.py) | `Local`, `Value`, `MethodRef`, `MethodRef.signature()`, `FieldRef`, `FieldRef.signature()`, `Expr`, `Unit`, `Block`, `Trap`, `Method`, `Method.toJson()`, `Method.toText()`, `Method.validate()`, `Program`, `Program.toJson()`, `Program.requireResolvedSymbols()` | `Method.to_json()` → `Method.toJson()`<br>`Method.to_text()` → `Method.toText()`<br>`Program.to_json()` → `Program.toJson()`<br>`Program.require_resolved_symbols()` → `Program.requireResolvedSymbols()` |
-| [src/soot_ir/reference_types.py](../src/soot_ir/reference_types.py) | `inferReferenceTypes()` | `infer_reference_types()` → `inferReferenceTypes()` |
-| [src/soot_ir/source_validation.py](../src/soot_ir/source_validation.py) | `validateSource()` | `validate_source()` → `validateSource()` |
-| [src/soot_ir/symbols.py](../src/soot_ir/symbols.py) | `packageKey()`, `referenceKey()`, `SymbolTable`, `SymbolTable.fromDict()`, `SymbolTable.className()`, `SymbolTable.referenceClass()`, `SymbolTable.typeName()`, `SymbolTable.register()`, `SymbolTable.methodReference()`, `SymbolTable.fieldReference()`, `SymbolTable.catchType()` | `package_key()` → `packageKey()`<br>`reference_key()` → `referenceKey()`<br>`SymbolTable.from_dict()` → `SymbolTable.fromDict()`<br>`SymbolTable.class_name()` → `SymbolTable.className()`<br>`SymbolTable.reference_class()` → `SymbolTable.referenceClass()`<br>`SymbolTable.type_name()` → `SymbolTable.typeName()`<br>`SymbolTable.method_ref()` → `SymbolTable.methodReference()`<br>`SymbolTable.field_ref()` → `SymbolTable.fieldReference()`<br>`SymbolTable.catch_type()` → `SymbolTable.catchType()` |
-| [src/soot_ir/text.py](../src/soot_ir/text.py) | `render()`, `renderExpression()`, `methodText()` | `method_text()` → `methodText()` |
-| [src/soot_ir/validation.py](../src/soot_ir/validation.py) | `validate()` | — |
-
-## [pysoot_adapter](modules/pysoot_adapter.md)
-
-| Файл | Определения | Переименования |
-| --- | --- | --- |
-| [src/pysoot_adapter/__init__.py](../src/pysoot_adapter/__init__.py) | Инициализация пакета | — |
-| [src/pysoot_adapter/backend.py](../src/pysoot_adapter/backend.py) | `loadBackend()` | `load_backend()` → `loadBackend()` |
-| [src/pysoot_adapter/builder.py](../src/pysoot_adapter/builder.py) | `PySootAdapter`, `PySootAdapter.build()`, `ProgramBuilder`, `ProgramBuilder.error()`, `ProgramBuilder.methodReference()`, `ProgramBuilder.fieldReference()`, `ProgramBuilder.value()`, `ProgramBuilder.statement()`, `ProgramBuilder.convertMethod()`, `ProgramBuilder.build()` | `_ProgramBuilder` → `ProgramBuilder`<br>`_ProgramBuilder.error()` → `ProgramBuilder.error()`<br>`_ProgramBuilder.method_ref()` → `ProgramBuilder.methodReference()`<br>`_ProgramBuilder.field_ref()` → `ProgramBuilder.fieldReference()`<br>`_ProgramBuilder.value()` → `ProgramBuilder.value()`<br>`_ProgramBuilder.statement()` → `ProgramBuilder.statement()`<br>`_ProgramBuilder.convert_method()` → `ProgramBuilder.convertMethod()`<br>`_ProgramBuilder.build()` → `ProgramBuilder.build()` |
-| [src/pysoot_adapter/cap_metadata.py](../src/pysoot_adapter/cap_metadata.py) | `_accessFlags()`, `metadataFromCap()` | `_attrs()` → `_accessFlags()`<br>`metadata_from_cap()` → `metadataFromCap()` |
-| [src/pysoot_adapter/errors.py](../src/pysoot_adapter/errors.py) | `AdapterError`, `DependencyError` | — |
-| [src/pysoot_adapter/metadata.py](../src/pysoot_adapter/metadata.py) | `FieldMetadata`, `MethodMetadata`, `ClassMetadata`, `AppletMetadata`, `ProgramMetadata` | — |
-| [src/pysoot_adapter/model.py](../src/pysoot_adapter/model.py) | `MethodDetails`, `_node()`, `AdaptedProgram`, `AdaptedProgram.required_backend_features()`, `AdaptedProgram.requireResolvedSymbols()`, `AdaptedProgram.requireBackendFeatures()`, `AdaptedProgram.methodToDict()`, `AdaptedProgram.toDict()`, `AdaptedProgram.toJson()`, `AdaptedProgram.methodToText()`, `AdaptedProgram.export()` | `AdaptedProgram.require_resolved_symbols()` → `AdaptedProgram.requireResolvedSymbols()`<br>`AdaptedProgram.require_backend_features()` → `AdaptedProgram.requireBackendFeatures()`<br>`AdaptedProgram.method_to_dict()` → `AdaptedProgram.methodToDict()`<br>`AdaptedProgram.to_dict()` → `AdaptedProgram.toDict()`<br>`AdaptedProgram.to_json()` → `AdaptedProgram.toJson()`<br>`AdaptedProgram.method_to_text()` → `AdaptedProgram.methodToText()` |
-
-## [angr_integration](modules/angr_integration.md)
-
-| Файл | Определения | Переименования |
-| --- | --- | --- |
-| [src/angr_integration/__init__.py](../src/angr_integration/__init__.py) | Инициализация пакета | — |
-| [src/angr_integration/backend.py](../src/angr_integration/backend.py) | `CAPSootBackend` | — |
-| [src/angr_integration/calls.py](../src/angr_integration/calls.py) | `CallTarget`, `invocationMode()`, `CallResolver`, `CallResolver.resolve()`, `CallResolver.potentialTargets()` | `invocation_mode()` → `invocationMode()`<br>`CallResolver.potential_targets()` → `CallResolver.potentialTargets()` |
-| [src/angr_integration/dependencies.py](../src/angr_integration/dependencies.py) | `loadDependencies()` | `load_dependencies()` → `loadDependencies()` |
-| [src/angr_integration/errors.py](../src/angr_integration/errors.py) | `LoaderError`, `DependencyError`, `ExecutionNotReady`, `HeapError` | — |
-| [src/angr_integration/heap.py](../src/angr_integration/heap.py) | `HeapReference`, `HeapArray`, `CAPHeap`, `CAPHeap.copy()`, `CAPHeap.merge()`, `CAPHeap.widen()`, `CAPHeap._require()`, `CAPHeap.default()`, `CAPHeap.validateReference()`, `CAPHeap.normalize()`, `CAPHeap.newObject()`, `CAPHeap._fieldKey()`, `CAPHeap.readField()`, `CAPHeap.writeField()`, `CAPHeap._checkAllocation()`, `CAPHeap._checkStoredReference()`, `CAPHeap._int32()`, `CAPHeap.newArray()`, `CAPHeap._array()`, `CAPHeap.arrayLength()`, `CAPHeap._index()`, `CAPHeap.readArray()`, `CAPHeap.writeArray()`, `CAPHeap.readSlice()`, `CAPHeap.writeSlice()`, `CAPHeap.transactionSnapshot()`, `CAPHeap.restoreTransaction()`, `CAPHeap.castReference()` | `_Array` → `HeapArray`<br>`CAPHeap.validate_reference()` → `CAPHeap.validateReference()`<br>`CAPHeap.new_object()` → `CAPHeap.newObject()`<br>`CAPHeap._field_key()` → `CAPHeap._fieldKey()`<br>`CAPHeap.read_field()` → `CAPHeap.readField()`<br>`CAPHeap.write_field()` → `CAPHeap.writeField()`<br>`CAPHeap._check_allocation()` → `CAPHeap._checkAllocation()`<br>`CAPHeap._check_stored_reference()` → `CAPHeap._checkStoredReference()`<br>`CAPHeap.new_array()` → `CAPHeap.newArray()`<br>`CAPHeap.array_length()` → `CAPHeap.arrayLength()`<br>`CAPHeap.read_array()` → `CAPHeap.readArray()`<br>`CAPHeap.write_array()` → `CAPHeap.writeArray()`<br>`CAPHeap.read_slice()` → `CAPHeap.readSlice()`<br>`CAPHeap.write_slice()` → `CAPHeap.writeSlice()`<br>`CAPHeap.transaction_snapshot()` → `CAPHeap.transactionSnapshot()`<br>`CAPHeap.restore_transaction()` → `CAPHeap.restoreTransaction()`<br>`CAPHeap.cast_reference()` → `CAPHeap.castReference()` |
-| [src/angr_integration/heap_types.py](../src/angr_integration/heap_types.py) | `isReferenceType()`, `isValueType()`, `HeapSchema`, `HeapSchema.lineage()`, `HeapSchema.allocationFields()`, `HeapSchema.field()`, `HeapSchema.assignable()` | `is_reference_type()` → `isReferenceType()`<br>`is_value_type()` → `isValueType()`<br>`HeapSchema.allocation_fields()` → `HeapSchema.allocationFields()` |
-| [src/angr_integration/index.py](../src/angr_integration/index.py) | `SourceLocation`, `SourceLocation.toDict()`, `MethodIndex`, `MethodIndex.method()`, `MethodIndex.keyForDescriptor()`, `MethodIndex.entry()`, `MethodIndex.address()`, `MethodIndex.atLabel()`, `MethodIndex.atOffset()`, `MethodIndex.source()` | `SourceLocation.to_dict()` → `SourceLocation.toDict()`<br>`MethodIndex.key_for_descriptor()` → `MethodIndex.keyForDescriptor()`<br>`MethodIndex.at_label()` → `MethodIndex.atLabel()`<br>`MethodIndex.at_offset()` → `MethodIndex.atOffset()` |
-| [src/angr_integration/javacard_api.py](../src/angr_integration/javacard_api.py) | `ISOExit`, `APIModel`, `DESKeyState`, `CipherState`, `JavaCardState`, `JavaCardState.copy()`, `JavaCardState.merge()`, `JavaCardState.widen()`, `JavaCardState.event()`, `JavaCardState.begin()`, `JavaCardState.commit()`, `JavaCardState.abort()`, `JavaCardState.deselect()`, `integer()`, `byteValues()`, `desCrypt()`, `Name1API`, `Name1API.lookup()`, `Name1API.acceptsReceiver()`, `Name1API._slice()`, `Name1API.invoke()`, `Name1API._appletInit()`, `Name1API._register()`, `Name1API._selecting()`, `Name1API._getBuffer()`, `Name1API._receive()`, `Name1API._send()`, `Name1API._throwIso()`, `Name1API._begin()`, `Name1API._commit()`, `Name1API._requestDeletion()`, `Name1API._arrayCopy()`, `Name1API._buildKey()`, `Name1API._setKey()`, `Name1API._cipherInstance()`, `Name1API._cipherInit()`, `Name1API._cipherFinal()` | `byte_values()` → `byteValues()`<br>`des_crypt()` → `desCrypt()`<br>`Name1API.accepts_receiver()` → `Name1API.acceptsReceiver()`<br>`Name1API._applet_init()` → `Name1API._appletInit()`<br>`Name1API._get_buffer()` → `Name1API._getBuffer()`<br>`Name1API._throw_iso()` → `Name1API._throwIso()`<br>`Name1API._request_deletion()` → `Name1API._requestDeletion()`<br>`Name1API._array_copy()` → `Name1API._arrayCopy()`<br>`Name1API._build_key()` → `Name1API._buildKey()`<br>`Name1API._set_key()` → `Name1API._setKey()`<br>`Name1API._cipher_instance()` → `Name1API._cipherInstance()`<br>`Name1API._cipher_init()` → `Name1API._cipherInit()`<br>`Name1API._cipher_final()` → `Name1API._cipherFinal()` |
-| [src/angr_integration/javacard_session.py](../src/angr_integration/javacard_session.py) | `CommandFault`, `CommandRun`, `CommandRun.summary()`, `JavaCardSession`, `JavaCardSession.run()`, `JavaCardSession.install()`, `JavaCardSession._byte()`, `JavaCardSession.prepareCommand()`, `JavaCardSession.transmit()`, `JavaCardSession.choose()` | `JavaCardSession.prepare_command()` → `JavaCardSession.prepareCommand()` |
-| [src/angr_integration/loader.py](../src/angr_integration/loader.py) | `LoadedProgram`, `LoadedProgram.methodAddress()`, `LoadedProgram.addressForLabel()`, `LoadedProgram.addressesForOffset()`, `LoadedProgram.sourceLocation()`, `LoadedProgram._resolveEntryKey()`, `LoadedProgram.createCallState()`, `LoadedProgram.createHeapState()`, `LoadedProgram.toDict()`, `LoadedProgram.export()`, `AngrLoader`, `AngrLoader.load()` | `LoadedProgram.method_address()` → `LoadedProgram.methodAddress()`<br>`LoadedProgram.address_for_label()` → `LoadedProgram.addressForLabel()`<br>`LoadedProgram.addresses_for_offset()` → `LoadedProgram.addressesForOffset()`<br>`LoadedProgram.source_location()` → `LoadedProgram.sourceLocation()`<br>`LoadedProgram.create_call_state()` → `LoadedProgram.createCallState()`<br>`LoadedProgram.create_heap_state()` → `LoadedProgram.createHeapState()`<br>`LoadedProgram.to_dict()` → `LoadedProgram.toDict()` |
-| [src/angr_integration/readiness.py](../src/angr_integration/readiness.py) | `ExecutionIssue`, `ExecutionIssue.toDict()`, `walk()`, `ExecutionReadiness`, `ExecutionReadiness._inspectMethod()`, `ExecutionReadiness.reachable()`, `ExecutionReadiness.issues()`, `ExecutionReadiness.require()` | `ExecutionIssue.to_dict()` → `ExecutionIssue.toDict()` |
-| [src/angr_integration/runtime.py](../src/angr_integration/runtime.py) | `CAPSimOS`, `CAPSimOS.state_blank()`, `CAPMemoryError`, `CheckedSootEngine`, `CheckedSootEngine.process_successors()`, `CheckedSootEngine.get_unconstrained_simprocedure()`, `CheckedSootEngine._handle_soot_stmt()` | — |
-| [src/angr_integration/semantics.py](../src/angr_integration/semantics.py) | `CAPInvoke`, `CAPInvoke._execute()`, `evaluate()`, `CAPAssign`, `CAPAssign._execute()`, `translateStatement()` | `translate_stmt()` → `translateStatement()` |
-| [src/angr_integration/state.py](../src/angr_integration/state.py) | `SymbolicArgument`, `encodeArgument()`, `createCallState()` | `encode_argument()` → `encodeArgument()`<br>`create_call_state()` → `createCallState()` |
-| [src/angr_integration/symdemo_api.py](../src/angr_integration/symdemo_api.py) | `SymDemoAPI` | — |
-
-## [Примеры исполнения](../examples/README.md)
-
-| Файл | Определения | Переименования |
-| --- | --- | --- |
-| [examples/__init__.py](../examples/__init__.py) | Инициализация пакета | — |
-| [examples/symbolic_execution/__init__.py](../examples/symbolic_execution/__init__.py) | Инициализация пакета | — |
-| [examples/symbolic_execution/branching.py](../examples/symbolic_execution/branching.py) | `signed()`, `buildExample()`, `runDemo()`, `main()` | `build_example()` → `buildExample()`<br>`run_demo()` → `runDemo()` |
-| [examples/symbolic_execution/memory.py](../examples/symbolic_execution/memory.py) | `buildExample()`, `signed()`, `runDemo()`, `main()` | `build_example()` → `buildExample()`<br>`run_demo()` → `runDemo()` |
-| [examples/symbolic_execution/name1/__init__.py](../examples/symbolic_execution/name1/__init__.py) | Инициализация пакета | — |
-| [examples/symbolic_execution/name1/run.py](../examples/symbolic_execution/name1/run.py) | `loadName1()`, `runDemo()`, `main()` | `load_name1()` → `loadName1()`<br>`run_demo()` → `runDemo()` |
-| [examples/symbolic_execution/symdemo/__init__.py](../examples/symbolic_execution/symdemo/__init__.py) | Инициализация пакета | — |
-| [examples/symbolic_execution/symdemo/run.py](../examples/symbolic_execution/symdemo/run.py) | `loadSymdemo()`, `newSession()`, `inspect()`, `concrete()`, `expectedCondition()`, `callsites()`, `analyze()`, `fullyChecked()`, `hexByte()`, `main()` | `load_symdemo()` → `loadSymdemo()`<br>`new_session()` → `newSession()`<br>`expected_condition()` → `expectedCondition()`<br>`fully_checked()` → `fullyChecked()`<br>`hex_byte()` → `hexByte()` |
-
-## [Тесты](modules/testing_examples.md)
-
-| Файл | Определения | Переименования |
-| --- | --- | --- |
-| [tests/__init__.py](../tests/__init__.py) | Инициализация пакета | — |
-| [tests/angr_integration/__init__.py](../tests/angr_integration/__init__.py) | Инициализация пакета | — |
-| [tests/angr_integration/test_calls.py](../tests/angr_integration/test_calls.py) | `makeMethod()`, `callProgram()`, `CallTests`, `RemainderTests`, `RemainderTests.setUpClass()` | `make_method()` → `makeMethod()`<br>`call_program()` → `callProgram()` |
-| [tests/angr_integration/test_heap.py](../tests/angr_integration/test_heap.py) | `local()`, `const()`, `unit()`, `field()`, `array()`, `method()`, `load()`, `valueField()`, `arrayMethod()`, `HeapTests`, `HeapTests.runOk()`, `HeapTests.runFault()` | `value_field()` → `valueField()`<br>`array_method()` → `arrayMethod()`<br>`HeapTests.run_ok()` → `HeapTests.runOk()`<br>`HeapTests.run_fault()` → `HeapTests.runFault()` |
-| [tests/angr_integration/test_javacard.py](../tests/angr_integration/test_javacard.py) | `JavaCardTests`, `JavaCardTests.setUpClass()`, `JavaCardTests.setUp()`, `JavaCardTests.field()`, `JavaCardTests.send()` | — |
-| [tests/angr_integration/test_loader.py](../tests/angr_integration/test_loader.py) | `local()`, `const()`, `body()`, `adapt()`, `branchMethod()`, `signed32()`, `LoaderTests`, `LoaderTests.execute()`, `LoaderTests.returns()` | `branch_method()` → `branchMethod()` |
-| [tests/angr_integration/test_symdemo.py](../tests/angr_integration/test_symdemo.py) | `SymdemoTests`, `SymdemoTests.setUpClass()` | — |
-| [tests/cap_decompile/__init__.py](../tests/cap_decompile/__init__.py) | Инициализация пакета | — |
-| [tests/cap_decompile/library_fixture.py](../tests/cap_decompile/library_fixture.py) | `libraryComponents()`, `entriesFor()`, `writeZip()` | — |
-| [tests/cap_decompile/test_binary_reader.py](../tests/cap_decompile/test_binary_reader.py) | `BinaryReaderTests`, `ComponentReadBoundaryTests` | — |
-| [tests/cap_decompile/test_bytecode_decoding.py](../tests/cap_decompile/test_bytecode_decoding.py) | `switchBytes()`, `method()`, `FixedOperandTests`, `SwitchDecodingTests` | `switch_bytes()` → `switchBytes()` |
-| [tests/cap_decompile/test_method_headers.py](../tests/cap_decompile/test_method_headers.py) | `component()`, `descriptor()`, `capFor()`, `MethodHeaderTests` | `cap_for()` → `capFor()` |
-| [tests/cap_decompile/test_model_conversion.py](../tests/cap_decompile/test_model_conversion.py) | `makeCap()`, `ModelConversionTests` | `make_cap()` → `makeCap()` |
-| [tests/cap_decompile/test_pipeline.py](../tests/cap_decompile/test_pipeline.py) | `PipelineTests`, `PipelineTests.setUp()` | — |
-| [tests/cap_decompile/test_zip_container.py](../tests/cap_decompile/test_zip_container.py) | `corruptMember()`, `ZipReaderTests`, `ZipReaderTests.setUp()`, `CAPContainerTests`, `CAPContainerTests.setUp()` | `corrupt_member()` → `corruptMember()` |
-| [tests/cfg_generator/__init__.py](../tests/cfg_generator/__init__.py) | Инициализация пакета | — |
-| [tests/cfg_generator/test_control_flow.py](../tests/cfg_generator/test_control_flow.py) | `opcodes()`, `method()`, `branchMethod()`, `edgesAtOffsets()`, `sootFrom()`, `ControlFlowTests`, `ControlFlowTests.assertIrAgrees()` | `branch_method()` → `branchMethod()`<br>`edges_at_offsets()` → `edgesAtOffsets()`<br>`soot_from()` → `sootFrom()`<br>`ControlFlowTests.assert_ir_agrees()` → `ControlFlowTests.assertIrAgrees()` |
-| [tests/cfg_generator/test_exception_handlers.py](../tests/cfg_generator/test_exception_handlers.py) | `methodWith()`, `exceptionalOffsets()`, `ExceptionHandlerTests` | `method_with()` → `methodWith()`<br>`exceptional_offsets()` → `exceptionalOffsets()` |
-| [tests/cfg_generator/test_handler_pipeline.py](../tests/cfg_generator/test_handler_pipeline.py) | `divisionMethod()`, `symbols()`, `HandlerPipelineTests` | `division_method()` → `divisionMethod()` |
-| [tests/pysoot_adapter/__init__.py](../tests/pysoot_adapter/__init__.py) | Инициализация пакета | — |
-| [tests/pysoot_adapter/test_adapter.py](../tests/pysoot_adapter/test_adapter.py) | `local()`, `constant()`, `body()`, `declarations()`, `adapt()`, `runNumeric()`, `AdapterTests`, `CAPIntegrationTests`, `CAPIntegrationTests.setUpClass()` | `run_numeric()` → `runNumeric()` |
-| [tests/test_cli.py](../tests/test_cli.py) | `CommandLineTests` | — |
-| [tests/verification_engine/__init__.py](../tests/verification_engine/__init__.py) | Инициализация пакета | — |
-| [tests/verification_engine/test_cfg_rules.py](../tests/verification_engine/test_cfg_rules.py) | `block()`, `graph()`, `CFGRuleTests`, `CFGRuleTests.assertDiagnostics()` | `CFGRuleTests.assert_diagnostics()` → `CFGRuleTests.assertDiagnostics()` |
-| [tests/verification_engine/test_invalid_edges.py](../tests/verification_engine/test_invalid_edges.py) | `graph()`, `CaptureContext`, `CaptureContext.check()`, `InvalidEdgeTests`, `InvalidEdgeTests.checkEndpoints()`, `InvalidEdgeTests.assertErrors()` | `InvalidEdgeTests.check_endpoints()` → `InvalidEdgeTests.checkEndpoints()`<br>`InvalidEdgeTests.assert_errors()` → `InvalidEdgeTests.assertErrors()` |
-| [tests/verification_engine/test_rule_engine.py](../tests/verification_engine/test_rule_engine.py) | `FixedDiagnosticsRule`, `FixedDiagnosticsRule.check()`, `RuleEngineTests`, `RuleEngineTests.setUp()`, `RuleEngineTests.runRules()`, `RuleEngineTests.assertReport()` | `RuleEngineTests.run_rules()` → `RuleEngineTests.runRules()`<br>`RuleEngineTests.assert_report()` → `RuleEngineTests.assertReport()` |
-
-## [Подготовка схем](diagrams/README.md)
-
-| Файл | Определения | Переименования |
-| --- | --- | --- |
-| [docs/diagrams/render.py](../docs/diagrams/render.py) | `main()` | — |
-
+[Тесты](modules/testing_examples.md) · [Исходная ревизия проекта](https://github.com/katet3/bot1/tree/2899047349b84e839bc5a2f6793f2669e805d115)

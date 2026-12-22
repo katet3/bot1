@@ -29,7 +29,9 @@ def buildExceptionEdges(blocks, method):
 
         for block in blocks:
             if region.start <= block.start_offset < region.end:
-                edge = CFGEdge(source=block.id, target=handler_block_id, edge_type=EdgeType.EXCEPTION)
+                edge = CFGEdge(
+                    source=block.id, target=handler_block_id, edge_type=EdgeType.EXCEPTION
+                )
                 edges.append(edge)
                 block.successors.append(handler_block_id)
                 block_by_id[handler_block_id].predecessors.append(block.id)

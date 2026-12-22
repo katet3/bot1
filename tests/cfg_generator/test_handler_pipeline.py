@@ -9,16 +9,16 @@ from src.cap_decompile.components.method_component import (
 from src.cap_decompile.model.method_info import OPCODES, parseBytecode
 from src.cfg_generator.builder import buildCfg
 from src.jcvm_ir import VOID, Handler, IRBuilder, MethodInput, Signature
-from src.jvm_like_ir import JVMLikeIRBuilder
 from src.pipeline import (
     buildCfgs,
     buildJcvmIr,
-    buildJvmLikeIr,
     buildSootIr,
+    buildStacklessIr,
     extractMethods,
     verifyMethods,
 )
 from src.soot_ir import SootIRBuilder, SymbolTable
+from src.stackless_ir import StacklessIRBuilder
 from src.verification_engine.verifier import Verifier
 
 CODES = {spec[0]: code for code, spec in OPCODES.items()}
@@ -77,8 +77,8 @@ class HandlerPipelineTests(unittest.TestCase):
         self.assertEqual(ir.handlers, method.exception_handlers)
         caught = [block for block in ir.blocks if block.start in (6, 8)]
         self.assertEqual([block.input_stack for block in caught], [("reference",)] * 2)
-        jvm = JVMLikeIRBuilder().build(ir)
-        soot = SootIRBuilder(symbols()).build(jvm)
+        stackless_method = StacklessIRBuilder().build(ir)
+        soot = SootIRBuilder(symbols()).build(stackless_method)
         self.assertEqual(
             [(trap.priority, trap.exception_type, trap.stop_bit) for trap in soot.traps],
             [
@@ -99,7 +99,7 @@ class HandlerPipelineTests(unittest.TestCase):
         method.bytecodes = method.bytecodes[:8]
         method.instructions = parseBytecode(method.bytecodes)
         ir = IRBuilder().build(method, cfg=buildCfg(method))
-        soot = SootIRBuilder(symbols()).build(JVMLikeIRBuilder().build(ir))
+        soot = SootIRBuilder(symbols()).build(StacklessIRBuilder().build(ir))
         self.assertEqual([trap.priority for trap in soot.traps], [0, 1])
         self.assertEqual(ir.handlers, method.exception_handlers)
 
@@ -142,7 +142,7 @@ class HandlerPipelineTests(unittest.TestCase):
         cfgs = buildCfgs(methods)
         verifyMethods(methods)
         ir = buildJcvmIr(cap, methods, cfgs)
-        program = buildSootIr(buildJvmLikeIr(ir), symbols())
+        program = buildSootIr(buildStacklessIr(ir), symbols())
         self.assertEqual(len(program.methods), 1)
         self.assertEqual(
             [

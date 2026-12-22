@@ -1,0 +1,151 @@
+{
+  "package_aid": "f045585453",
+  "package_version": [
+    1,
+    0
+  ],
+  "imports": [
+    {
+      "aid": "a0000000620101",
+      "version": [
+        1,
+        5
+      ]
+    },
+    {
+      "aid": "a000000062020802",
+      "version": [
+        1,
+        0
+      ]
+    },
+    {
+      "aid": "a000000062020801",
+      "version": [
+        1,
+        0
+      ]
+    },
+    {
+      "aid": "a0000000620001",
+      "version": [
+        1,
+        0
+      ]
+    },
+    {
+      "aid": "a000000062020803",
+      "version": [
+        1,
+        0
+      ]
+    },
+    {
+      "aid": "a000000062020804",
+      "version": [
+        1,
+        0
+      ]
+    },
+    {
+      "aid": "a00000006202080101",
+      "version": [
+        1,
+        0
+      ]
+    }
+  ],
+  "class_names": {
+    "a0000000620001@1.0:c0": "java.lang.Object",
+    "a0000000620001@1.0:c1": "java.lang.Throwable",
+    "a0000000620001@1.0:c10": "java.lang.SecurityException",
+    "a0000000620001@1.0:c11": "java.lang.ArrayStoreException",
+    "a0000000620001@1.0:c2": "java.lang.Exception",
+    "a0000000620001@1.0:c3": "java.lang.RuntimeException",
+    "a0000000620001@1.0:c4": "java.lang.IndexOutOfBoundsException",
+    "a0000000620001@1.0:c5": "java.lang.ArrayIndexOutOfBoundsException",
+    "a0000000620001@1.0:c6": "java.lang.NegativeArraySizeException",
+    "a0000000620001@1.0:c7": "java.lang.NullPointerException",
+    "a0000000620001@1.0:c8": "java.lang.ClassCastException",
+    "a0000000620001@1.0:c9": "java.lang.ArithmeticException",
+    "a0000000620101@1.5:c0": "javacard.framework.ISO7816",
+    "a0000000620101@1.5:c1": "javacard.framework.PIN",
+    "a0000000620101@1.5:c10": "javacard.framework.APDU",
+    "a0000000620101@1.5:c11": "javacard.framework.PINException",
+    "a0000000620101@1.5:c12": "javacard.framework.APDUException",
+    "a0000000620101@1.5:c13": "javacard.framework.SystemException",
+    "a0000000620101@1.5:c14": "javacard.framework.TransactionException",
+    "a0000000620101@1.5:c15": "javacard.framework.UserException",
+    "a0000000620101@1.5:c16": "javacard.framework.Util",
+    "a0000000620101@1.5:c17": "javacard.framework.MultiSelectable",
+    "a0000000620101@1.5:c18": "javacard.framework.AppletEvent",
+    "a0000000620101@1.5:c2": "javacard.framework.Shareable",
+    "a0000000620101@1.5:c3": "javacard.framework.Applet",
+    "a0000000620101@1.5:c4": "javacard.framework.CardException",
+    "a0000000620101@1.5:c5": "javacard.framework.CardRuntimeException",
+    "a0000000620101@1.5:c6": "javacard.framework.AID",
+    "a0000000620101@1.5:c7": "javacard.framework.ISOException",
+    "a0000000620101@1.5:c8": "javacard.framework.JCSystem",
+    "a0000000620101@1.5:c9": "javacard.framework.OwnerPIN",
+    "a00000006202080101@1.0:c0": "javacardx.framework.util.intx.JCint",
+    "a000000062020801@1.0:c0": "javacardx.framework.util.ArrayLogic",
+    "a000000062020801@1.0:c1": "javacardx.framework.util.UtilException",
+    "a000000062020802@1.0:c0": "javacardx.framework.math.BCDUtil",
+    "a000000062020802@1.0:c1": "javacardx.framework.math.BigNumber",
+    "a000000062020802@1.0:c2": "javacardx.framework.math.ParityBit",
+    "a000000062020803@1.0:c0": "javacardx.framework.tlv.BERTLV",
+    "a000000062020803@1.0:c1": "javacardx.framework.tlv.BERTag",
+    "a000000062020803@1.0:c2": "javacardx.framework.tlv.ConstructedBERTLV",
+    "a000000062020803@1.0:c3": "javacardx.framework.tlv.ConstructedBERTag",
+    "a000000062020803@1.0:c4": "javacardx.framework.tlv.PrimitiveBERTLV",
+    "a000000062020803@1.0:c5": "javacardx.framework.tlv.PrimitiveBERTag",
+    "a000000062020803@1.0:c6": "javacardx.framework.tlv.TLVException",
+    "a000000062020804@1.0:c0": "javacardx.framework.string.StringException",
+    "a000000062020804@1.0:c1": "javacardx.framework.string.StringUtil",
+    "f045585453@1.0:o0": "cap.pf045585453.v1_0.Class0"
+  },
+  "method_names": {
+    "a0000000620101@1.5:c10:t3:m1": "getBuffer",
+    "a0000000620101@1.5:c10:t3:m6": "setIncomingAndReceive",
+    "a0000000620101@1.5:c10:t3:m8": "setOutgoingAndSend",
+    "a0000000620101@1.5:c16:t6:m6": "setShort",
+    "a0000000620101@1.5:c3:t3:m1": "register",
+    "a0000000620101@1.5:c3:t3:m3": "selectingApplet",
+    "a0000000620101@1.5:c3:t6:m0": "<init>",
+    "a0000000620101@1.5:c7:t6:m1": "throwIt",
+    "a00000006202080101@1.0:c0:t6:m2": "getInt",
+    "a00000006202080101@1.0:c0:t6:m3": "setInt",
+    "a000000062020801@1.0:c0:t6:m0": "arrayCopyRepack",
+    "a000000062020801@1.0:c0:t6:m1": "arrayCopyRepackNonAtomic",
+    "a000000062020801@1.0:c1:t3:m1": "getReason",
+    "a000000062020802@1.0:c1:t3:m3": "add",
+    "a000000062020802@1.0:c1:t3:m8": "toBytes",
+    "a000000062020802@1.0:c1:t6:m0": "<init>",
+    "a000000062020803@1.0:c0:t3:m1": "toBytes",
+    "a000000062020803@1.0:c0:t6:m1": "getInstance",
+    "a000000062020803@1.0:c6:t3:m1": "getReason",
+    "a000000062020804@1.0:c0:t3:m1": "getReason",
+    "a000000062020804@1.0:c1:t6:m0": "codePointCount",
+    "a000000062020804@1.0:c1:t6:m13": "parseShortInteger",
+    "f045585453@1.0:internal:t6:o120": "method_120",
+    "f045585453@1.0:internal:t6:o156": "method_156",
+    "f045585453@1.0:internal:t6:o195": "method_195",
+    "f045585453@1.0:internal:t6:o232": "process",
+    "f045585453@1.0:internal:t6:o33": "<init>",
+    "f045585453@1.0:internal:t6:o62": "install",
+    "f045585453@1.0:internal:t6:o71": "method_71",
+    "f045585453@1.0:o0:t3:m7": "process",
+    "f045585453@1.0:o0:t4:m7": "process"
+  },
+  "field_names": {
+    "f045585453@1.0:o0:t2:m0": "field_t2_0",
+    "f045585453@1.0:o0:t2:m1": "field_t2_1"
+  },
+  "interface_signatures": {},
+  "catch_types": {
+    "8": "javacardx.framework.util.UtilException",
+    "14": "java.lang.ArithmeticException",
+    "17": "javacardx.framework.tlv.TLVException",
+    "21": "javacardx.framework.string.StringException"
+  }
+}

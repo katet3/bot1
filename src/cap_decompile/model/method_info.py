@@ -34,7 +34,9 @@ def readSignedShort(data: bytes, offset: int) -> int:
 
 def readUnsignedInt(data: bytes, offset: int) -> int:
     requireRange(data, offset, 4, context="readUnsignedInt")
-    return (data[offset] << 24) | (data[offset + 1] << 16) | (data[offset + 2] << 8) | data[offset + 3]
+    return (
+        (data[offset] << 24) | (data[offset + 1] << 16) | (data[offset + 2] << 8) | data[offset + 3]
+    )
 
 
 def readSignedInt(data: bytes, offset: int) -> int:
@@ -396,7 +398,9 @@ def parseBytecode(bytecodes: bytes) -> list[Instruction]:
     while offset < len(bytecodes):
         opcode = bytecodes[offset]
         if opcode not in OPCODES:
-            raise BinaryParseError(f"Unknown opcode 0x{opcode:02X}", offset=offset, context="bytecode")
+            raise BinaryParseError(
+                f"Unknown opcode 0x{opcode:02X}", offset=offset, context="bytecode"
+            )
         mnemonic, operand_size = OPCODES[opcode]
         if opcode in switches:
             instruction, offset = switches[opcode](bytecodes, offset)
@@ -432,9 +436,15 @@ def parseBytecode(bytecodes: bytes) -> list[Instruction]:
                 readUnsignedByte(bytecodes, offset + 4),
             ]
         elif mnemonic in ("sinc", "iinc"):
-            operands = [readUnsignedByte(bytecodes, offset + 1), readSignedByte(bytecodes, offset + 2)]
+            operands = [
+                readUnsignedByte(bytecodes, offset + 1),
+                readSignedByte(bytecodes, offset + 2),
+            ]
         elif mnemonic in ("sinc_w", "iinc_w"):
-            operands = [readUnsignedByte(bytecodes, offset + 1), readSignedShort(bytecodes, offset + 2)]
+            operands = [
+                readUnsignedByte(bytecodes, offset + 1),
+                readSignedShort(bytecodes, offset + 2),
+            ]
         elif operand_size == 0:
             operands = []
         else:

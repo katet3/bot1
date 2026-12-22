@@ -9,7 +9,9 @@ class EmptyBlockRule(Rule):
         for block in cfg.blocks:
             if not block.instructions:
                 errors.append(
-                    VerificationError(error_type="EMPTY_BLOCK", message=f"Block B{block.id} is empty")
+                    VerificationError(
+                        error_type="EMPTY_BLOCK", message=f"Block B{block.id} is empty"
+                    )
                 )
 
         return errors

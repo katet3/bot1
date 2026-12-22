@@ -1,0 +1,804 @@
+// converted by version  [v3.0.4]
+// on Mon Dec 21 12:51:23 GMT+07:00 2026
+
+.package card_test {
+	.aid 0xF0:0x43:0x41:0x52:0x44;
+	.version 1.0;
+
+	.imports {
+		0xA0:0x0:0x0:0x0:0x62:0x0:0x1 1.0;		//java/lang
+		0xA0:0x0:0x0:0x0:0x62:0x1:0x1 1.5;		//javacard/framework
+		0xA0:0x0:0x0:0x0:0x62:0x2:0x9 1.0;		//javacardx/apdu
+	}
+
+	.applet {
+		0xF0:0x43:0x41:0x52:0x44:0x1 CounterApplet;
+		0xF0:0x43:0x41:0x52:0x44:0x2 ClientApplet;
+	}
+
+	.constantPool {
+		// 0
+		instanceFieldRef byte CardApplet/selections_;
+		// 1
+		instanceFieldRef byte CardApplet/deselections_;
+		// 2
+		instanceFieldRef byte[] CardApplet/transient_;
+		// 3
+		instanceFieldRef byte[] ClientApplet/server_;
+		// 4
+		instanceFieldRef byte[] ClientApplet/payload_;
+		// 5
+		instanceFieldRef short CounterApplet/total_;
+		// 6
+		instanceFieldRef 1.6 CounterApplet/client_;
+		// 7
+		staticMethodRef 1.10.6()B;		// javacard/framework/APDU.getCLAChannel()B
+		// 8
+		virtualMethodRef 1.10.8(SS)V;		// setOutgoingAndSend(SS)V
+		// 9
+		staticMethodRef 1.8.3()Ljavacard/framework/AID;;		// javacard/framework/JCSystem.getAID()Ljavacard/framework/AID;
+			.descriptor	Ljavacard/framework/AID;	1.6;
+
+		// 10
+		virtualMethodRef 1.6.3([BS)B;		// getBytes([BS)B
+		// 11
+		staticMethodRef 1.3.0()V;		// javacard/framework/Applet.<init>()V
+		// 12
+		staticMethodRef 1.8.13(SB)[B;		// javacard/framework/JCSystem.makeTransientByteArray(SB)[B
+		// 13
+		staticMethodRef CardApplet/<init>()V;
+		// 14
+		virtualMethodRef 1.3.3()Z;		// selectingApplet()Z
+		// 15
+		staticMethodRef 1.16.2([BS[BSS)S;		// javacard/framework/Util.arrayCopyNonAtomic([BS[BSS)S
+		// 16
+		virtualMethodRef 1.10.1()[B;		// getBuffer()[B
+		// 17
+		virtualMethodRef 1.3.1()V;		// register()V
+		// 18
+		.classRef ClientApplet;
+		// 19
+		staticMethodRef ClientApplet/<init>([BSB)V;
+		// 20
+		virtualMethodRef 1.10.6()S;		// setIncomingAndReceive()S
+		// 21
+		virtualMethodRef 1.10.15()S;		// getIncomingLength()S
+		// 22
+		virtualMethodRef 1.10.16()S;		// getOffsetCdata()S
+		// 23
+		staticMethodRef 1.7.1(S)V;		// javacard/framework/ISOException.throwIt(S)V
+		// 24
+		virtualMethodRef 1.10.7()S;		// setOutgoing()S
+		// 25
+		virtualMethodRef 1.10.9(S)V;		// setOutgoingLength(S)V
+		// 26
+		virtualMethodRef 1.10.5([BSS)V;		// sendBytesLong([BSS)V
+		// 27
+		virtualMethodRef 1.10.3(S)S;		// receiveBytes(S)S
+		// 28
+		.classRef 1.7;		// javacard/framework/ISOException
+		// 29
+		.classRef 0.10;		// java/lang/SecurityException
+		// 30
+		virtualMethodRef CardApplet/handleCommon(Ljavacard/framework/APDU;)Z;
+			.descriptor	Ljavacard/framework/APDU;	1.10;
+
+		// 31
+		staticMethodRef ClientApplet/echo(Ljavacard/framework/APDU;)V;
+			.descriptor	Ljavacard/framework/APDU;	1.10;
+
+		// 32
+		staticMethodRef 1.8.11([BSB)Ljavacard/framework/AID;;		// javacard/framework/JCSystem.lookupAID([BSB)Ljavacard/framework/AID;
+			.descriptor	Ljavacard/framework/AID;	1.6;
+
+		// 33
+		staticMethodRef 1.8.4(Ljavacard/framework/AID;B)Ljavacard/framework/Shareable;;		// javacard/framework/JCSystem.getAppletShareableInterfaceObject(Ljavacard/framework/AID;B)Ljavacard/framework/Shareable;
+			.descriptor	Ljavacard/framework/AID;	1.6;
+			.descriptor	Ljavacard/framework/Shareable;	1.2;
+
+		// 34
+		.classRef Counter;
+		// 35
+		virtualMethodRef CardApplet/sendShort(Ljavacard/framework/APDU;S)V;
+			.descriptor	Ljavacard/framework/APDU;	1.10;
+
+		// 36
+		staticMethodRef 1.16.6([BSS)S;		// javacard/framework/Util.setShort([BSS)S
+		// 37
+		virtualMethodRef 1.3.1()V;		// register()V
+		// 38
+		.classRef CounterApplet;
+		// 39
+		staticMethodRef CounterApplet/<init>(B)V;
+		// 40
+		superMethodRef CounterApplet/select()Z;
+		// 41
+		staticMethodRef 1.8.19()B;		// javacard/framework/JCSystem.getAssignedChannel()B
+		// 42
+		staticMethodRef 1.8.6()Ljavacard/framework/AID;;		// javacard/framework/JCSystem.getPreviousContextAID()Ljavacard/framework/AID;
+			.descriptor	Ljavacard/framework/AID;	1.6;
+
+		// 43
+		virtualMethodRef CardApplet/handleCommon(Ljavacard/framework/APDU;)Z;
+			.descriptor	Ljavacard/framework/APDU;	1.10;
+
+		// 44
+		virtualMethodRef CardApplet/sendShort(Ljavacard/framework/APDU;S)V;
+			.descriptor	Ljavacard/framework/APDU;	1.10;
+
+	}
+
+	.interface abstract Counter {
+
+		.shareable;
+
+		.superInterfaces {
+			1.2;		// javacard/framework/Shareable
+		}
+
+		.method public abstract add(S)S 0 {
+		}
+
+		.method public abstract owner()S 1 {
+		}
+
+		.method public abstract read([B)S 2 {
+		}
+
+	}
+
+	.class public abstract CardApplet 0 extends 1.3 {		// extends javacard/framework/Applet
+
+		.fields {
+			private byte[] transient_ 0;		// [B
+			private byte selections_ 1;		// B
+			private byte deselections_ 2;		// B
+		}
+
+		.publicMethodTable 4 {
+			equals(Ljava/lang/Object;)Z;
+			register()V;
+			register([BSB)V;
+			selectingApplet()Z;
+			deselect()V;
+			getShareableInterfaceObject(Ljavacard/framework/AID;B)Ljavacard/framework/Shareable;;
+			select()Z;
+			process(Ljavacard/framework/APDU;)V;
+			select(Z)Z;
+			deselect(Z)V;
+		}
+
+		.packageMethodTable 0 {
+			sendShort(Ljavacard/framework/APDU;S)V;
+			handleCommon(Ljavacard/framework/APDU;)Z;
+		}
+
+		.implementedInterfaceInfoTable { 
+			.interface 1.17 { 		// javacard/framework/MultiSelectable
+				8;		// select(Z)Z
+				9;		// deselect(Z)V
+			}
+
+		}
+
+		.method final sendShort(Ljavacard/framework/APDU;S)V 128 {
+			.stack 3;
+			.locals 0;
+
+			.descriptor	Ljavacard/framework/APDU;	1.10;
+
+				L0:	aload_1;
+					invokevirtual 16;		// getBuffer()[B
+					sconst_0;
+					sload_2;
+					invokestatic 36;		// javacard/framework/Util.setShort([BSS)S
+					pop;
+					aload_1;
+					sconst_0;
+					sconst_2;
+					invokevirtual 8;		// setOutgoingAndSend(SS)V
+					return;
+		}
+
+		.method final handleCommon(Ljavacard/framework/APDU;)Z 129 {
+			.stack 7;
+			.locals 2;
+
+			.descriptor	Ljavacard/framework/APDU;	1.10;
+
+				L0:	aload_0;
+					invokevirtual 14;		// selectingApplet()Z
+					ifeq L2;
+				L1:	sconst_1;
+					sreturn;
+				L2:	aload_1;
+					invokevirtual 16;		// getBuffer()[B
+					astore_2;
+					aload_2;
+					sconst_1;
+					baload;
+					stableswitch L5 16 17 L3 L4;
+				L3:	aload_2;
+					sconst_0;
+					getfield_b_this 0;		// byte card_test/CardApplet.selections_
+					bastore;
+					aload_2;
+					sconst_1;
+					getfield_b_this 1;		// byte card_test/CardApplet.deselections_
+					bastore;
+					aload_2;
+					sconst_2;
+					invokestatic 41;		// javacard/framework/JCSystem.getAssignedChannel()B
+					bastore;
+					aload_2;
+					sconst_3;
+					invokestatic 7;		// javacard/framework/APDU.getCLAChannel()B
+					bastore;
+					aload_2;
+					sconst_4;
+					getfield_a_this 2;		// reference card_test/CardApplet.transient_
+					sconst_0;
+					dup2;
+					baload;
+					dup_x 19;
+					sconst_1;
+					sadd;
+					s2b;
+					bastore;
+					bastore;
+					aload_1;
+					sconst_0;
+					sconst_5;
+					invokevirtual 8;		// setOutgoingAndSend(SS)V
+					sconst_1;
+					sreturn;
+				L4:	invokestatic 9;		// javacard/framework/JCSystem.getAID()Ljavacard/framework/AID;
+					aload_2;
+					sconst_0;
+					invokevirtual 10;		// getBytes([BS)B
+					sstore_3;
+					aload_1;
+					sconst_0;
+					sload_3;
+					invokevirtual 8;		// setOutgoingAndSend(SS)V
+					sconst_1;
+					sreturn;
+				L5:	sconst_0;
+					sreturn;
+		}
+
+		.method  <init>()V {
+			.stack 3;
+			.locals 0;
+
+				L0:	aload_0;
+					invokespecial 11;		// javacard/framework/Applet.<init>()V
+					aload_0;
+					sconst_1;
+					sconst_2;
+					invokestatic 12;		// javacard/framework/JCSystem.makeTransientByteArray(SB)[B
+					putfield_a 2;		// reference card_test/CardApplet.transient_
+					return;
+		}
+
+		.method public select()Z 6 {
+			.stack 3;
+			.locals 0;
+
+				L0:	aload_0;
+					dup;
+					getfield_b 0;		// byte card_test/CardApplet.selections_
+					sconst_1;
+					sadd;
+					s2b;
+					putfield_b 0;		// byte card_test/CardApplet.selections_
+					sconst_1;
+					sreturn;
+		}
+
+		.method public select(Z)Z 8 {
+			.stack 3;
+			.locals 0;
+
+				L0:	aload_0;
+					dup;
+					getfield_b 0;		// byte card_test/CardApplet.selections_
+					sload_1;
+					ifeq L2;
+				L1:	sconst_3;
+					goto L3;
+				L2:	sconst_2;
+				L3:	sadd;
+					s2b;
+					putfield_b 0;		// byte card_test/CardApplet.selections_
+					sconst_1;
+					sreturn;
+		}
+
+		.method public deselect()V 4 {
+			.stack 3;
+			.locals 0;
+
+				L0:	aload_0;
+					dup;
+					getfield_b 1;		// byte card_test/CardApplet.deselections_
+					sconst_1;
+					sadd;
+					s2b;
+					putfield_b 1;		// byte card_test/CardApplet.deselections_
+					return;
+		}
+
+		.method public deselect(Z)V 9 {
+			.stack 3;
+			.locals 0;
+
+				L0:	aload_0;
+					dup;
+					getfield_b 1;		// byte card_test/CardApplet.deselections_
+					sload_1;
+					ifeq L2;
+				L1:	sconst_3;
+					goto L3;
+				L2:	sconst_2;
+				L3:	sadd;
+					s2b;
+					putfield_b 1;		// byte card_test/CardApplet.deselections_
+					return;
+		}
+
+	}
+
+	.class public final ClientApplet 1 extends CardApplet {
+
+		.fields {
+			private final byte[] server_ 0;		// [B
+			private final byte[] payload_ 1;		// [B
+		}
+
+		.publicMethodTable 7 {
+			equals(Ljava/lang/Object;)Z;
+			register()V;
+			register([BSB)V;
+			selectingApplet()Z;
+			deselect()V;
+			getShareableInterfaceObject(Ljavacard/framework/AID;B)Ljavacard/framework/Shareable;;
+			select()Z;
+			process(Ljavacard/framework/APDU;)V;
+			select(Z)Z;
+			deselect(Z)V;
+		}
+
+		.packageMethodTable 2 {
+			sendShort(Ljavacard/framework/APDU;S)V;
+			handleCommon(Ljavacard/framework/APDU;)Z;
+		}
+
+		.implementedInterfaceInfoTable { 
+			.interface 2.0 { 		// javacardx/apdu/ExtendedLength
+			}
+
+		}
+
+		.method private <init>([BSB)V {
+			.stack 5;
+			.locals 0;
+
+				L0:	aload_0;
+					invokespecial 13;		// card_test/CardApplet.<init>()V
+					aload_0;
+					sload_3;
+					newarray 11;
+					putfield_a 3;		// reference card_test/ClientApplet.server_
+					aload_1;
+					sload_2;
+					getfield_a_this 3;		// reference card_test/ClientApplet.server_
+					sconst_0;
+					sload_3;
+					invokestatic 15;		// javacard/framework/Util.arrayCopyNonAtomic([BS[BSS)S
+					pop;
+					aload_0;
+					sspush 600;
+					newarray 11;
+					putfield_a 4;		// reference card_test/ClientApplet.payload_
+					aload_0;
+					invokevirtual 17;		// register()V
+					return;
+		}
+
+		.method public static install([BSB)V 0 {
+			.stack 5;
+			.locals 2;
+
+				L0:	sload_1;
+					sconst_1;
+					sadd;
+					aload_0;
+					sload_1;
+					baload;
+					sadd;
+					sstore_3;
+					sload_3;
+					sconst_1;
+					sadd;
+					aload_0;
+					sload_3;
+					baload;
+					sadd;
+					sstore 4;
+					new 18;		// card_test/ClientApplet
+					aload_0;
+					sload 4;
+					sconst_1;
+					sadd;
+					aload_0;
+					sload 4;
+					baload;
+					invokespecial 19;		// card_test/ClientApplet.<init>([BSB)V
+					return;
+		}
+
+		.method private echo(Ljavacard/framework/APDU;)V {
+			.stack 5;
+			.locals 5;
+
+			.descriptor	Ljavacard/framework/APDU;	1.10;
+
+				L0:	aload_1;
+					invokevirtual 16;		// getBuffer()[B
+					astore_2;
+					aload_1;
+					invokevirtual 20;		// setIncomingAndReceive()S
+					sstore_3;
+					aload_1;
+					invokevirtual 21;		// getIncomingLength()S
+					sstore 4;
+					aload_1;
+					invokevirtual 22;		// getOffsetCdata()S
+					sstore 5;
+					sload 4;
+					getfield_a_this 4;		// reference card_test/ClientApplet.payload_
+					arraylength;
+					if_scmple L2;
+				L1:	sspush 26368;
+					invokestatic 23;		// javacard/framework/ISOException.throwIt(S)V
+				L2:	sconst_0;
+					sstore 6;
+					goto L7;
+				L3:	sload_3;
+					ifne L5;
+				L4:	sspush 26368;
+					invokestatic 23;		// javacard/framework/ISOException.throwIt(S)V
+				L5:	aload_2;
+					sload 5;
+					getfield_a_this 4;		// reference card_test/ClientApplet.payload_
+					sload 6;
+					sload_3;
+					invokestatic 15;		// javacard/framework/Util.arrayCopyNonAtomic([BS[BSS)S
+					sstore 6;
+					sload 6;
+					sload 4;
+					if_scmpge L7;
+				L6:	aload_1;
+					sload 5;
+					invokevirtual 27;		// receiveBytes(S)S
+					sstore_3;
+				L7:	sload 6;
+					sload 4;
+					if_scmplt L3;
+				L8:	aload_1;
+					invokevirtual 24;		// setOutgoing()S
+					sload 4;
+					if_scmpge L10;
+				L9:	sspush 26368;
+					invokestatic 23;		// javacard/framework/ISOException.throwIt(S)V
+				L10:	aload_1;
+					sload 4;
+					invokevirtual 25;		// setOutgoingLength(S)V
+					aload_1;
+					getfield_a_this 4;		// reference card_test/ClientApplet.payload_
+					sconst_0;
+					sload 4;
+					invokevirtual 26;		// sendBytesLong([BSS)V
+					return;
+		}
+
+		.method public process(Ljavacard/framework/APDU;)V 7 {
+			.stack 3;
+			.locals 5;
+
+			.descriptor	Ljavacard/framework/APDU;	1.10;
+
+				L0:	aload_0;
+					aload_1;
+					invokevirtual 30;		// handleCommon(Ljavacard/framework/APDU;)Z
+					ifeq L2;
+				L1:	return;
+				L2:	aload_1;
+					invokevirtual 16;		// getBuffer()[B
+					astore_2;
+					aload_2;
+					sconst_1;
+					baload;
+					sstore_3;
+					sload_3;
+					bspush 48;
+					if_scmpne L4;
+				L3:	aload_0;
+					aload_1;
+					invokespecial 31;		// card_test/ClientApplet.echo(Ljavacard/framework/APDU;)V
+					return;
+				L4:	getfield_a_this 3;		// reference card_test/ClientApplet.server_
+					sconst_0;
+					getfield_a_this 3;		// reference card_test/ClientApplet.server_
+					arraylength;
+					s2b;
+					invokestatic 32;		// javacard/framework/JCSystem.lookupAID([BSB)Ljavacard/framework/AID;
+					astore 4;
+					aload 4;
+					ifnonnull L6;
+				L5:	sspush 27266;
+					invokestatic 23;		// javacard/framework/ISOException.throwIt(S)V
+				L6:	aload 4;
+					aload_2;
+					sconst_3;
+					baload;
+					invokestatic 33;		// javacard/framework/JCSystem.getAppletShareableInterfaceObject(Ljavacard/framework/AID;B)Ljavacard/framework/Shareable;
+					checkcast 0 34;		// T_CLASSORINTERFACE card_test/Counter
+					astore 5;
+					aload 5;
+					ifnonnull L8;
+				L7:	sspush 27013;
+					invokestatic 23;		// javacard/framework/ISOException.throwIt(S)V
+				L8:	sload_3;
+					stableswitch L19 33 35 L9 L15 L16;
+				L9:	aload 5;
+					aload_2;
+					sconst_2;
+					baload;
+					invokeinterface 2 34 0;		// card_test/Counter
+					sstore 6;
+				L10:	goto L20;
+				L11:	pop;
+					invokestatic 9;		// javacard/framework/JCSystem.getAID()Ljavacard/framework/AID;
+					aload 4;
+					if_acmpne L13;
+				L12:	sconst_m1;
+					goto L14;
+				L13:	bspush -2;
+				L14:	sstore 6;
+					goto L20;
+				L15:	aload 5;
+					invokeinterface 1 34 1;		// card_test/Counter
+					sstore 6;
+					goto L20;
+				L16:	aload 5;
+					getfield_a_this 3;		// reference card_test/ClientApplet.server_
+					invokeinterface 2 34 2;		// card_test/Counter
+					sstore 6;
+				L17:	goto L20;
+				L18:	pop;
+					sspush 4660;
+					sstore 6;
+					goto L20;
+				L19:	sspush 27904;
+					invokestatic 23;		// javacard/framework/ISOException.throwIt(S)V
+					return;
+				L20:	aload_0;
+					aload_1;
+					sload 6;
+					invokevirtual 35;		// sendShort(Ljavacard/framework/APDU;S)V
+					return;
+			.exceptionTable {
+				// start_block end_block handler_block catch_type_index
+				L9 L10 L11 28;
+				L16 L17 L18 29;
+			}
+		}
+
+	}
+
+	.class public final CounterApplet 2 extends CardApplet {
+
+		.shareable;
+
+		.fields {
+			private 1.6 client_ 0;		// Ljavacard/framework/AID;
+			private short total_ 1;		// S
+		}
+
+		.publicMethodTable 5 {
+			equals(Ljava/lang/Object;)Z;
+			register()V;
+			register([BSB)V;
+			selectingApplet()Z;
+			deselect()V;
+			getShareableInterfaceObject(Ljavacard/framework/AID;B)Ljavacard/framework/Shareable;;
+			select()Z;
+			process(Ljavacard/framework/APDU;)V;
+			select(Z)Z;
+			deselect(Z)V;
+			add(S)S;
+			owner()S;
+			read([B)S;
+		}
+
+		.packageMethodTable 2 {
+			sendShort(Ljavacard/framework/APDU;S)V;
+			handleCommon(Ljavacard/framework/APDU;)Z;
+		}
+
+		.implementedInterfaceInfoTable { 
+			.interface 1.2 { 		// javacard/framework/Shareable
+			}
+
+			.interface Counter { 
+				10;		// add(S)S
+				11;		// owner()S
+				12;		// read([B)S
+			}
+
+		}
+
+		.method private <init>(B)V {
+			.stack 2;
+			.locals 0;
+
+				L0:	aload_0;
+					invokespecial 13;		// card_test/CardApplet.<init>()V
+					aload_0;
+					sload_1;
+					putfield_s 5;		// short card_test/CounterApplet.total_
+					aload_0;
+					invokevirtual 37;		// register()V
+					return;
+		}
+
+		.method public static install([BSB)V 0 {
+			.stack 4;
+			.locals 2;
+
+				L0:	sload_1;
+					sconst_1;
+					sadd;
+					aload_0;
+					sload_1;
+					baload;
+					sadd;
+					sstore_3;
+					sload_3;
+					sconst_1;
+					sadd;
+					aload_0;
+					sload_3;
+					baload;
+					sadd;
+					sstore 4;
+					aload_0;
+					sload 4;
+					baload;
+					sconst_1;
+					if_scmpeq L2;
+				L1:	sspush 26368;
+					invokestatic 23;		// javacard/framework/ISOException.throwIt(S)V
+				L2:	new 38;		// card_test/CounterApplet
+					aload_0;
+					sload 4;
+					sconst_1;
+					sadd;
+					baload;
+					invokespecial 39;		// card_test/CounterApplet.<init>(B)V
+					return;
+		}
+
+		.method public select()Z 6 {
+			.stack 1;
+			.locals 0;
+
+				L0:	getfield_s_this 5;		// short card_test/CounterApplet.total_
+					iflt L3;
+				L1:	aload_0;
+					invokespecial 40;		// super(card_test/CounterApplet).select()Z
+					ifeq L3;
+				L2:	sconst_1;
+					sreturn;
+				L3:	sconst_0;
+					sreturn;
+		}
+
+		.method public getShareableInterfaceObject(Ljavacard/framework/AID;B)Ljavacard/framework/Shareable; 5 {
+			.stack 2;
+			.locals 0;
+
+			.descriptor	Ljavacard/framework/AID;	1.6;
+			.descriptor	Ljavacard/framework/Shareable;	1.2;
+
+				L0:	aload_1;
+					ifnull L2;
+				L1:	sload_2;
+					sconst_1;
+					if_scmpeq L3;
+				L2:	aconst_null;
+					areturn;
+				L3:	aload_0;
+					aload_1;
+					putfield_a 6;		// reference card_test/CounterApplet.client_
+					aload_0;
+					areturn;
+		}
+
+		.method public add(S)S 10 {
+			.stack 3;
+			.locals 0;
+
+				L0:	sload_1;
+					ifge L2;
+				L1:	sspush 27264;
+					invokestatic 23;		// javacard/framework/ISOException.throwIt(S)V
+				L2:	aload_0;
+					dup;
+					getfield_s 5;		// short card_test/CounterApplet.total_
+					sload_1;
+					sadd;
+					putfield_s 5;		// short card_test/CounterApplet.total_
+					getfield_s_this 5;		// short card_test/CounterApplet.total_
+					sreturn;
+		}
+
+		.method public owner()S 11 {
+			.stack 2;
+			.locals 0;
+
+				L0:	invokestatic 9;		// javacard/framework/JCSystem.getAID()Ljavacard/framework/AID;
+					getfield_a_this 6;		// reference card_test/CounterApplet.client_
+					if_acmpne L2;
+				L1:	sconst_m1;
+					sreturn;
+				L2:	invokestatic 42;		// javacard/framework/JCSystem.getPreviousContextAID()Ljavacard/framework/AID;
+					getfield_a_this 6;		// reference card_test/CounterApplet.client_
+					if_acmpne L4;
+				L3:	sconst_1;
+					goto L5;
+				L4:	sconst_0;
+				L5:	sreturn;
+		}
+
+		.method public read([B)S 12 {
+			.stack 2;
+			.locals 0;
+
+				L0:	aload_1;
+					sconst_0;
+					baload;
+					sreturn;
+		}
+
+		.method public process(Ljavacard/framework/APDU;)V 7 {
+			.stack 3;
+			.locals 0;
+
+			.descriptor	Ljavacard/framework/APDU;	1.10;
+
+				L0:	aload_0;
+					aload_1;
+					invokevirtual 43;		// handleCommon(Ljavacard/framework/APDU;)Z
+					ifeq L2;
+				L1:	return;
+				L2:	aload_1;
+					invokevirtual 16;		// getBuffer()[B
+					sconst_1;
+					baload;
+					bspush 32;
+					if_scmpeq L4;
+				L3:	sspush 27904;
+					invokestatic 23;		// javacard/framework/ISOException.throwIt(S)V
+				L4:	aload_0;
+					aload_1;
+					getfield_s_this 5;		// short card_test/CounterApplet.total_
+					invokevirtual 44;		// sendShort(Ljavacard/framework/APDU;S)V
+					return;
+		}
+
+	}
+
+}

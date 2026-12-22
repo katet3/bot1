@@ -1,0 +1,613 @@
+// converted by version  [v3.0.4]
+// on Sun Dec 20 12:59:18 GMT+07:00 2026
+
+.package ec_test {
+	.aid 0xF0:0x45:0x43:0x54:0x45:0x53:0x54;
+	.version 1.0;
+
+	.imports {
+		0xA0:0x0:0x0:0x0:0x62:0x1:0x1 1.5;		//javacard/framework
+		0xA0:0x0:0x0:0x0:0x62:0x1:0x2 1.5;		//javacard/security
+		0xA0:0x0:0x0:0x0:0x62:0x0:0x1 1.0;		//java/lang
+	}
+
+	.applet {
+		0xF0:0x45:0x43:0x54:0x45:0x53:0x54:0x1 ECTest;
+	}
+
+	.constantPool {
+		// 0
+		instanceFieldRef 1.16 ECTest/signing_pair_;
+		// 1
+		instanceFieldRef 1.16 ECTest/agreement_pair_;
+		// 2
+		instanceFieldRef 1.15 ECTest/signer_;
+		// 3
+		instanceFieldRef 1.22 ECTest/plain_agreement_;
+		// 4
+		instanceFieldRef 1.22 ECTest/hashed_agreement_;
+		// 5
+		instanceFieldRef 1.11 ECTest/digest_;
+		// 6
+		instanceFieldRef byte[] ECTest/signature_;
+		// 7
+		instanceFieldRef byte[] ECTest/signature_length_;
+		// 8
+		instanceFieldRef byte[] ECTest/secret_;
+		// 9
+		staticMethodRef 1.22.0(BZ)Ljavacard/security/KeyAgreement;;		// javacard/security/KeyAgreement.getInstance(BZ)Ljavacard/security/KeyAgreement;
+			.descriptor	Ljavacard/security/KeyAgreement;	1.22;
+
+		// 10
+		.classRef 1.16;		// javacard/security/KeyPair
+		// 11
+		staticMethodRef 1.16.0(BS)V;		// javacard/security/KeyPair.<init>(BS)V
+		// 12
+		staticMethodRef 1.11.0(BZ)Ljavacard/security/MessageDigest;;		// javacard/security/MessageDigest.getInstance(BZ)Ljavacard/security/MessageDigest;
+			.descriptor	Ljavacard/security/MessageDigest;	1.11;
+
+		// 13
+		staticMethodRef ECTest/<init>()V;
+		// 14
+		staticMethodRef 0.8.13(SB)[B;		// javacard/framework/JCSystem.makeTransientByteArray(SB)[B
+		// 15
+		.classRef ECTest;
+		// 16
+		staticMethodRef 1.15.0(BZ)Ljavacard/security/Signature;;		// javacard/security/Signature.getInstance(BZ)Ljavacard/security/Signature;
+			.descriptor	Ljavacard/security/Signature;	1.15;
+
+		// 17
+		staticMethodRef 0.3.0()V;		// javacard/framework/Applet.<init>()V
+		// 18
+		virtualMethodRef 0.3.1()V;		// register()V
+		// 19
+		virtualMethodRef 0.3.3()Z;		// selectingApplet()Z
+		// 20
+		virtualMethodRef 0.10.1()[B;		// getBuffer()[B
+		// 21
+		staticMethodRef 0.7.1(S)V;		// javacard/framework/ISOException.throwIt(S)V
+		// 22
+		virtualMethodRef 1.16.1()V;		// genKeyPair()V
+		// 23
+		virtualMethodRef 1.16.2()Ljavacard/security/PrivateKey;;		// getPrivate()Ljavacard/security/PrivateKey;
+			.descriptor	Ljavacard/security/PrivateKey;	1.2;
+
+		// 24
+		.classRef 1.2;		// javacard/security/PrivateKey
+		// 25
+		virtualMethodRef 1.16.3()Ljavacard/security/PublicKey;;		// getPublic()Ljavacard/security/PublicKey;
+			.descriptor	Ljavacard/security/PublicKey;	1.3;
+
+		// 26
+		.classRef 1.3;		// javacard/security/PublicKey
+		// 27
+		staticMethodRef ECTest/requireKeys()V;
+		// 28
+		staticMethodRef ECTest/sendParameter(Ljavacard/framework/APDU;[BB)V;
+			.descriptor	Ljavacard/framework/APDU;	0.10;
+
+		// 29
+		staticMethodRef ECTest/processSignature(Ljavacard/framework/APDU;[BB)V;
+			.descriptor	Ljavacard/framework/APDU;	0.10;
+
+		// 30
+		staticMethodRef ECTest/agree(Ljavacard/framework/APDU;[B)V;
+			.descriptor	Ljavacard/framework/APDU;	0.10;
+
+		// 31
+		.classRef 1.17;		// javacard/security/ECKey
+		// 32
+		staticMethodRef 0.16.6([BSS)S;		// javacard/framework/Util.setShort([BSS)S
+		// 33
+		.classRef 1.19;		// javacard/security/ECPublicKey
+		// 34
+		virtualMethodRef 0.10.8(SS)V;		// setOutgoingAndSend(SS)V
+		// 35
+		virtualMethodRef 0.10.6()S;		// setIncomingAndReceive()S
+		// 36
+		virtualMethodRef 0.10.15()S;		// getIncomingLength()S
+		// 37
+		staticMethodRef ECTest/receiveData(Ljavacard/framework/APDU;)S;
+			.descriptor	Ljavacard/framework/APDU;	0.10;
+
+		// 38
+		virtualMethodRef 1.15.3(Ljavacard/security/Key;B)V;		// init(Ljavacard/security/Key;B)V
+			.descriptor	Ljavacard/security/Key;	1.0;
+
+		// 39
+		virtualMethodRef 1.15.7([BSS[BSS)Z;		// verify([BSS[BSS)Z
+		// 40
+		virtualMethodRef 1.15.9([BSS[BS)S;		// signPreComputedHash([BSS[BS)S
+		// 41
+		virtualMethodRef 1.15.6([BSS)V;		// update([BSS)V
+		// 42
+		virtualMethodRef 1.15.5([BSS[BS)S;		// sign([BSS[BS)S
+		// 43
+		staticMethodRef 0.16.2([BS[BSS)S;		// javacard/framework/Util.arrayCopyNonAtomic([BS[BSS)S
+		// 44
+		virtualMethodRef 1.22.1(Ljavacard/security/PrivateKey;)V;		// init(Ljavacard/security/PrivateKey;)V
+			.descriptor	Ljavacard/security/PrivateKey;	1.2;
+
+		// 45
+		virtualMethodRef 1.22.3([BSS[BS)S;		// generateSecret([BSS[BS)S
+		// 46
+		virtualMethodRef 1.11.1([BSS[BS)S;		// doFinal([BSS[BS)S
+		// 47
+		staticMethodRef 0.16.3([BSSB)S;		// javacard/framework/Util.arrayFillNonAtomic([BSSB)S
+	}
+
+	.class public final ECTest 0 extends 0.3 {		// extends javacard/framework/Applet
+
+		.fields {
+			private final 1.16 signing_pair_ 0;		// Ljavacard/security/KeyPair;
+			private final 1.16 agreement_pair_ 1;		// Ljavacard/security/KeyPair;
+			private final 1.15 signer_ 2;		// Ljavacard/security/Signature;
+			private final 1.22 plain_agreement_ 3;		// Ljavacard/security/KeyAgreement;
+			private final 1.22 hashed_agreement_ 4;		// Ljavacard/security/KeyAgreement;
+			private final 1.11 digest_ 5;		// Ljavacard/security/MessageDigest;
+			private final byte[] signature_ 6;		// [B
+			private final byte[] signature_length_ 7;		// [B
+			private final byte[] secret_ 8;		// [B
+			private static final byte ins_generate_ = 16;		// B
+			private static final byte ins_signing_point_ = 17;		// B
+			private static final byte ins_agreement_point_ = 18;		// B
+			private static final byte ins_clear_ = 19;		// B
+			private static final byte ins_domain_ = 20;		// B
+			private static final byte ins_sign_ = 32;		// B
+			private static final byte ins_verify_ = 33;		// B
+			private static final byte ins_sign_digest_ = 34;		// B
+			private static final byte ins_agree_ = 48;		// B
+			private static final short data_offset_ = 5;		// S
+			private static final short point_length_ = 65;		// S
+			private static final short digest_length_ = 32;		// S
+		}
+
+		.publicMethodTable 7 {
+			equals(Ljava/lang/Object;)Z;
+			register()V;
+			register([BSB)V;
+			selectingApplet()Z;
+			deselect()V;
+			getShareableInterfaceObject(Ljavacard/framework/AID;B)Ljavacard/framework/Shareable;;
+			select()Z;
+			process(Ljavacard/framework/APDU;)V;
+		}
+
+		.packageMethodTable 0 {
+		}
+
+		.method public static install([BSB)V 0 {
+			.stack 1;
+			.locals 0;
+
+				L0:	new 15;		// ec_test/ECTest
+					invokespecial 13;		// ec_test/ECTest.<init>()V
+					return;
+		}
+
+		.method private <init>()V {
+			.stack 5;
+			.locals 0;
+
+				L0:	aload_0;
+					invokespecial 17;		// javacard/framework/Applet.<init>()V
+					aload_0;
+					new 10;		// javacard/security/KeyPair
+					dup;
+					sconst_5;
+					sspush 256;
+					invokespecial 11;		// javacard/security/KeyPair.<init>(BS)V
+					putfield_a 0;		// reference ec_test/ECTest.signing_pair_
+					aload_0;
+					new 10;		// javacard/security/KeyPair
+					dup;
+					sconst_5;
+					sspush 256;
+					invokespecial 11;		// javacard/security/KeyPair.<init>(BS)V
+					putfield_a 1;		// reference ec_test/ECTest.agreement_pair_
+					aload_0;
+					bspush 33;
+					sconst_0;
+					invokestatic 16;		// javacard/security/Signature.getInstance(BZ)Ljavacard/security/Signature;
+					putfield_a 2;		// reference ec_test/ECTest.signer_
+					aload_0;
+					sconst_3;
+					sconst_0;
+					invokestatic 9;		// javacard/security/KeyAgreement.getInstance(BZ)Ljavacard/security/KeyAgreement;
+					putfield_a 3;		// reference ec_test/ECTest.plain_agreement_
+					aload_0;
+					sconst_1;
+					sconst_0;
+					invokestatic 9;		// javacard/security/KeyAgreement.getInstance(BZ)Ljavacard/security/KeyAgreement;
+					putfield_a 4;		// reference ec_test/ECTest.hashed_agreement_
+					aload_0;
+					sconst_4;
+					sconst_0;
+					invokestatic 12;		// javacard/security/MessageDigest.getInstance(BZ)Ljavacard/security/MessageDigest;
+					putfield_a 5;		// reference ec_test/ECTest.digest_
+					aload_0;
+					bspush 72;
+					sconst_2;
+					invokestatic 14;		// javacard/framework/JCSystem.makeTransientByteArray(SB)[B
+					putfield_a 6;		// reference ec_test/ECTest.signature_
+					aload_0;
+					sconst_1;
+					sconst_2;
+					invokestatic 14;		// javacard/framework/JCSystem.makeTransientByteArray(SB)[B
+					putfield_a 7;		// reference ec_test/ECTest.signature_length_
+					aload_0;
+					bspush 32;
+					sconst_2;
+					invokestatic 14;		// javacard/framework/JCSystem.makeTransientByteArray(SB)[B
+					putfield_a 8;		// reference ec_test/ECTest.secret_
+					aload_0;
+					invokevirtual 18;		// register()V
+					return;
+		}
+
+		.method public process(Ljavacard/framework/APDU;)V 7 {
+			.stack 4;
+			.locals 2;
+
+			.descriptor	Ljavacard/framework/APDU;	0.10;
+
+				L0:	aload_0;
+					invokevirtual 19;		// selectingApplet()Z
+					ifeq L2;
+				L1:	return;
+				L2:	aload_1;
+					invokevirtual 20;		// getBuffer()[B
+					astore_2;
+					aload_2;
+					sconst_0;
+					baload;
+					bspush -128;
+					if_scmpeq L4;
+				L3:	sspush 28160;
+					invokestatic 21;		// javacard/framework/ISOException.throwIt(S)V
+				L4:	aload_2;
+					sconst_1;
+					baload;
+					sstore_3;
+					sload_3;
+					slookupswitch L10 9 16 L5 17 L7 18 L7 19 L6 20 L7 32 L8 33 L8 34 L8 48 L9;
+				L5:	getfield_a_this 0;		// reference ec_test/ECTest.signing_pair_
+					invokevirtual 22;		// genKeyPair()V
+					getfield_a_this 1;		// reference ec_test/ECTest.agreement_pair_
+					invokevirtual 22;		// genKeyPair()V
+					getfield_a_this 7;		// reference ec_test/ECTest.signature_length_
+					sconst_0;
+					sconst_0;
+					bastore;
+					return;
+				L6:	getfield_a_this 0;		// reference ec_test/ECTest.signing_pair_
+					invokevirtual 23;		// getPrivate()Ljavacard/security/PrivateKey;
+					invokeinterface 1 24 0;		// javacard/security/PrivateKey
+					getfield_a_this 0;		// reference ec_test/ECTest.signing_pair_
+					invokevirtual 25;		// getPublic()Ljavacard/security/PublicKey;
+					invokeinterface 1 26 0;		// javacard/security/PublicKey
+					getfield_a_this 1;		// reference ec_test/ECTest.agreement_pair_
+					invokevirtual 23;		// getPrivate()Ljavacard/security/PrivateKey;
+					invokeinterface 1 24 0;		// javacard/security/PrivateKey
+					getfield_a_this 1;		// reference ec_test/ECTest.agreement_pair_
+					invokevirtual 25;		// getPublic()Ljavacard/security/PublicKey;
+					invokeinterface 1 26 0;		// javacard/security/PublicKey
+					getfield_a_this 7;		// reference ec_test/ECTest.signature_length_
+					sconst_0;
+					sconst_0;
+					bastore;
+					return;
+				L7:	aload_0;
+					invokespecial 27;		// ec_test/ECTest.requireKeys()V
+					aload_0;
+					aload_1;
+					aload_2;
+					sload_3;
+					invokespecial 28;		// ec_test/ECTest.sendParameter(Ljavacard/framework/APDU;[BB)V
+					return;
+				L8:	aload_0;
+					invokespecial 27;		// ec_test/ECTest.requireKeys()V
+					aload_0;
+					aload_1;
+					aload_2;
+					sload_3;
+					invokespecial 29;		// ec_test/ECTest.processSignature(Ljavacard/framework/APDU;[BB)V
+					return;
+				L9:	aload_0;
+					invokespecial 27;		// ec_test/ECTest.requireKeys()V
+					aload_0;
+					aload_1;
+					aload_2;
+					invokespecial 30;		// ec_test/ECTest.agree(Ljavacard/framework/APDU;[B)V
+					return;
+				L10:	sspush 27904;
+					invokestatic 21;		// javacard/framework/ISOException.throwIt(S)V
+					return;
+		}
+
+		.method private requireKeys()V {
+			.stack 1;
+			.locals 0;
+
+				L0:	getfield_a_this 0;		// reference ec_test/ECTest.signing_pair_
+					invokevirtual 23;		// getPrivate()Ljavacard/security/PrivateKey;
+					invokeinterface 1 24 3;		// javacard/security/PrivateKey
+					ifeq L4;
+				L1:	getfield_a_this 0;		// reference ec_test/ECTest.signing_pair_
+					invokevirtual 25;		// getPublic()Ljavacard/security/PublicKey;
+					invokeinterface 1 26 3;		// javacard/security/PublicKey
+					ifeq L4;
+				L2:	getfield_a_this 1;		// reference ec_test/ECTest.agreement_pair_
+					invokevirtual 23;		// getPrivate()Ljavacard/security/PrivateKey;
+					invokeinterface 1 24 3;		// javacard/security/PrivateKey
+					ifeq L4;
+				L3:	getfield_a_this 1;		// reference ec_test/ECTest.agreement_pair_
+					invokevirtual 25;		// getPublic()Ljavacard/security/PublicKey;
+					invokeinterface 1 26 3;		// javacard/security/PublicKey
+					ifne L5;
+				L4:	sspush 27013;
+					invokestatic 21;		// javacard/framework/ISOException.throwIt(S)V
+				L5:	return;
+		}
+
+		.method private sendParameter(Ljavacard/framework/APDU;[BB)V {
+			.stack 3;
+			.locals 2;
+
+			.descriptor	Ljavacard/framework/APDU;	0.10;
+
+				L0:	sload_3;
+					bspush 20;
+					if_scmpne L10;
+				L1:	getfield_a_this 0;		// reference ec_test/ECTest.signing_pair_
+					invokevirtual 25;		// getPublic()Ljavacard/security/PublicKey;
+					checkcast 0 31;		// T_CLASSORINTERFACE javacard/security/ECKey
+					astore 5;
+					aload_2;
+					sconst_2;
+					baload;
+					stableswitch L8 0 5 L2 L3 L4 L5 L6 L7;
+				L2:	aload 5;
+					aload_2;
+					sconst_0;
+					invokeinterface 3 31 8;		// javacard/security/ECKey
+					sstore 4;
+					goto L14;
+				L3:	aload 5;
+					aload_2;
+					sconst_0;
+					invokeinterface 3 31 9;		// javacard/security/ECKey
+					sstore 4;
+					goto L14;
+				L4:	aload 5;
+					aload_2;
+					sconst_0;
+					invokeinterface 3 31 10;		// javacard/security/ECKey
+					sstore 4;
+					goto L14;
+				L5:	aload 5;
+					aload_2;
+					sconst_0;
+					invokeinterface 3 31 11;		// javacard/security/ECKey
+					sstore 4;
+					goto L14;
+				L6:	aload 5;
+					aload_2;
+					sconst_0;
+					invokeinterface 3 31 12;		// javacard/security/ECKey
+					sstore 4;
+					goto L14;
+				L7:	aload_2;
+					sconst_0;
+					aload 5;
+					invokeinterface 1 31 13;		// javacard/security/ECKey
+					invokestatic 32;		// javacard/framework/Util.setShort([BSS)S
+					sstore 4;
+					goto L14;
+				L8:	sspush 27270;
+					invokestatic 21;		// javacard/framework/ISOException.throwIt(S)V
+					return;
+				L10:	sload_3;
+					bspush 17;
+					if_scmpne L12;
+				L11:	getfield_a_this 0;		// reference ec_test/ECTest.signing_pair_
+					goto L13;
+				L12:	getfield_a_this 1;		// reference ec_test/ECTest.agreement_pair_
+				L13:	astore 5;
+					aload 5;
+					invokevirtual 25;		// getPublic()Ljavacard/security/PublicKey;
+					checkcast 0 33;		// T_CLASSORINTERFACE javacard/security/ECPublicKey
+					aload_2;
+					sconst_0;
+					invokeinterface 3 33 19;		// javacard/security/ECPublicKey
+					sstore 4;
+				L14:	aload_1;
+					sconst_0;
+					sload 4;
+					invokevirtual 34;		// setOutgoingAndSend(SS)V
+					return;
+		}
+
+		.method private receiveData(Ljavacard/framework/APDU;)S {
+			.stack 2;
+			.locals 1;
+
+			.descriptor	Ljavacard/framework/APDU;	0.10;
+
+				L0:	aload_1;
+					invokevirtual 35;		// setIncomingAndReceive()S
+					sstore_2;
+					sload_2;
+					aload_1;
+					invokevirtual 36;		// getIncomingLength()S
+					if_scmpeq L2;
+				L1:	sspush 26368;
+					invokestatic 21;		// javacard/framework/ISOException.throwIt(S)V
+				L2:	sload_2;
+					sreturn;
+		}
+
+		.method private processSignature(Ljavacard/framework/APDU;[BB)V {
+			.stack 8;
+			.locals 3;
+
+			.descriptor	Ljavacard/framework/APDU;	0.10;
+
+				L0:	aload_0;
+					aload_1;
+					invokespecial 37;		// ec_test/ECTest.receiveData(Ljavacard/framework/APDU;)S
+					sstore 4;
+					sload_3;
+					bspush 33;
+					if_scmpne L6;
+				L1:	getfield_a_this 7;		// reference ec_test/ECTest.signature_length_
+					sconst_0;
+					baload;
+					ifne L3;
+				L2:	sspush 27013;
+					invokestatic 21;		// javacard/framework/ISOException.throwIt(S)V
+				L3:	getfield_a_this 2;		// reference ec_test/ECTest.signer_
+					getfield_a_this 0;		// reference ec_test/ECTest.signing_pair_
+					invokevirtual 25;		// getPublic()Ljavacard/security/PublicKey;
+					sconst_2;
+					invokevirtual 38;		// init(Ljavacard/security/Key;B)V
+					getfield_a_this 2;		// reference ec_test/ECTest.signer_
+					aload_2;
+					sconst_5;
+					sload 4;
+					getfield_a_this 6;		// reference ec_test/ECTest.signature_
+					sconst_0;
+					getfield_a_this 7;		// reference ec_test/ECTest.signature_length_
+					sconst_0;
+					baload;
+					invokevirtual 39;		// verify([BSS[BSS)Z
+					ifne L5;
+				L4:	sspush 27012;
+					invokestatic 21;		// javacard/framework/ISOException.throwIt(S)V
+				L5:	return;
+				L6:	getfield_a_this 2;		// reference ec_test/ECTest.signer_
+					getfield_a_this 0;		// reference ec_test/ECTest.signing_pair_
+					invokevirtual 23;		// getPrivate()Ljavacard/security/PrivateKey;
+					sconst_1;
+					invokevirtual 38;		// init(Ljavacard/security/Key;B)V
+					sload_3;
+					bspush 34;
+					if_scmpne L10;
+				L7:	sload 4;
+					bspush 32;
+					if_scmpeq L9;
+				L8:	sspush 26368;
+					invokestatic 21;		// javacard/framework/ISOException.throwIt(S)V
+				L9:	getfield_a_this 2;		// reference ec_test/ECTest.signer_
+					aload_2;
+					sconst_5;
+					sload 4;
+					getfield_a_this 6;		// reference ec_test/ECTest.signature_
+					sconst_0;
+					invokevirtual 40;		// signPreComputedHash([BSS[BS)S
+					sstore 5;
+					goto L11;
+				L10:	sload 4;
+					sconst_2;
+					sdiv;
+					sstore 6;
+					getfield_a_this 2;		// reference ec_test/ECTest.signer_
+					aload_2;
+					sconst_5;
+					sload 6;
+					invokevirtual 41;		// update([BSS)V
+					getfield_a_this 2;		// reference ec_test/ECTest.signer_
+					aload_2;
+					sconst_5;
+					sload 6;
+					sadd;
+					sload 4;
+					sload 6;
+					ssub;
+					getfield_a_this 6;		// reference ec_test/ECTest.signature_
+					sconst_0;
+					invokevirtual 42;		// sign([BSS[BS)S
+					sstore 5;
+				L11:	getfield_a_this 7;		// reference ec_test/ECTest.signature_length_
+					sconst_0;
+					sload 5;
+					s2b;
+					bastore;
+					getfield_a_this 6;		// reference ec_test/ECTest.signature_
+					sconst_0;
+					aload_2;
+					sconst_0;
+					sload 5;
+					invokestatic 43;		// javacard/framework/Util.arrayCopyNonAtomic([BS[BSS)S
+					pop;
+					aload_1;
+					sconst_0;
+					sload 5;
+					invokevirtual 34;		// setOutgoingAndSend(SS)V
+					return;
+		}
+
+		.method private agree(Ljavacard/framework/APDU;[B)V {
+			.stack 6;
+			.locals 4;
+
+			.descriptor	Ljavacard/framework/APDU;	0.10;
+
+				L0:	aload_0;
+					aload_1;
+					invokespecial 37;		// ec_test/ECTest.receiveData(Ljavacard/framework/APDU;)S
+					sstore_3;
+					sload_3;
+					bspush 65;
+					if_scmpeq L2;
+				L1:	sspush 26368;
+					invokestatic 21;		// javacard/framework/ISOException.throwIt(S)V
+				L2:	aload_2;
+					sconst_2;
+					baload;
+					stableswitch L5 0 1 L3 L4;
+				L3:	getfield_a_this 3;		// reference ec_test/ECTest.plain_agreement_
+					astore 4;
+					goto L6;
+				L4:	getfield_a_this 4;		// reference ec_test/ECTest.hashed_agreement_
+					astore 4;
+					goto L6;
+				L5:	sspush 27270;
+					invokestatic 21;		// javacard/framework/ISOException.throwIt(S)V
+					return;
+				L6:	aload 4;
+					getfield_a_this 1;		// reference ec_test/ECTest.agreement_pair_
+					invokevirtual 23;		// getPrivate()Ljavacard/security/PrivateKey;
+					invokevirtual 44;		// init(Ljavacard/security/PrivateKey;)V
+					aload 4;
+					aload_2;
+					sconst_5;
+					sload_3;
+					getfield_a_this 8;		// reference ec_test/ECTest.secret_
+					sconst_0;
+					invokevirtual 45;		// generateSecret([BSS[BS)S
+					sstore 5;
+					getfield_a_this 5;		// reference ec_test/ECTest.digest_
+					getfield_a_this 8;		// reference ec_test/ECTest.secret_
+					sconst_0;
+					sload 5;
+					aload_2;
+					sconst_0;
+					invokevirtual 46;		// doFinal([BSS[BS)S
+					sstore 6;
+					getfield_a_this 8;		// reference ec_test/ECTest.secret_
+					sconst_0;
+					sload 5;
+					sconst_0;
+					invokestatic 47;		// javacard/framework/Util.arrayFillNonAtomic([BSSB)S
+					pop;
+					aload_1;
+					sconst_0;
+					sload 6;
+					invokevirtual 34;		// setOutgoingAndSend(SS)V
+					return;
+		}
+
+	}
+
+}

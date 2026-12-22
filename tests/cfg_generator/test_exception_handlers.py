@@ -57,7 +57,9 @@ class ExceptionHandlerTests(unittest.TestCase):
         cfg = buildCfg(methodWith((Handler(1, 4, 5, 0),)))
         self.assertEqual([block.start_offset for block in cfg.blocks], [0, 1, 4, 5])
         self.assertEqual(exceptionalOffsets(cfg), [(1, 5)])
-        self.assertEqual([block.start_offset for block in cfg.blocks if block.is_exception_handler], [5])
+        self.assertEqual(
+            [block.start_offset for block in cfg.blocks if block.is_exception_handler], [5]
+        )
         source, target = cfg.blocks[1], cfg.blocks[3]
         self.assertIn(target.id, source.successors)
         self.assertIn(source.id, target.predecessors)

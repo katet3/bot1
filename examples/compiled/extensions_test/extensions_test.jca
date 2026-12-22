@@ -1,0 +1,377 @@
+// converted by version  [v3.0.4]
+// on Tue Dec 22 03:05:18 GMT+07:00 2026
+
+.package extensions_test {
+	.aid 0xF0:0x45:0x58:0x54:0x53;
+	.version 1.0;
+
+	.imports {
+		0xA0:0x0:0x0:0x0:0x62:0x1:0x1 1.5;		//javacard/framework
+		0xA0:0x0:0x0:0x0:0x62:0x2:0x8:0x2 1.0;		//javacardx/framework/math
+		0xA0:0x0:0x0:0x0:0x62:0x2:0x8:0x1 1.0;		//javacardx/framework/util
+		0xA0:0x0:0x0:0x0:0x62:0x0:0x1 1.0;		//java/lang
+		0xA0:0x0:0x0:0x0:0x62:0x2:0x8:0x3 1.0;		//javacardx/framework/tlv
+		0xA0:0x0:0x0:0x0:0x62:0x2:0x8:0x4 1.0;		//javacardx/framework/string
+		0xA0:0x0:0x0:0x0:0x62:0x2:0x8:0x1:0x1 1.0;		//javacardx/framework/util/intx
+	}
+
+	.applet {
+		0xF0:0x45:0x58:0x54:0x53:0x1 ExtensionsTest;
+	}
+
+	.constantPool {
+		// 0
+		instanceFieldRef short[] ExtensionsTest/words_;
+		// 1
+		instanceFieldRef 1.1 ExtensionsTest/total_;
+		// 2
+		.classRef 1.1;		// javacardx/framework/math/BigNumber
+		// 3
+		staticMethodRef 1.1.0(S)V;		// javacardx/framework/math/BigNumber.<init>(S)V
+		// 4
+		staticMethodRef 0.3.0()V;		// javacard/framework/Applet.<init>()V
+		// 5
+		virtualMethodRef 0.3.1()V;		// register()V
+		// 6
+		.classRef ExtensionsTest;
+		// 7
+		staticMethodRef ExtensionsTest/<init>()V;
+		// 8
+		.classRef 2.1;		// javacardx/framework/util/UtilException
+		// 9
+		staticMethodRef 2.0.0(Ljava/lang/Object;SSLjava/lang/Object;S)S;		// javacardx/framework/util/ArrayLogic.arrayCopyRepack(Ljava/lang/Object;SSLjava/lang/Object;S)S
+			.descriptor	Ljava/lang/Object;	3.0;
+			.descriptor	Ljava/lang/Object;	3.0;
+
+		// 10
+		staticMethodRef 2.0.1(Ljava/lang/Object;SSLjava/lang/Object;S)S;		// javacardx/framework/util/ArrayLogic.arrayCopyRepackNonAtomic(Ljava/lang/Object;SSLjava/lang/Object;S)S
+			.descriptor	Ljava/lang/Object;	3.0;
+			.descriptor	Ljava/lang/Object;	3.0;
+
+		// 11
+		virtualMethodRef 0.10.8(SS)V;		// setOutgoingAndSend(SS)V
+		// 12
+		virtualMethodRef 2.1.1()S;		// getReason()S
+		// 13
+		staticMethodRef 0.7.1(S)V;		// javacard/framework/ISOException.throwIt(S)V
+		// 14
+		.classRef 3.9;		// java/lang/ArithmeticException
+		// 15
+		virtualMethodRef 1.1.3([BSSB)V;		// add([BSSB)V
+		// 16
+		virtualMethodRef 1.1.8([BSSB)V;		// toBytes([BSSB)V
+		// 17
+		.classRef 4.6;		// javacardx/framework/tlv/TLVException
+		// 18
+		staticMethodRef 4.0.1([BSS)Ljavacardx/framework/tlv/BERTLV;;		// javacardx/framework/tlv/BERTLV.getInstance([BSS)Ljavacardx/framework/tlv/BERTLV;
+			.descriptor	Ljavacardx/framework/tlv/BERTLV;	4.0;
+
+		// 19
+		virtualMethodRef 4.0.1([BS)S;		// toBytes([BS)S
+		// 20
+		virtualMethodRef 4.6.1()S;		// getReason()S
+		// 21
+		.classRef 5.0;		// javacardx/framework/string/StringException
+		// 22
+		staticMethodRef 5.1.13([BSS)S;		// javacardx/framework/string/StringUtil.parseShortInteger([BSS)S
+		// 23
+		staticMethodRef 0.16.6([BSS)S;		// javacard/framework/Util.setShort([BSS)S
+		// 24
+		virtualMethodRef 5.0.1()S;		// getReason()S
+		// 25
+		virtualMethodRef 0.3.3()Z;		// selectingApplet()Z
+		// 26
+		virtualMethodRef 0.10.1()[B;		// getBuffer()[B
+		// 27
+		virtualMethodRef 0.10.6()S;		// setIncomingAndReceive()S
+		// 28
+		staticMethodRef ExtensionsTest/repack(Ljavacard/framework/APDU;[BS)V;
+			.descriptor	Ljavacard/framework/APDU;	0.10;
+
+		// 29
+		staticMethodRef ExtensionsTest/accumulate(Ljavacard/framework/APDU;[BS)V;
+			.descriptor	Ljavacard/framework/APDU;	0.10;
+
+		// 30
+		staticMethodRef ExtensionsTest/structure(Ljavacard/framework/APDU;[BS)V;
+			.descriptor	Ljavacard/framework/APDU;	0.10;
+
+		// 31
+		staticMethodRef ExtensionsTest/number(Ljavacard/framework/APDU;[BS)V;
+			.descriptor	Ljavacard/framework/APDU;	0.10;
+
+		// 32
+		staticMethodRef 6.0.2([BS)I;		// javacardx/framework/util/intx/JCint.getInt([BS)I
+		// 33
+		staticMethodRef 6.0.3([BSI)S;		// javacardx/framework/util/intx/JCint.setInt([BSI)S
+		// 34
+		staticMethodRef 5.1.0([BSS)S;		// javacardx/framework/string/StringUtil.codePointCount([BSS)S
+	}
+
+	.class public final ExtensionsTest 0 extends 0.3 {		// extends javacard/framework/Applet
+
+		.fields {
+			private final short[] words_ 0;		// [S
+			private final 1.1 total_ 1;		// Ljavacardx/framework/math/BigNumber;
+		}
+
+		.publicMethodTable 7 {
+			equals(Ljava/lang/Object;)Z;
+			register()V;
+			register([BSB)V;
+			selectingApplet()Z;
+			deselect()V;
+			getShareableInterfaceObject(Ljavacard/framework/AID;B)Ljavacard/framework/Shareable;;
+			select()Z;
+			process(Ljavacard/framework/APDU;)V;
+		}
+
+		.packageMethodTable 0 {
+		}
+
+		.method private <init>()V {
+			.stack 4;
+			.locals 0;
+
+				L0:	aload_0;
+					invokespecial 4;		// javacard/framework/Applet.<init>()V
+					aload_0;
+					bspush 8;
+					newarray 12;
+					putfield_a 0;		// reference extensions_test/ExtensionsTest.words_
+					aload_0;
+					new 2;		// javacardx/framework/math/BigNumber
+					dup;
+					sconst_2;
+					invokespecial 3;		// javacardx/framework/math/BigNumber.<init>(S)V
+					putfield_a 1;		// reference extensions_test/ExtensionsTest.total_
+					aload_0;
+					invokevirtual 5;		// register()V
+					return;
+		}
+
+		.method public static install([BSB)V 0 {
+			.stack 1;
+			.locals 0;
+
+				L0:	new 6;		// extensions_test/ExtensionsTest
+					invokespecial 7;		// extensions_test/ExtensionsTest.<init>()V
+					return;
+		}
+
+		.method private repack(Ljavacard/framework/APDU;[BS)V {
+			.stack 5;
+			.locals 2;
+
+			.descriptor	Ljavacard/framework/APDU;	0.10;
+
+				L0:	aload_2;
+					sconst_5;
+					sload_3;
+					getfield_a_this 0;		// reference extensions_test/ExtensionsTest.words_
+					sconst_0;
+					invokestatic 9;		// javacardx/framework/util/ArrayLogic.arrayCopyRepack(Ljava/lang/Object;SSLjava/lang/Object;S)S
+					sstore 4;
+					getfield_a_this 0;		// reference extensions_test/ExtensionsTest.words_
+					sconst_0;
+					sload 4;
+					aload_2;
+					sconst_0;
+					invokestatic 10;		// javacardx/framework/util/ArrayLogic.arrayCopyRepackNonAtomic(Ljava/lang/Object;SSLjava/lang/Object;S)S
+					sstore 5;
+					aload_1;
+					sconst_0;
+					sload 5;
+					invokevirtual 11;		// setOutgoingAndSend(SS)V
+				L1:	goto L3;
+				L2:	astore 4;
+					sspush 27136;
+					aload 4;
+					invokevirtual 12;		// getReason()S
+					sor;
+					invokestatic 13;		// javacard/framework/ISOException.throwIt(S)V
+				L3:	return;
+			.exceptionTable {
+				// start_block end_block handler_block catch_type_index
+				L0 L1 L2 8;
+			}
+		}
+
+		.method private accumulate(Ljavacard/framework/APDU;[BS)V {
+			.stack 5;
+			.locals 0;
+
+			.descriptor	Ljavacard/framework/APDU;	0.10;
+
+				L0:	getfield_a_this 1;		// reference extensions_test/ExtensionsTest.total_
+					aload_2;
+					sconst_5;
+					sload_3;
+					sconst_1;
+					invokevirtual 15;		// add([BSSB)V
+					getfield_a_this 1;		// reference extensions_test/ExtensionsTest.total_
+					aload_2;
+					sconst_0;
+					sconst_2;
+					sconst_2;
+					invokevirtual 16;		// toBytes([BSSB)V
+					aload_1;
+					sconst_0;
+					sconst_2;
+					invokevirtual 11;		// setOutgoingAndSend(SS)V
+				L1:	goto L3;
+				L2:	pop;
+					sspush 27264;
+					invokestatic 13;		// javacard/framework/ISOException.throwIt(S)V
+				L3:	return;
+			.exceptionTable {
+				// start_block end_block handler_block catch_type_index
+				L0 L1 L2 14;
+			}
+		}
+
+		.method private static structure(Ljavacard/framework/APDU;[BS)V {
+			.stack 3;
+			.locals 2;
+
+			.descriptor	Ljavacard/framework/APDU;	0.10;
+
+				L0:	aload_1;
+					sconst_5;
+					sload_2;
+					invokestatic 18;		// javacardx/framework/tlv/BERTLV.getInstance([BSS)Ljavacardx/framework/tlv/BERTLV;
+					astore_3;
+					aload_3;
+					aload_1;
+					sconst_0;
+					invokevirtual 19;		// toBytes([BS)S
+					sstore 4;
+					aload_0;
+					sconst_0;
+					sload 4;
+					invokevirtual 11;		// setOutgoingAndSend(SS)V
+				L1:	goto L3;
+				L2:	astore_3;
+					sspush 27392;
+					aload_3;
+					invokevirtual 20;		// getReason()S
+					sor;
+					invokestatic 13;		// javacard/framework/ISOException.throwIt(S)V
+				L3:	return;
+			.exceptionTable {
+				// start_block end_block handler_block catch_type_index
+				L0 L1 L2 17;
+			}
+		}
+
+		.method private static number(Ljavacard/framework/APDU;[BS)V {
+			.stack 3;
+			.locals 1;
+
+			.descriptor	Ljavacard/framework/APDU;	0.10;
+
+				L0:	aload_1;
+					sconst_5;
+					sload_2;
+					invokestatic 22;		// javacardx/framework/string/StringUtil.parseShortInteger([BSS)S
+					sstore_3;
+					aload_1;
+					sconst_0;
+					sload_3;
+					invokestatic 23;		// javacard/framework/Util.setShort([BSS)S
+					pop;
+					aload_0;
+					sconst_0;
+					sconst_2;
+					invokevirtual 11;		// setOutgoingAndSend(SS)V
+				L1:	goto L3;
+				L2:	astore_3;
+					sspush 27648;
+					aload_3;
+					invokevirtual 24;		// getReason()S
+					sor;
+					invokestatic 13;		// javacard/framework/ISOException.throwIt(S)V
+				L3:	return;
+			.exceptionTable {
+				// start_block end_block handler_block catch_type_index
+				L0 L1 L2 21;
+			}
+		}
+
+		.method public process(Ljavacard/framework/APDU;)V 7 {
+			.stack 6;
+			.locals 2;
+
+			.descriptor	Ljavacard/framework/APDU;	0.10;
+
+				L0:	aload_0;
+					invokevirtual 25;		// selectingApplet()Z
+					ifeq L2;
+				L1:	return;
+				L2:	aload_1;
+					invokevirtual 26;		// getBuffer()[B
+					astore_2;
+					aload_1;
+					invokevirtual 27;		// setIncomingAndReceive()S
+					sstore_3;
+					aload_2;
+					sconst_1;
+					baload;
+					stableswitch L9 16 21 L3 L4 L5 L6 L7 L8;
+				L3:	aload_0;
+					aload_1;
+					aload_2;
+					sload_3;
+					invokespecial 28;		// extensions_test/ExtensionsTest.repack(Ljavacard/framework/APDU;[BS)V
+					return;
+				L4:	aload_0;
+					aload_1;
+					aload_2;
+					sload_3;
+					invokespecial 29;		// extensions_test/ExtensionsTest.accumulate(Ljavacard/framework/APDU;[BS)V
+					return;
+				L5:	aload_1;
+					aload_2;
+					sload_3;
+					invokestatic 30;		// extensions_test/ExtensionsTest.structure(Ljavacard/framework/APDU;[BS)V
+					return;
+				L6:	aload_1;
+					aload_2;
+					sload_3;
+					invokestatic 31;		// extensions_test/ExtensionsTest.number(Ljavacard/framework/APDU;[BS)V
+					return;
+				L7:	aload_2;
+					sconst_0;
+					aload_2;
+					sconst_5;
+					invokestatic 32;		// javacardx/framework/util/intx/JCint.getInt([BS)I
+					iconst_1;
+					iadd;
+					invokestatic 33;		// javacardx/framework/util/intx/JCint.setInt([BSI)S
+					pop;
+					aload_1;
+					sconst_0;
+					sconst_4;
+					invokevirtual 11;		// setOutgoingAndSend(SS)V
+					return;
+				L8:	aload_2;
+					sconst_0;
+					aload_2;
+					sconst_5;
+					sload_3;
+					invokestatic 34;		// javacardx/framework/string/StringUtil.codePointCount([BSS)S
+					invokestatic 23;		// javacard/framework/Util.setShort([BSS)S
+					pop;
+					aload_1;
+					sconst_0;
+					sconst_2;
+					invokevirtual 11;		// setOutgoingAndSend(SS)V
+					return;
+				L9:	sspush 27904;
+					invokestatic 13;		// javacard/framework/ISOException.throwIt(S)V
+					return;
+		}
+
+	}
+
+}

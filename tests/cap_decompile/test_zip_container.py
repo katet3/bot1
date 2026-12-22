@@ -37,7 +37,9 @@ class ZipReaderTests(unittest.TestCase):
             with self.subTest(compression=compression):
                 writeZip(self.path_, entries, compression)
                 reader = ZipReader(self.path_)
-                with patch.object(zipfile.ZipFile, "open", side_effect=AssertionError("payload read")):
+                with patch.object(
+                    zipfile.ZipFile, "open", side_effect=AssertionError("payload read")
+                ):
                     self.assertEqual(reader.listFiles(), [name for name, _ in entries])
                 self.assertEqual(reader.readFile("pkg/a"), b"abc")
                 self.assertEqual(reader.readAll(), dict(entries))
@@ -94,12 +96,15 @@ class ZipReaderTests(unittest.TestCase):
         for name in names:
             with self.subTest(name=name):
                 placeholder = "x" * len(name.encode("utf-8"))
-                writeZip(self.path_, [(placeholder, b"payload")])
+                with zipfile.ZipFile(self.path_, "w") as archive:
+                    archive.writestr(zipfile.ZipInfo(placeholder), b"payload")
                 raw = self.path_.read_bytes()
                 self.assertEqual(raw.count(placeholder.encode()), 2)
                 self.path_.write_bytes(raw.replace(placeholder.encode(), name.encode()))
                 with (
-                    patch.object(zipfile.ZipFile, "open", side_effect=AssertionError("payload read")),
+                    patch.object(
+                        zipfile.ZipFile, "open", side_effect=AssertionError("payload read")
+                    ),
                     self.assertRaisesRegex(ValueError, "Non-canonical ZIP member"),
                 ):
                     ZipReader(self.path_).readAll()
@@ -138,7 +143,9 @@ class ZipReaderTests(unittest.TestCase):
 
     def test_total_limit_counts_the_whole_archive_before_selection(self):
         writeZip(self.path_, [("a", b"123"), ("b", b"456")])
-        self.assertEqual(len(ZipReader(self.path_, limits=ZipLimits(max_total_bytes=6)).readAll()), 2)
+        self.assertEqual(
+            len(ZipReader(self.path_, limits=ZipLimits(max_total_bytes=6)).readAll()), 2
+        )
         with (
             patch.object(zipfile.ZipFile, "open", side_effect=AssertionError("payload read")),
             self.assertRaisesRegex(ValueError, "max_total_bytes"),
@@ -148,7 +155,10 @@ class ZipReaderTests(unittest.TestCase):
     def test_limit_parameters_cannot_disable_checks_implicitly(self):
         for field in ("max_archive_bytes", "max_members", "max_member_bytes", "max_total_bytes"):
             for value in (0, -1, False, True, 1.5, None, "10"):
-                with self.subTest(field=field, value=value), self.assertRaisesRegex(ValueError, field):
+                with (
+                    self.subTest(field=field, value=value),
+                    self.assertRaisesRegex(ValueError, field),
+                ):
                     ZipLimits(**{field: value})
         with self.assertRaises(TypeError):
             ZipReader(self.path_, limits={})
@@ -249,7 +259,9 @@ class CAPContainerTests(unittest.TestCase):
 
     def test_two_partial_packages_cannot_supply_each_others_components(self):
         items = list(self.parts_.items())
-        entries = entriesFor(dict(items[:5]), "a/javacard") + entriesFor(dict(items[5:]), "b/javacard")
+        entries = entriesFor(dict(items[:5]), "a/javacard") + entriesFor(
+            dict(items[5:]), "b/javacard"
+        )
         writeZip(self.path_, entries)
         with (
             patch.object(zipfile.ZipFile, "open", side_effect=AssertionError("payload read")),
@@ -258,7 +270,9 @@ class CAPContainerTests(unittest.TestCase):
             CAPContainer(self.path_).load()
 
     def test_repeated_header_in_the_same_directory_is_rejected(self):
-        writeZip(self.path_, entriesFor(self.parts_) + [("pkg/javacard/Header.cap", b"replacement")])
+        writeZip(
+            self.path_, entriesFor(self.parts_) + [("pkg/javacard/Header.cap", b"replacement")]
+        )
         with (
             patch.object(zipfile.ZipFile, "open", side_effect=AssertionError("payload read")),
             self.assertRaisesRegex(ValueError, "Duplicate ZIP member.*Header.cap"),
@@ -267,7 +281,8 @@ class CAPContainerTests(unittest.TestCase):
 
     def test_nested_components_cannot_alias_direct_children(self):
         writeZip(
-            self.path_, entriesFor(self.parts_) + [("pkg/javacard/nested/Header.cap", b"replacement")]
+            self.path_,
+            entriesFor(self.parts_) + [("pkg/javacard/nested/Header.cap", b"replacement")],
         )
         with (
             patch.object(zipfile.ZipFile, "open", side_effect=AssertionError("payload read")),
@@ -284,7 +299,9 @@ class CAPContainerTests(unittest.TestCase):
             with self.subTest(entries=entries):
                 writeZip(self.path_, entries)
                 with (
-                    patch.object(zipfile.ZipFile, "open", side_effect=AssertionError("payload read")),
+                    patch.object(
+                        zipfile.ZipFile, "open", side_effect=AssertionError("payload read")
+                    ),
                     self.assertRaisesRegex(ValueError, "Missing CAP components:.*Class.cap"),
                 ):
                     CAPContainer(self.path_).load()
@@ -347,7 +364,9 @@ class CAPContainerTests(unittest.TestCase):
                 self.assertEqual(len(loadCap(fixture).toModel()), count)
 
     def test_cli_reports_duplicate_zip_member_without_traceback(self):
-        writeZip(self.path_, entriesFor(self.parts_) + [("pkg/javacard/Header.cap", b"replacement")])
+        writeZip(
+            self.path_, entriesFor(self.parts_) + [("pkg/javacard/Header.cap", b"replacement")]
+        )
         result = subprocess.run(
             [
                 sys.executable,

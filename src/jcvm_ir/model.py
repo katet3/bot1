@@ -2,6 +2,12 @@ import json
 from dataclasses import asdict, dataclass, field
 from enum import Enum
 
+from .local_slots import slotCount
+
+BINARY_OPERATORS = frozenset(
+    {"add", "sub", "mul", "div", "rem", "and", "or", "xor", "shl", "shr", "ushr"}
+)
+
 
 class IRValidationError(ValueError):
     pass
@@ -22,7 +28,7 @@ class Type:
 
     @property
     def slots(self):
-        return 0 if self.kind == "void" else 2 if self.kind == "int" else 1
+        return 0 if self.kind == "void" else slotCount(self.kind)
 
 
 SHORT = Type("short")
@@ -62,6 +68,7 @@ class Op(str, Enum):
     UNARY = "unary"
     CONVERT = "convert"
     CHECKCAST = "checkcast"
+    INSTANCEOF = "instanceof"
     COMPARE = "compare"
     INCREMENT = "increment_local"
     FIELD_LOAD = "load_field"
@@ -137,7 +144,9 @@ class MethodIR:
         return json.dumps(asdict(self), ensure_ascii=False, indent=2)
 
     def toText(self):
-        lines = [f"method {self.name} stack={self.max_stack} args={self.nargs} locals={self.max_locals}"]
+        lines = [
+            f"method {self.name} stack={self.max_stack} args={self.nargs} locals={self.max_locals}"
+        ]
         for block in self.blocks:
             lines.append(f"B{block.id} @{block.start} stack_in={block.input_stack}")
             for operation in block.operations:
@@ -147,7 +156,9 @@ class MethodIR:
                     else ""
                 )
                 targets = (
-                    f" targets={operation.targets} cases={operation.cases}" if operation.targets else ""
+                    f" targets={operation.targets} cases={operation.cases}"
+                    if operation.targets
+                    else ""
                 )
                 lines.append(
                     f"  {operation.offset}: {operation.op.value}<{operation.value_type.kind}> {operation.args}{reference_text}{targets}"
@@ -157,3 +168,8 @@ class MethodIR:
                     lines.append(f"  -> B{edge.target} {edge.kind} case={edge.case_value}")
         lines.extend("WARNING: " + warning for warning in self.warnings)
         return "\n".join(lines)
+
+
+@dataclass
+class ExpandedMethodIR(MethodIR):
+    bytecode_size: int = 0

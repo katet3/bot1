@@ -1,0 +1,216 @@
+{
+  "package_aid": "f0454354455354",
+  "package_version": [
+    1,
+    0
+  ],
+  "imports": [
+    {
+      "aid": "a0000000620101",
+      "version": [
+        1,
+        5
+      ]
+    },
+    {
+      "aid": "a0000000620102",
+      "version": [
+        1,
+        5
+      ]
+    },
+    {
+      "aid": "a0000000620001",
+      "version": [
+        1,
+        0
+      ]
+    }
+  ],
+  "class_names": {
+    "f0454354455354@1.0:o0": "ec_test.ECTest",
+    "a0000000620101@1.5:c3": "javacard.framework.Applet",
+    "a0000000620101@1.5:c7": "javacard.framework.ISOException",
+    "a0000000620101@1.5:c8": "javacard.framework.JCSystem",
+    "a0000000620101@1.5:c10": "javacard.framework.APDU",
+    "a0000000620101@1.5:c16": "javacard.framework.Util",
+    "a0000000620102@1.5:c0": "javacard.security.Key",
+    "a0000000620102@1.5:c2": "javacard.security.PrivateKey",
+    "a0000000620102@1.5:c3": "javacard.security.PublicKey",
+    "a0000000620102@1.5:c11": "javacard.security.MessageDigest",
+    "a0000000620102@1.5:c15": "javacard.security.Signature",
+    "a0000000620102@1.5:c16": "javacard.security.KeyPair",
+    "a0000000620102@1.5:c17": "javacard.security.ECKey",
+    "a0000000620102@1.5:c19": "javacard.security.ECPublicKey",
+    "a0000000620102@1.5:c22": "javacard.security.KeyAgreement"
+  },
+  "method_names": {
+    "f0454354455354@1.0:internal:t6:o1": "install",
+    "f0454354455354@1.0:internal:t6:o10": "<init>",
+    "f0454354455354@1.0:internal:t6:o108": "process",
+    "f0454354455354@1.0:internal:t6:o285": "requireKeys",
+    "f0454354455354@1.0:internal:t6:o342": "sendParameter",
+    "f0454354455354@1.0:internal:t6:o509": "receiveData",
+    "f0454354455354@1.0:internal:t6:o531": "processSignature",
+    "f0454354455354@1.0:internal:t6:o698": "agree",
+    "a0000000620102@1.5:c22:t6:m0": "getInstance",
+    "a0000000620102@1.5:c16:t6:m0": "<init>",
+    "a0000000620102@1.5:c11:t6:m0": "getInstance",
+    "a0000000620101@1.5:c8:t6:m13": "makeTransientByteArray",
+    "a0000000620102@1.5:c15:t6:m0": "getInstance",
+    "a0000000620101@1.5:c3:t6:m0": "<init>",
+    "a0000000620101@1.5:c3:t3:m1": "register",
+    "a0000000620101@1.5:c3:t3:m3": "selectingApplet",
+    "a0000000620101@1.5:c10:t3:m1": "getBuffer",
+    "a0000000620101@1.5:c7:t6:m1": "throwIt",
+    "a0000000620102@1.5:c16:t3:m1": "genKeyPair",
+    "a0000000620102@1.5:c16:t3:m2": "getPrivate",
+    "a0000000620102@1.5:c16:t3:m3": "getPublic",
+    "a0000000620101@1.5:c16:t6:m6": "setShort",
+    "a0000000620101@1.5:c10:t3:m8": "setOutgoingAndSend",
+    "a0000000620101@1.5:c10:t3:m6": "setIncomingAndReceive",
+    "a0000000620101@1.5:c10:t3:m15": "getIncomingLength",
+    "a0000000620102@1.5:c15:t3:m3": "init",
+    "a0000000620102@1.5:c15:t3:m7": "verify",
+    "a0000000620102@1.5:c15:t3:m9": "signPreComputedHash",
+    "a0000000620102@1.5:c15:t3:m6": "update",
+    "a0000000620102@1.5:c15:t3:m5": "sign",
+    "a0000000620101@1.5:c16:t6:m2": "arrayCopyNonAtomic",
+    "a0000000620102@1.5:c22:t3:m1": "init",
+    "a0000000620102@1.5:c22:t3:m3": "generateSecret",
+    "a0000000620102@1.5:c11:t3:m1": "doFinal",
+    "a0000000620101@1.5:c16:t6:m3": "arrayFillNonAtomic",
+    "a0000000620102@1.5:c2:t1:m0": "clearKey",
+    "a0000000620102@1.5:c2:t1:m3": "isInitialized",
+    "a0000000620102@1.5:c3:t1:m0": "clearKey",
+    "a0000000620102@1.5:c3:t1:m3": "isInitialized",
+    "a0000000620102@1.5:c17:t1:m8": "getField",
+    "a0000000620102@1.5:c17:t1:m9": "getA",
+    "a0000000620102@1.5:c17:t1:m10": "getB",
+    "a0000000620102@1.5:c17:t1:m11": "getG",
+    "a0000000620102@1.5:c17:t1:m12": "getR",
+    "a0000000620102@1.5:c17:t1:m13": "getK",
+    "a0000000620102@1.5:c19:t1:m19": "getW"
+  },
+  "field_names": {
+    "f0454354455354@1.0:o0:t2:m0": "signing_pair_",
+    "f0454354455354@1.0:o0:t2:m1": "agreement_pair_",
+    "f0454354455354@1.0:o0:t2:m2": "signer_",
+    "f0454354455354@1.0:o0:t2:m3": "plain_agreement_",
+    "f0454354455354@1.0:o0:t2:m4": "hashed_agreement_",
+    "f0454354455354@1.0:o0:t2:m5": "digest_",
+    "f0454354455354@1.0:o0:t2:m6": "signature_",
+    "f0454354455354@1.0:o0:t2:m7": "signature_length_",
+    "f0454354455354@1.0:o0:t2:m8": "secret_"
+  },
+  "interface_signatures": {
+    "a0000000620102@1.5:c2:t1:m0": {
+      "parameters": [],
+      "returns": {
+        "kind": "void"
+      }
+    },
+    "a0000000620102@1.5:c2:t1:m3": {
+      "parameters": [],
+      "returns": {
+        "kind": "boolean"
+      }
+    },
+    "a0000000620102@1.5:c3:t1:m0": {
+      "parameters": [],
+      "returns": {
+        "kind": "void"
+      }
+    },
+    "a0000000620102@1.5:c3:t1:m3": {
+      "parameters": [],
+      "returns": {
+        "kind": "boolean"
+      }
+    },
+    "a0000000620102@1.5:c17:t1:m8": {
+      "parameters": [
+        {
+          "kind": "byte[]"
+        },
+        {
+          "kind": "short"
+        }
+      ],
+      "returns": {
+        "kind": "short"
+      }
+    },
+    "a0000000620102@1.5:c17:t1:m9": {
+      "parameters": [
+        {
+          "kind": "byte[]"
+        },
+        {
+          "kind": "short"
+        }
+      ],
+      "returns": {
+        "kind": "short"
+      }
+    },
+    "a0000000620102@1.5:c17:t1:m10": {
+      "parameters": [
+        {
+          "kind": "byte[]"
+        },
+        {
+          "kind": "short"
+        }
+      ],
+      "returns": {
+        "kind": "short"
+      }
+    },
+    "a0000000620102@1.5:c17:t1:m11": {
+      "parameters": [
+        {
+          "kind": "byte[]"
+        },
+        {
+          "kind": "short"
+        }
+      ],
+      "returns": {
+        "kind": "short"
+      }
+    },
+    "a0000000620102@1.5:c17:t1:m12": {
+      "parameters": [
+        {
+          "kind": "byte[]"
+        },
+        {
+          "kind": "short"
+        }
+      ],
+      "returns": {
+        "kind": "short"
+      }
+    },
+    "a0000000620102@1.5:c17:t1:m13": {
+      "parameters": [],
+      "returns": {
+        "kind": "short"
+      }
+    },
+    "a0000000620102@1.5:c19:t1:m19": {
+      "parameters": [
+        {
+          "kind": "byte[]"
+        },
+        {
+          "kind": "short"
+        }
+      ],
+      "returns": {
+        "kind": "short"
+      }
+    }
+  }
+}

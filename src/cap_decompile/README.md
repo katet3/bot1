@@ -1,26 +1,9 @@
 # cap_decompile
 
-CAPContainer и CAPFileBuilder читают бинарные компоненты и связывают методы с Descriptor.
-Для typed pipeline равнозначны `src.jcvm_ir.methodsFromCap(cap)` и `cap.toModel()`:
-после D-07 оба возвращают `list[MethodInput]` с заголовком, сигнатурой, static flag
-и method-local обработчиками. Старый неполный `Method` больше не создаётся.
-Смена типа результата и координат описана в руководстве подсистемы.
+[CAPContainer](container/cap_container.py) выбирает компоненты одного пакета. [CAPFileBuilder](model/cap_file.py) разбирает их и связывает методы с Descriptor.
 
-По умолчанию `ZipLimits` допускает ZIP до 16 MiB, до 1024 записей, до 2 MiB
-на запись и до 16 MiB суммарного заявленного распакованного размера. Ограничения
-учитывают все записи, включая вспомогательные. Это политика анализатора;
-настройка и точные границы описаны в [руководстве подсистемы](../../docs/modules/cap_decompile.md).
+- Чтение ZIP и лимиты меняйте в [zip_reader.py](container/zip_reader.py).
+- Форматы компонентов описаны в [components/](components/). Для проверки границ используйте [BinaryReader](components/binary_reader.py).
+- Декодирование байткода находится в [method_info.py](model/method_info.py). При добавлении инструкции проверьте длину, знаковость операндов и смещение следующей инструкции.
 
-Проверки из корня проекта (99 тестов D-06–D-10, без angr/pysoot):
-
-```powershell
-.\.venv-angr10\Scripts\python.exe -m unittest discover -s tests/cap_decompile -t . -p "test_*.py" -v
-```
-
-Полная документация сопровождения: **[cap_decompile: архитектура, контракты и расширение](../../docs/modules/cap_decompile.md)**.
-
-- [Общая архитектура проекта](../../docs/PROJECT.md)
-- [Каталог каждого исходного модуля](../../docs/SOURCE_MAP.md)
-- [Архитектурные решения](../../docs/DECISIONS.md)
-- [Ограничения и технический долг](../../docs/KNOWN_LIMITS.md)
-- [Проверки и примеры](../../docs/modules/testing_examples.md)
+[Формат входа и пример](../../docs/modules/cap_decompile.md) · [Тесты декодера](../../tests/cap_decompile/test_bytecode_decoding.py)

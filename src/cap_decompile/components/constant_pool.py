@@ -59,7 +59,10 @@ def parseFieldOrMethod(tag: int, info_bytes: bytes):
         class_internal_offset = (first_byte << 8) | second_byte
         token = third_byte
         return ConstantFieldOrMethodRef(
-            tag=tag, is_external_class=False, class_internal_offset=class_internal_offset, token=token
+            tag=tag,
+            is_external_class=False,
+            class_internal_offset=class_internal_offset,
+            token=token,
         )
     package_token = first_byte & 0x7F
     class_token = second_byte

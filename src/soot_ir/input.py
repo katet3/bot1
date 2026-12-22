@@ -28,9 +28,9 @@ def readMethod(value):
         value = json.loads(value)
     value = plain(value)
     if not isinstance(value, dict):
-        raise LoweringError("Expected src.jvm_like_ir.Method, dict or JSON string")
+        raise LoweringError("Expected src.stackless_ir.Method, dict or JSON string")
     if value.get("schema_version", 1) != 1:
-        raise LoweringError("Unsupported jvm_like_ir schema_version")
+        raise LoweringError("Unsupported stackless_ir schema_version")
     required = (
         "name",
         "entry",

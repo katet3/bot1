@@ -1,0 +1,183 @@
+{
+  "package_aid": "f043415244",
+  "package_version": [
+    1,
+    0
+  ],
+  "imports": [
+    {
+      "aid": "a0000000620001",
+      "version": [
+        1,
+        0
+      ]
+    },
+    {
+      "aid": "a0000000620101",
+      "version": [
+        1,
+        5
+      ]
+    },
+    {
+      "aid": "a0000000620209",
+      "version": [
+        1,
+        0
+      ]
+    }
+  ],
+  "class_names": {
+    "a0000000620001@1.0:c0": "java.lang.Object",
+    "a0000000620001@1.0:c1": "java.lang.Throwable",
+    "a0000000620001@1.0:c10": "java.lang.SecurityException",
+    "a0000000620001@1.0:c11": "java.lang.ArrayStoreException",
+    "a0000000620001@1.0:c2": "java.lang.Exception",
+    "a0000000620001@1.0:c3": "java.lang.RuntimeException",
+    "a0000000620001@1.0:c4": "java.lang.IndexOutOfBoundsException",
+    "a0000000620001@1.0:c5": "java.lang.ArrayIndexOutOfBoundsException",
+    "a0000000620001@1.0:c6": "java.lang.NegativeArraySizeException",
+    "a0000000620001@1.0:c7": "java.lang.NullPointerException",
+    "a0000000620001@1.0:c8": "java.lang.ClassCastException",
+    "a0000000620001@1.0:c9": "java.lang.ArithmeticException",
+    "a0000000620101@1.5:c1": "javacard.framework.PIN",
+    "a0000000620101@1.5:c10": "javacard.framework.APDU",
+    "a0000000620101@1.5:c11": "javacard.framework.PINException",
+    "a0000000620101@1.5:c12": "javacard.framework.APDUException",
+    "a0000000620101@1.5:c13": "javacard.framework.SystemException",
+    "a0000000620101@1.5:c14": "javacard.framework.TransactionException",
+    "a0000000620101@1.5:c15": "javacard.framework.UserException",
+    "a0000000620101@1.5:c16": "javacard.framework.Util",
+    "a0000000620101@1.5:c17": "javacard.framework.MultiSelectable",
+    "a0000000620101@1.5:c2": "javacard.framework.Shareable",
+    "a0000000620101@1.5:c3": "javacard.framework.Applet",
+    "a0000000620101@1.5:c4": "javacard.framework.CardException",
+    "a0000000620101@1.5:c5": "javacard.framework.CardRuntimeException",
+    "a0000000620101@1.5:c6": "javacard.framework.AID",
+    "a0000000620101@1.5:c7": "javacard.framework.ISOException",
+    "a0000000620101@1.5:c8": "javacard.framework.JCSystem",
+    "a0000000620101@1.5:c9": "javacard.framework.OwnerPIN",
+    "a0000000620209@1.0:c0": "javacardx.apdu.ExtendedLength",
+    "f043415244@1.0:o0": "card_test.Counter",
+    "f043415244@1.0:o3": "card_test.CardApplet",
+    "f043415244@1.0:o34": "card_test.ClientApplet",
+    "f043415244@1.0:o53": "card_test.CounterApplet"
+  },
+  "method_names": {
+    "a0000000620101@1.5:c10:t3:m1": "getBuffer",
+    "a0000000620101@1.5:c10:t3:m15": "getIncomingLength",
+    "a0000000620101@1.5:c10:t3:m16": "getOffsetCdata",
+    "a0000000620101@1.5:c10:t3:m3": "receiveBytes",
+    "a0000000620101@1.5:c10:t3:m5": "sendBytesLong",
+    "a0000000620101@1.5:c10:t3:m6": "setIncomingAndReceive",
+    "a0000000620101@1.5:c10:t3:m7": "setOutgoing",
+    "a0000000620101@1.5:c10:t3:m8": "setOutgoingAndSend",
+    "a0000000620101@1.5:c10:t3:m9": "setOutgoingLength",
+    "a0000000620101@1.5:c10:t6:m6": "getCLAChannel",
+    "a0000000620101@1.5:c16:t6:m2": "arrayCopyNonAtomic",
+    "a0000000620101@1.5:c16:t6:m6": "setShort",
+    "a0000000620101@1.5:c3:t3:m1": "register",
+    "a0000000620101@1.5:c3:t3:m3": "selectingApplet",
+    "a0000000620101@1.5:c3:t6:m0": "<init>",
+    "a0000000620101@1.5:c6:t3:m3": "getBytes",
+    "a0000000620101@1.5:c7:t6:m1": "throwIt",
+    "a0000000620101@1.5:c8:t6:m11": "lookupAID",
+    "a0000000620101@1.5:c8:t6:m13": "makeTransientByteArray",
+    "a0000000620101@1.5:c8:t6:m19": "getAssignedChannel",
+    "a0000000620101@1.5:c8:t6:m3": "getAID",
+    "a0000000620101@1.5:c8:t6:m4": "getAppletShareableInterfaceObject",
+    "a0000000620101@1.5:c8:t6:m6": "getPreviousContextAID",
+    "f043415244@1.0:internal:t6:o128": "<init>",
+    "f043415244@1.0:internal:t6:o143": "select",
+    "f043415244@1.0:internal:t6:o156": "select",
+    "f043415244@1.0:internal:t6:o17": "sendShort",
+    "f043415244@1.0:internal:t6:o175": "deselect",
+    "f043415244@1.0:internal:t6:o187": "deselect",
+    "f043415244@1.0:internal:t6:o205": "<init>",
+    "f043415244@1.0:internal:t6:o240": "install",
+    "f043415244@1.0:internal:t6:o275": "echo",
+    "f043415244@1.0:internal:t6:o36": "handleCommon",
+    "f043415244@1.0:internal:t6:o388": "process",
+    "f043415244@1.0:internal:t6:o556": "<init>",
+    "f043415244@1.0:internal:t6:o571": "install",
+    "f043415244@1.0:internal:t6:o616": "select",
+    "f043415244@1.0:internal:t6:o632": "getShareableInterfaceObject",
+    "f043415244@1.0:internal:t6:o649": "add",
+    "f043415244@1.0:internal:t6:o671": "owner",
+    "f043415244@1.0:internal:t6:o694": "read",
+    "f043415244@1.0:internal:t6:o700": "process",
+    "f043415244@1.0:o0:t1:m0": "add",
+    "f043415244@1.0:o0:t1:m1": "owner",
+    "f043415244@1.0:o0:t1:m2": "read",
+    "f043415244@1.0:o0:t3:m0": "add",
+    "f043415244@1.0:o0:t3:m1": "owner",
+    "f043415244@1.0:o0:t3:m2": "read",
+    "f043415244@1.0:o34:t3:m7": "process",
+    "f043415244@1.0:o34:t4:m7": "process",
+    "f043415244@1.0:o3:t3:m128": "sendShort",
+    "f043415244@1.0:o3:t3:m129": "handleCommon",
+    "f043415244@1.0:o3:t3:m4": "deselect",
+    "f043415244@1.0:o3:t3:m6": "select",
+    "f043415244@1.0:o3:t3:m8": "select",
+    "f043415244@1.0:o3:t3:m9": "deselect",
+    "f043415244@1.0:o3:t4:m128": "sendShort",
+    "f043415244@1.0:o3:t4:m129": "handleCommon",
+    "f043415244@1.0:o3:t4:m4": "deselect",
+    "f043415244@1.0:o3:t4:m6": "select",
+    "f043415244@1.0:o3:t4:m8": "select",
+    "f043415244@1.0:o3:t4:m9": "deselect",
+    "f043415244@1.0:o53:t3:m10": "add",
+    "f043415244@1.0:o53:t3:m11": "owner",
+    "f043415244@1.0:o53:t3:m12": "read",
+    "f043415244@1.0:o53:t3:m5": "getShareableInterfaceObject",
+    "f043415244@1.0:o53:t3:m6": "select",
+    "f043415244@1.0:o53:t3:m7": "process",
+    "f043415244@1.0:o53:t4:m10": "add",
+    "f043415244@1.0:o53:t4:m11": "owner",
+    "f043415244@1.0:o53:t4:m12": "read",
+    "f043415244@1.0:o53:t4:m5": "getShareableInterfaceObject",
+    "f043415244@1.0:o53:t4:m6": "select",
+    "f043415244@1.0:o53:t4:m7": "process"
+  },
+  "field_names": {
+    "f043415244@1.0:o34:t2:m0": "server_",
+    "f043415244@1.0:o34:t2:m1": "payload_",
+    "f043415244@1.0:o3:t2:m0": "transient_",
+    "f043415244@1.0:o3:t2:m1": "selections_",
+    "f043415244@1.0:o3:t2:m2": "deselections_",
+    "f043415244@1.0:o53:t2:m0": "client_",
+    "f043415244@1.0:o53:t2:m1": "total_"
+  },
+  "interface_signatures": {
+    "f043415244@1.0:o0:t1:m0": {
+      "parameters": [
+        {
+          "kind": "short"
+        }
+      ],
+      "returns": {
+        "kind": "short"
+      }
+    },
+    "f043415244@1.0:o0:t1:m1": {
+      "parameters": [],
+      "returns": {
+        "kind": "short"
+      }
+    },
+    "f043415244@1.0:o0:t1:m2": {
+      "parameters": [
+        {
+          "kind": "byte[]"
+        }
+      ],
+      "returns": {
+        "kind": "short"
+      }
+    }
+  },
+  "catch_types": {
+    "28": "javacard.framework.ISOException",
+    "29": "java.lang.SecurityException"
+  }
+}

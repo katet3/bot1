@@ -157,7 +157,12 @@ class AdapterTests(unittest.TestCase):
         source = body(
             [
                 Unit(
-                    0, "identity", None, None, left=left_value, right=Value("parameter", "int", index=0)
+                    0,
+                    "identity",
+                    None,
+                    None,
+                    left=left_value,
+                    right=Value("parameter", "int", index=0),
                 ),
                 Unit(
                     1,
@@ -194,7 +199,12 @@ class AdapterTests(unittest.TestCase):
         source = body(
             [
                 Unit(
-                    0, "identity", None, None, left=left_value, right=Value("parameter", "int", index=0)
+                    0,
+                    "identity",
+                    None,
+                    None,
+                    left=left_value,
+                    right=Value("parameter", "int", index=0),
                 ),
                 Unit(
                     1,
@@ -222,9 +232,16 @@ class AdapterTests(unittest.TestCase):
         source = body(
             [
                 Unit(
-                    0, "identity", None, None, left=left_value, right=Value("parameter", "int", index=0)
+                    0,
+                    "identity",
+                    None,
+                    None,
+                    left=left_value,
+                    right=Value("parameter", "int", index=0),
                 ),
-                Unit(1, "switch", 0, 0, right=left_value, cases=((-1, 2), (7, 2)), default_target=3),
+                Unit(
+                    1, "switch", 0, 0, right=left_value, cases=((-1, 2), (7, 2)), default_target=3
+                ),
                 Unit(2, "return", 3, 1, right=constant(10)),
                 Unit(3, "return", 5, 2, right=constant(20)),
             ],
@@ -255,7 +272,9 @@ class AdapterTests(unittest.TestCase):
                     "invoke",
                     3,
                     0,
-                    right=Expr("invoke", "void", (receiver,), method=constructor.symbol, mode="special"),
+                    right=Expr(
+                        "invoke", "void", (receiver,), method=constructor.symbol, mode="special"
+                    ),
                 ),
                 Unit(2, "return_void", 6, 0),
             ],
@@ -301,13 +320,16 @@ class AdapterTests(unittest.TestCase):
         metadata = replace(
             metadata,
             classes=(
-                replace(cls, methods=(cls.methods[0], replace(cls.methods[1], aliases=("token:4",)))),
+                replace(
+                    cls, methods=(cls.methods[0], replace(cls.methods[1], aliases=("token:4",)))
+                ),
             ),
         )
         result = adapt(caller, callee, metadata=metadata, unresolved=("token:4",))
         self.assertEqual(result.unresolved_symbols, ())
         self.assertEqual(
-            result.methods["caller"].blocks[0].statements[1].invoke_expr.method_name, callee.symbol.name
+            result.methods["caller"].blocks[0].statements[1].invoke_expr.method_name,
+            callee.symbol.name,
         )
 
     def test_fields_use_name_then_owner_and_reuse_receiver_local(self):
@@ -339,7 +361,8 @@ class AdapterTests(unittest.TestCase):
             static=False,
         )
         result = adapt(
-            source, metadata=declarations(source, fields=(FieldMetadata("field", "balance", "short"),))
+            source,
+            metadata=declarations(source, fields=(FieldMetadata("field", "balance", "short"),)),
         )
         statements = result.methods["method"].blocks[0].statements
         self.assertEqual(statements[1].right_op.field, ("balance", OWNER))
@@ -394,7 +417,13 @@ class AdapterTests(unittest.TestCase):
 
     def test_external_calls_remain_explicit_obligations(self):
         reference = MethodRef(
-            "external", "javacard.framework.ISOException", "unbound", ("short",), "void", True, False
+            "external",
+            "javacard.framework.ISOException",
+            "unbound",
+            ("short",),
+            "void",
+            True,
+            False,
         )
         source = body(
             [
@@ -404,7 +433,11 @@ class AdapterTests(unittest.TestCase):
                     0,
                     0,
                     right=Expr(
-                        "invoke", "void", (constant(0x6A80, "short"),), method=reference, mode="static"
+                        "invoke",
+                        "void",
+                        (constant(0x6A80, "short"),),
+                        method=reference,
+                        mode="static",
                     ),
                 ),
                 Unit(1, "return_void", 3, 0),
@@ -422,7 +455,12 @@ class AdapterTests(unittest.TestCase):
         source = body(
             [
                 Unit(
-                    0, "identity", None, None, left=left_value, right=Value("parameter", "int", index=1)
+                    0,
+                    "identity",
+                    None,
+                    None,
+                    left=left_value,
+                    right=Value("parameter", "int", index=1),
                 ),
                 Unit(1, "return", 0, 0, right=left_value),
             ],
@@ -462,7 +500,9 @@ class AdapterTests(unittest.TestCase):
             ),
             Unit(2, "assign", 2, 0, left=byte, right=Expr("array", "byte", (array, constant(1)))),
             Unit(3, "assign", 3, 0, left=left_value, right=Expr("length", "int", (array,))),
-            Unit(4, "assign", 4, 0, left=left_value, right=Expr("unary", "int", (left_value,), "neg")),
+            Unit(
+                4, "assign", 4, 0, left=left_value, right=Expr("unary", "int", (left_value,), "neg")
+            ),
             Unit(5, "assign", 5, 0, left=short, right=Expr("cast", "short", (left_value,))),
             Unit(6, "assign", 6, 0, left=Expr("field", "short", field=field), right=short),
             Unit(7, "assign", 7, 0, left=null, right=constant(None, "null")),
@@ -549,7 +589,9 @@ class AdapterTests(unittest.TestCase):
             returns="void",
         )
         result = adapt(source)
-        self.assertEqual(type(result.methods["method"].blocks[0].statements[1]).__name__, "ThrowStmt")
+        self.assertEqual(
+            type(result.methods["method"].blocks[0].statements[1]).__name__, "ThrowStmt"
+        )
         self.assertIn("ordered_exception_dispatch", result.required_backend_features)
 
     def test_backend_import_does_not_start_jvm(self):
@@ -574,8 +616,8 @@ class CAPIntegrationTests(unittest.TestCase):
         jcvm = pipeline.buildJcvmIr(
             cls.cap_, methods, cfgs, interface_signatures=cls.symbols_.interface_signatures
         )
-        jvm = pipeline.buildJvmLikeIr(jcvm)
-        cls.program_ = pipeline.buildSootIr(jvm, cls.symbols_)
+        stackless_methods = pipeline.buildStacklessIr(jcvm)
+        cls.program_ = pipeline.buildSootIr(stackless_methods, cls.symbols_)
         cls.metadata_ = metadataFromCap(cls.cap_, cls.symbols_)
         cls.result_ = PySootAdapter().build(cls.program_, cls.metadata_)
 
@@ -620,7 +662,9 @@ class CAPIntegrationTests(unittest.TestCase):
         info = self.cap_.class_component.classes[0]
         broken_cap = replace(
             self.cap_,
-            class_component=replace(self.cap_.class_component, classes=[replace(info, offset=None)]),
+            class_component=replace(
+                self.cap_.class_component, classes=[replace(info, offset=None)]
+            ),
         )
         with self.assertRaisesRegex(AdapterError, "offsets are missing"):
             metadataFromCap(broken_cap, self.symbols_)
@@ -652,7 +696,9 @@ class CAPIntegrationTests(unittest.TestCase):
                 cap = replace(
                     self.cap_,
                     class_component=replace(component, classes=list(reversed(component.classes))),
-                    descriptor=replace(self.cap_.descriptor, classes=[argument, other], class_count=2),
+                    descriptor=replace(
+                        self.cap_.descriptor, classes=[argument, other], class_count=2
+                    ),
                 )
                 metadata = metadataFromCap(cap, self.symbols_)
                 self.assertEqual(

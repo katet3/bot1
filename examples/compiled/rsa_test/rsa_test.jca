@@ -1,0 +1,520 @@
+// converted by version  [v3.0.4]
+// on Sat Dec 19 00:44:28 GMT+07:00 2026
+
+.package rsa_test {
+	.aid 0xF0:0x52:0x53:0x41:0x54:0x45:0x53;
+	.version 1.0;
+
+	.imports {
+		0xA0:0x0:0x0:0x0:0x62:0x1:0x1 1.5;		//javacard/framework
+		0xA0:0x0:0x0:0x0:0x62:0x1:0x2 1.5;		//javacard/security
+		0xA0:0x0:0x0:0x0:0x62:0x2:0x1 1.5;		//javacardx/crypto
+		0xA0:0x0:0x0:0x0:0x62:0x0:0x1 1.0;		//java/lang
+	}
+
+	.applet {
+		0xF0:0x52:0x53:0x41:0x54:0x45:0x53:0x1 RSATest;
+	}
+
+	.constantPool {
+		// 0
+		instanceFieldRef 1.16 RSATest/pair_;
+		// 1
+		instanceFieldRef 1.15 RSATest/pkcs_signature_;
+		// 2
+		instanceFieldRef 1.15 RSATest/pss_signature_;
+		// 3
+		instanceFieldRef 2.1 RSATest/cipher_;
+		// 4
+		instanceFieldRef byte[] RSATest/signature_;
+		// 5
+		instanceFieldRef byte[] RSATest/ciphertext_;
+		// 6
+		instanceFieldRef byte[] RSATest/signature_ready_;
+		// 7
+		.classRef RSATest;
+		// 8
+		staticMethodRef 0.3.0()V;		// javacard/framework/Applet.<init>()V
+		// 9
+		staticMethodRef 2.1.0(BZ)Ljavacardx/crypto/Cipher;;		// javacardx/crypto/Cipher.getInstance(BZ)Ljavacardx/crypto/Cipher;
+			.descriptor	Ljavacardx/crypto/Cipher;	2.1;
+
+		// 10
+		.classRef 1.16;		// javacard/security/KeyPair
+		// 11
+		staticMethodRef 0.8.13(SB)[B;		// javacard/framework/JCSystem.makeTransientByteArray(SB)[B
+		// 12
+		staticMethodRef 1.16.0(BS)V;		// javacard/security/KeyPair.<init>(BS)V
+		// 13
+		staticMethodRef RSATest/<init>()V;
+		// 14
+		staticMethodRef 1.15.0(BZ)Ljavacard/security/Signature;;		// javacard/security/Signature.getInstance(BZ)Ljavacard/security/Signature;
+			.descriptor	Ljavacard/security/Signature;	1.15;
+
+		// 15
+		virtualMethodRef 0.3.1()V;		// register()V
+		// 16
+		virtualMethodRef 0.3.3()Z;		// selectingApplet()Z
+		// 17
+		virtualMethodRef 0.10.1()[B;		// getBuffer()[B
+		// 18
+		staticMethodRef 0.7.1(S)V;		// javacard/framework/ISOException.throwIt(S)V
+		// 19
+		virtualMethodRef 1.16.1()V;		// genKeyPair()V
+		// 20
+		virtualMethodRef 1.16.2()Ljavacard/security/PrivateKey;;		// getPrivate()Ljavacard/security/PrivateKey;
+			.descriptor	Ljavacard/security/PrivateKey;	1.2;
+
+		// 21
+		.classRef 1.2;		// javacard/security/PrivateKey
+		// 22
+		virtualMethodRef 1.16.3()Ljavacard/security/PublicKey;;		// getPublic()Ljavacard/security/PublicKey;
+			.descriptor	Ljavacard/security/PublicKey;	1.3;
+
+		// 23
+		.classRef 1.3;		// javacard/security/PublicKey
+		// 24
+		staticMethodRef RSATest/requireKey()V;
+		// 25
+		.classRef 1.9;		// javacard/security/RSAPublicKey
+		// 26
+		virtualMethodRef 0.10.8(SS)V;		// setOutgoingAndSend(SS)V
+		// 27
+		staticMethodRef RSATest/processSignature(Ljavacard/framework/APDU;[BB)V;
+			.descriptor	Ljavacard/framework/APDU;	0.10;
+
+		// 28
+		staticMethodRef RSATest/roundTrip(Ljavacard/framework/APDU;[B)V;
+			.descriptor	Ljavacard/framework/APDU;	0.10;
+
+		// 29
+		virtualMethodRef 0.10.6()S;		// setIncomingAndReceive()S
+		// 30
+		virtualMethodRef 0.10.15()S;		// getIncomingLength()S
+		// 31
+		staticMethodRef RSATest/receiveData(Ljavacard/framework/APDU;)S;
+			.descriptor	Ljavacard/framework/APDU;	0.10;
+
+		// 32
+		virtualMethodRef 1.15.3(Ljavacard/security/Key;B)V;		// init(Ljavacard/security/Key;B)V
+			.descriptor	Ljavacard/security/Key;	1.0;
+
+		// 33
+		virtualMethodRef 1.15.7([BSS[BSS)Z;		// verify([BSS[BSS)Z
+		// 34
+		virtualMethodRef 1.15.9([BSS[BS)S;		// signPreComputedHash([BSS[BS)S
+		// 35
+		virtualMethodRef 1.15.6([BSS)V;		// update([BSS)V
+		// 36
+		virtualMethodRef 1.15.5([BSS[BS)S;		// sign([BSS[BS)S
+		// 37
+		staticMethodRef 0.16.2([BS[BSS)S;		// javacard/framework/Util.arrayCopyNonAtomic([BS[BSS)S
+		// 38
+		virtualMethodRef 2.1.3(Ljavacard/security/Key;B)V;		// init(Ljavacard/security/Key;B)V
+			.descriptor	Ljavacard/security/Key;	1.0;
+
+		// 39
+		virtualMethodRef 2.1.5([BSS[BS)S;		// update([BSS[BS)S
+		// 40
+		virtualMethodRef 2.1.1([BSS[BS)S;		// doFinal([BSS[BS)S
+	}
+
+	.class public final RSATest 0 extends 0.3 {		// extends javacard/framework/Applet
+
+		.fields {
+			private final 1.16 pair_ 0;		// Ljavacard/security/KeyPair;
+			private final 1.15 pkcs_signature_ 1;		// Ljavacard/security/Signature;
+			private final 1.15 pss_signature_ 2;		// Ljavacard/security/Signature;
+			private final 2.1 cipher_ 3;		// Ljavacardx/crypto/Cipher;
+			private final byte[] signature_ 4;		// [B
+			private final byte[] ciphertext_ 5;		// [B
+			private final byte[] signature_ready_ 6;		// [B
+			private static final byte ins_generate_ = 16;		// B
+			private static final byte ins_modulus_ = 17;		// B
+			private static final byte ins_exponent_ = 18;		// B
+			private static final byte ins_clear_ = 19;		// B
+			private static final byte ins_sign_ = 32;		// B
+			private static final byte ins_verify_ = 33;		// B
+			private static final byte ins_sign_digest_ = 34;		// B
+			private static final byte ins_round_trip_ = 48;		// B
+			private static final short data_offset_ = 5;		// S
+			private static final short block_length_ = 256;		// S
+		}
+
+		.publicMethodTable 7 {
+			equals(Ljava/lang/Object;)Z;
+			register()V;
+			register([BSB)V;
+			selectingApplet()Z;
+			deselect()V;
+			getShareableInterfaceObject(Ljavacard/framework/AID;B)Ljavacard/framework/Shareable;;
+			select()Z;
+			process(Ljavacard/framework/APDU;)V;
+		}
+
+		.packageMethodTable 0 {
+		}
+
+		.method public static install([BSB)V 0 {
+			.stack 1;
+			.locals 0;
+
+				L0:	new 7;		// rsa_test/RSATest
+					invokespecial 13;		// rsa_test/RSATest.<init>()V
+					return;
+		}
+
+		.method private <init>()V {
+			.stack 5;
+			.locals 0;
+
+				L0:	aload_0;
+					invokespecial 8;		// javacard/framework/Applet.<init>()V
+					aload_0;
+					new 10;		// javacard/security/KeyPair
+					dup;
+					sconst_2;
+					sspush 2048;
+					invokespecial 12;		// javacard/security/KeyPair.<init>(BS)V
+					putfield_a 0;		// reference rsa_test/RSATest.pair_
+					aload_0;
+					bspush 40;
+					sconst_0;
+					invokestatic 14;		// javacard/security/Signature.getInstance(BZ)Ljavacard/security/Signature;
+					putfield_a 1;		// reference rsa_test/RSATest.pkcs_signature_
+					aload_0;
+					bspush 44;
+					sconst_0;
+					invokestatic 14;		// javacard/security/Signature.getInstance(BZ)Ljavacard/security/Signature;
+					putfield_a 2;		// reference rsa_test/RSATest.pss_signature_
+					aload_0;
+					bspush 15;
+					sconst_0;
+					invokestatic 9;		// javacardx/crypto/Cipher.getInstance(BZ)Ljavacardx/crypto/Cipher;
+					putfield_a 3;		// reference rsa_test/RSATest.cipher_
+					aload_0;
+					sspush 256;
+					sconst_2;
+					invokestatic 11;		// javacard/framework/JCSystem.makeTransientByteArray(SB)[B
+					putfield_a 4;		// reference rsa_test/RSATest.signature_
+					aload_0;
+					sspush 256;
+					sconst_2;
+					invokestatic 11;		// javacard/framework/JCSystem.makeTransientByteArray(SB)[B
+					putfield_a 5;		// reference rsa_test/RSATest.ciphertext_
+					aload_0;
+					sconst_1;
+					sconst_2;
+					invokestatic 11;		// javacard/framework/JCSystem.makeTransientByteArray(SB)[B
+					putfield_a 6;		// reference rsa_test/RSATest.signature_ready_
+					aload_0;
+					invokevirtual 15;		// register()V
+					return;
+		}
+
+		.method public process(Ljavacard/framework/APDU;)V 7 {
+			.stack 4;
+			.locals 4;
+
+			.descriptor	Ljavacard/framework/APDU;	0.10;
+
+				L0:	aload_0;
+					invokevirtual 16;		// selectingApplet()Z
+					ifeq L2;
+				L1:	return;
+				L2:	aload_1;
+					invokevirtual 17;		// getBuffer()[B
+					astore_2;
+					aload_2;
+					sconst_0;
+					baload;
+					bspush -128;
+					if_scmpeq L4;
+				L3:	sspush 28160;
+					invokestatic 18;		// javacard/framework/ISOException.throwIt(S)V
+				L4:	aload_2;
+					sconst_1;
+					baload;
+					sstore_3;
+					sload_3;
+					slookupswitch L13 8 16 L5 17 L7 18 L7 19 L6 32 L11 33 L11 34 L11 48 L12;
+				L5:	getfield_a_this 0;		// reference rsa_test/RSATest.pair_
+					invokevirtual 19;		// genKeyPair()V
+					getfield_a_this 6;		// reference rsa_test/RSATest.signature_ready_
+					sconst_0;
+					sconst_0;
+					bastore;
+					goto L14;
+				L6:	getfield_a_this 0;		// reference rsa_test/RSATest.pair_
+					invokevirtual 20;		// getPrivate()Ljavacard/security/PrivateKey;
+					invokeinterface 1 21 0;		// javacard/security/PrivateKey
+					getfield_a_this 0;		// reference rsa_test/RSATest.pair_
+					invokevirtual 22;		// getPublic()Ljavacard/security/PublicKey;
+					invokeinterface 1 23 0;		// javacard/security/PublicKey
+					getfield_a_this 6;		// reference rsa_test/RSATest.signature_ready_
+					sconst_0;
+					sconst_0;
+					bastore;
+					goto L14;
+				L7:	aload_0;
+					invokespecial 24;		// rsa_test/RSATest.requireKey()V
+					getfield_a_this 0;		// reference rsa_test/RSATest.pair_
+					invokevirtual 22;		// getPublic()Ljavacard/security/PublicKey;
+					checkcast 0 25;		// T_CLASSORINTERFACE javacard/security/RSAPublicKey
+					astore 4;
+					sload_3;
+					bspush 17;
+					if_scmpne L9;
+				L8:	aload 4;
+					aload_2;
+					sconst_0;
+					invokeinterface 3 25 5;		// javacard/security/RSAPublicKey
+					goto L10;
+				L9:	aload 4;
+					aload_2;
+					sconst_0;
+					invokeinterface 3 25 4;		// javacard/security/RSAPublicKey
+				L10:	sstore 5;
+					aload_1;
+					sconst_0;
+					sload 5;
+					invokevirtual 26;		// setOutgoingAndSend(SS)V
+					goto L14;
+				L11:	aload_0;
+					invokespecial 24;		// rsa_test/RSATest.requireKey()V
+					aload_0;
+					aload_1;
+					aload_2;
+					sload_3;
+					invokespecial 27;		// rsa_test/RSATest.processSignature(Ljavacard/framework/APDU;[BB)V
+					goto L14;
+				L12:	aload_0;
+					invokespecial 24;		// rsa_test/RSATest.requireKey()V
+					aload_0;
+					aload_1;
+					aload_2;
+					invokespecial 28;		// rsa_test/RSATest.roundTrip(Ljavacard/framework/APDU;[B)V
+					goto L14;
+				L13:	sspush 27904;
+					invokestatic 18;		// javacard/framework/ISOException.throwIt(S)V
+				L14:	return;
+		}
+
+		.method private requireKey()V {
+			.stack 1;
+			.locals 0;
+
+				L0:	getfield_a_this 0;		// reference rsa_test/RSATest.pair_
+					invokevirtual 22;		// getPublic()Ljavacard/security/PublicKey;
+					invokeinterface 1 23 3;		// javacard/security/PublicKey
+					ifeq L2;
+				L1:	getfield_a_this 0;		// reference rsa_test/RSATest.pair_
+					invokevirtual 20;		// getPrivate()Ljavacard/security/PrivateKey;
+					invokeinterface 1 21 3;		// javacard/security/PrivateKey
+					ifne L3;
+				L2:	sspush 27013;
+					invokestatic 18;		// javacard/framework/ISOException.throwIt(S)V
+				L3:	return;
+		}
+
+		.method private receiveData(Ljavacard/framework/APDU;)S {
+			.stack 2;
+			.locals 1;
+
+			.descriptor	Ljavacard/framework/APDU;	0.10;
+
+				L0:	aload_1;
+					invokevirtual 29;		// setIncomingAndReceive()S
+					sstore_2;
+					sload_2;
+					aload_1;
+					invokevirtual 30;		// getIncomingLength()S
+					if_scmpeq L2;
+				L1:	sspush 26368;
+					invokestatic 18;		// javacard/framework/ISOException.throwIt(S)V
+				L2:	sload_2;
+					sreturn;
+		}
+
+		.method private processSignature(Ljavacard/framework/APDU;[BB)V {
+			.stack 7;
+			.locals 5;
+
+			.descriptor	Ljavacard/framework/APDU;	0.10;
+
+				L0:	aload_2;
+					sconst_2;
+					baload;
+					sstore 4;
+					getfield_a_this 1;		// reference rsa_test/RSATest.pkcs_signature_
+					astore 5;
+					sload 4;
+					sconst_1;
+					if_scmpne L2;
+				L1:	getfield_a_this 2;		// reference rsa_test/RSATest.pss_signature_
+					astore 5;
+					goto L4;
+				L2:	sload 4;
+					ifeq L4;
+				L3:	sspush 27270;
+					invokestatic 18;		// javacard/framework/ISOException.throwIt(S)V
+				L4:	aload_0;
+					aload_1;
+					invokespecial 31;		// rsa_test/RSATest.receiveData(Ljavacard/framework/APDU;)S
+					sstore 6;
+					sload_3;
+					bspush 33;
+					if_scmpne L10;
+				L5:	getfield_a_this 6;		// reference rsa_test/RSATest.signature_ready_
+					sconst_0;
+					baload;
+					ifne L7;
+				L6:	sspush 27013;
+					invokestatic 18;		// javacard/framework/ISOException.throwIt(S)V
+				L7:	aload 5;
+					getfield_a_this 0;		// reference rsa_test/RSATest.pair_
+					invokevirtual 22;		// getPublic()Ljavacard/security/PublicKey;
+					sconst_2;
+					invokevirtual 32;		// init(Ljavacard/security/Key;B)V
+					aload 5;
+					aload_2;
+					sconst_5;
+					sload 6;
+					getfield_a_this 4;		// reference rsa_test/RSATest.signature_
+					sconst_0;
+					sspush 256;
+					invokevirtual 33;		// verify([BSS[BSS)Z
+					ifne L9;
+				L8:	sspush 27012;
+					invokestatic 18;		// javacard/framework/ISOException.throwIt(S)V
+				L9:	return;
+				L10:	aload 5;
+					getfield_a_this 0;		// reference rsa_test/RSATest.pair_
+					invokevirtual 20;		// getPrivate()Ljavacard/security/PrivateKey;
+					sconst_1;
+					invokevirtual 32;		// init(Ljavacard/security/Key;B)V
+					sload_3;
+					bspush 34;
+					if_scmpne L14;
+				L11:	sload 6;
+					bspush 32;
+					if_scmpeq L13;
+				L12:	sspush 26368;
+					invokestatic 18;		// javacard/framework/ISOException.throwIt(S)V
+				L13:	aload 5;
+					aload_2;
+					sconst_5;
+					sload 6;
+					getfield_a_this 4;		// reference rsa_test/RSATest.signature_
+					sconst_0;
+					invokevirtual 34;		// signPreComputedHash([BSS[BS)S
+					sstore 7;
+					goto L15;
+				L14:	sload 6;
+					sconst_1;
+					sshr;
+					sstore 8;
+					aload 5;
+					aload_2;
+					sconst_5;
+					sload 8;
+					invokevirtual 35;		// update([BSS)V
+					aload 5;
+					aload_2;
+					sconst_5;
+					sload 8;
+					sadd;
+					sload 6;
+					sload 8;
+					ssub;
+					getfield_a_this 4;		// reference rsa_test/RSATest.signature_
+					sconst_0;
+					invokevirtual 36;		// sign([BSS[BS)S
+					sstore 7;
+				L15:	getfield_a_this 6;		// reference rsa_test/RSATest.signature_ready_
+					sconst_0;
+					sconst_1;
+					bastore;
+					getfield_a_this 4;		// reference rsa_test/RSATest.signature_
+					sconst_0;
+					aload_2;
+					sconst_0;
+					sload 7;
+					invokestatic 37;		// javacard/framework/Util.arrayCopyNonAtomic([BS[BSS)S
+					pop;
+					aload_1;
+					sconst_0;
+					sload 7;
+					invokevirtual 26;		// setOutgoingAndSend(SS)V
+					return;
+		}
+
+		.method private roundTrip(Ljavacard/framework/APDU;[B)V {
+			.stack 7;
+			.locals 4;
+
+			.descriptor	Ljavacard/framework/APDU;	0.10;
+
+				L0:	aload_0;
+					aload_1;
+					invokespecial 31;		// rsa_test/RSATest.receiveData(Ljavacard/framework/APDU;)S
+					sstore_3;
+					sload_3;
+					sspush 214;
+					if_scmple L2;
+				L1:	sspush 26368;
+					invokestatic 18;		// javacard/framework/ISOException.throwIt(S)V
+				L2:	getfield_a_this 3;		// reference rsa_test/RSATest.cipher_
+					getfield_a_this 0;		// reference rsa_test/RSATest.pair_
+					invokevirtual 22;		// getPublic()Ljavacard/security/PublicKey;
+					sconst_2;
+					invokevirtual 38;		// init(Ljavacard/security/Key;B)V
+					sload_3;
+					sconst_1;
+					sshr;
+					sstore 4;
+					getfield_a_this 3;		// reference rsa_test/RSATest.cipher_
+					aload_2;
+					sconst_5;
+					sload 4;
+					getfield_a_this 5;		// reference rsa_test/RSATest.ciphertext_
+					sconst_0;
+					invokevirtual 39;		// update([BSS[BS)S
+					sstore 5;
+					sload 5;
+					getfield_a_this 3;		// reference rsa_test/RSATest.cipher_
+					aload_2;
+					sconst_5;
+					sload 4;
+					sadd;
+					sload_3;
+					sload 4;
+					ssub;
+					getfield_a_this 5;		// reference rsa_test/RSATest.ciphertext_
+					sload 5;
+					invokevirtual 40;		// doFinal([BSS[BS)S
+					sadd;
+					sstore 5;
+					getfield_a_this 3;		// reference rsa_test/RSATest.cipher_
+					getfield_a_this 0;		// reference rsa_test/RSATest.pair_
+					invokevirtual 20;		// getPrivate()Ljavacard/security/PrivateKey;
+					sconst_1;
+					invokevirtual 38;		// init(Ljavacard/security/Key;B)V
+					getfield_a_this 3;		// reference rsa_test/RSATest.cipher_
+					getfield_a_this 5;		// reference rsa_test/RSATest.ciphertext_
+					sconst_0;
+					sload 5;
+					aload_2;
+					sconst_0;
+					invokevirtual 40;		// doFinal([BSS[BS)S
+					sstore 6;
+					aload_1;
+					sconst_0;
+					sload 6;
+					invokevirtual 26;		// setOutgoingAndSend(SS)V
+					return;
+		}
+
+	}
+
+}

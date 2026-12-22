@@ -1,11 +1,15 @@
 # soot_ir
 
-Создаёт собственную сериализуемую модель Jimple-подобных Units, explicit casts, bridges и traps. Реальные pysoot objects строятся следующей стадией.
+[SootIRBuilder](builder.py) создаёт программу из методов [Stackless IR](../stackless_ir/README.md). При ошибке преобразования выберите участок по её признаку.
 
-Полная документация сопровождения: **[soot_ir: архитектура, контракты и расширение](../../docs/modules/soot_ir.md)**.
+| Признак | Файл |
+| --- | --- |
+| Не читается метод или нарушена структура входа | [input.py](input.py), [source_validation.py](source_validation.py) |
+| Неверное имя или ключ CAP | [symbols.py](symbols.py) |
+| Потерян тип ссылки | [reference_types.py](reference_types.py) |
+| Неверно преобразована операция | [statements.py](statements.py) |
+| Неверный переход или порядок обработчиков | [analysis.py](analysis.py) |
+| Ошибка проверки типа или чтение переменной до присваивания | [validation.py](validation.py) |
+| Ошибка только в тексте Jimple | [text.py](text.py) |
 
-- [Общая архитектура проекта](../../docs/PROJECT.md)
-- [Каталог каждого исходного модуля](../../docs/SOURCE_MAP.md)
-- [Архитектурные решения](../../docs/DECISIONS.md)
-- [Ограничения и технический долг](../../docs/KNOWN_LIMITS.md)
-- [Проверки и примеры](../../docs/modules/testing_examples.md)
+[Структура программы и запуск](../../docs/modules/soot_ir.md)

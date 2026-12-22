@@ -5,6 +5,7 @@ from .metadata import (
     AppletMetadata,
     ClassMetadata,
     FieldMetadata,
+    InterfaceMapping,
     MethodMetadata,
     ProgramMetadata,
 )
@@ -17,6 +18,7 @@ __all__ = [
     "ClassMetadata",
     "DependencyError",
     "FieldMetadata",
+    "InterfaceMapping",
     "MethodDetails",
     "MethodMetadata",
     "ProgramMetadata",

@@ -10,7 +10,9 @@ class ReachabilityRule(Rule):
 
         if len(entry) != 1:
             return [
-                VerificationError(error_type="INVALID_ENTRY", message="Expected exactly one entry block")
+                VerificationError(
+                    error_type="INVALID_ENTRY", message="Expected exactly one entry block"
+                )
             ]
 
         start = entry[0].id

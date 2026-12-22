@@ -1,11 +1,7 @@
 # pysoot_adapter
 
-Преобразует src.soot_ir.Program и ProgramMetadata в настоящие pysoot dataclasses без запуска Lifter/JVM. Хранит CAP source map и declarations отдельно.
+[metadataFromCap](cap_metadata.py) собирает объявления. [PySootAdapter](builder.py) создаёт классы и методы pysoot. Связь между операциями и исходным CAP сохраняется в [MethodDetails](model.py).
 
-Полная документация сопровождения: **[pysoot_adapter: архитектура, контракты и расширение](../../docs/modules/pysoot_adapter.md)**.
+Если меняете библиотеку, начните с [backend.py](backend.py) и [закреплённой ревизии](../../requirements-pysoot.txt). Для новой операции проверьте тип объекта pysoot, метку и исходное смещение.
 
-- [Общая архитектура проекта](../../docs/PROJECT.md)
-- [Каталог каждого исходного модуля](../../docs/SOURCE_MAP.md)
-- [Архитектурные решения](../../docs/DECISIONS.md)
-- [Ограничения и технический долг](../../docs/KNOWN_LIMITS.md)
-- [Проверки и примеры](../../docs/modules/testing_examples.md)
+[Пример и поля AdaptedProgram](../../docs/modules/pysoot_adapter.md) · [Тесты](../../tests/pysoot_adapter/test_adapter.py)
